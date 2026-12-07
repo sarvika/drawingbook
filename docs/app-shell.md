@@ -158,7 +158,7 @@ In the header bar the selected page has accent text and icon and a 2px accent li
 
 ## Account menu
 
-`AccountMenu`: the avatar, name, email and detail line, then `accountItems` (and, in the header bar, items marked `account`), then the **Appearance** row with the light and dark switch ([dark-mode.md](dark-mode.md)), then Sign out. Escape closes it and returns focus to its button; a click outside or choosing a row closes it. In the side menu it opens above the footer (to the side when the menu is collapsed); in the header bar it opens below the bar.
+`AccountMenu`: the avatar, name, email and detail line, then `accountItems` (and, in the header bar, items marked `account`), then the **Appearance** row with the light and dark switch ([dark-mode.md](dark-mode.md)), then Sign out. Escape closes it and returns focus to its button; a click outside or choosing a row closes it. In the side menu it opens above the footer (to the side when the menu is collapsed); in the header bar it opens below the bar. The menu is drawn on the page body, so the sidebar or a card that hides its overflow cannot clip it; Tab moves from the button into the menu, and past its last row closes it.
 
 ## Command palette
 

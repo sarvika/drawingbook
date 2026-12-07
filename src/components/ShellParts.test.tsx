@@ -86,9 +86,10 @@ describe('AccountMenu', () => {
   const user = { name: 'Ada Lovelace', email: 'ada@example.com', detail: 'Admin · Engineer' }
   const items = [{ to: '/profile', label: 'Profile', icon: UserRound }, { to: '/imports', label: 'Imports', icon: Upload }]
 
+  const menuElement = () => document.getElementById(screen.getByRole('button', { name: 'Account: Ada Lovelace' }).getAttribute('aria-controls') ?? '')
   const openMenu = () => {
     fireEvent.click(screen.getByRole('button', { name: 'Account: Ada Lovelace' }))
-    return document.getElementById('account-menu')!
+    return menuElement()!
   }
 
   it('shows who is signed in, the rows, the theme switch and Sign out', () => {
@@ -115,7 +116,7 @@ describe('AccountMenu', () => {
 
     fireEvent.click(within(openMenu()).getByRole('button', { name: 'Switch team' }))
     expect(onSelect).toHaveBeenCalledOnce()
-    await waitFor(() => expect(document.getElementById('account-menu')).toBeNull())
+    await waitFor(() => expect(menuElement()).toBeNull())
     fireEvent.click(within(openMenu()).getByRole('button', { name: 'Sign out' }))
     expect(signOut).toHaveBeenCalledOnce()
     unmount()
@@ -140,7 +141,7 @@ describe('AccountMenu', () => {
 
     fireEvent.keyDown(document, { key: 'Escape' })
 
-    await waitFor(() => expect(document.getElementById('account-menu')).toBeNull())
+    await waitFor(() => expect(menuElement()).toBeNull())
     expect(screen.getByRole('button', { name: 'Account: Ada Lovelace' })).toHaveFocus()
   })
 
@@ -149,10 +150,36 @@ describe('AccountMenu', () => {
     const menu = openMenu()
 
     fireEvent.mouseDown(menu)
-    expect(document.getElementById('account-menu')).not.toBeNull()
+    expect(menuElement()).not.toBeNull()
 
     fireEvent.mouseDown(document.body)
-    await waitFor(() => expect(document.getElementById('account-menu')).toBeNull())
+    await waitFor(() => expect(menuElement()).toBeNull())
+  })
+
+  it('draws the menu on the page body, so a container that hides its overflow cannot clip it', () => {
+    renderWithProviders(<div style={{ overflow: 'hidden' }}><AccountMenu user={user} placement="sidebar" /></div>)
+    const menu = openMenu()
+
+    expect(menu.parentElement).toBe(document.body)
+  })
+
+  it('moves Tab from the button into the menu, and closes it past the last row', async () => {
+    renderWithProviders(<AccountMenu user={user} items={items} placement="bar" signOut="/logout" />)
+    const button = screen.getByRole('button', { name: 'Account: Ada Lovelace' })
+    const menu = openMenu()
+
+    fireEvent.keyDown(button, { key: 'Tab' })
+    const profile = within(menu).getByRole('link', { name: 'Profile' })
+    expect(profile).toHaveFocus()
+
+    fireEvent.keyDown(profile, { key: 'Tab', shiftKey: true })
+    expect(button).toHaveFocus()
+
+    const signOut = within(menu).getByRole('link', { name: 'Sign out' })
+    signOut.focus()
+    fireEvent.keyDown(signOut, { key: 'Tab' })
+    expect(button).toHaveFocus()
+    await waitFor(() => expect(menuElement()).toBeNull())
   })
 
   it('closes when a page is opened from it', async () => {
@@ -162,6 +189,6 @@ describe('AccountMenu', () => {
     fireEvent.click(within(menu).getByRole('link', { name: 'Profile' }))
 
     expect(navigate).toHaveBeenCalledWith('/profile')
-    await waitFor(() => expect(document.getElementById('account-menu')).toBeNull())
+    await waitFor(() => expect(menuElement()).toBeNull())
   })
 })
