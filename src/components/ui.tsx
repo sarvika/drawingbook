@@ -1192,6 +1192,8 @@ export function Chip({ children, size = 'md', icon: Icon, leading, label, onRemo
 
 type NoticeTone = 'info' | 'warn' | 'ok' | 'bad' | 'neutral'
 
+export type NoticeVariant = 'card' | 'outline' | 'soft' | 'solid'
+
 const noticeTones: Record<NoticeTone, { tile: string; Icon: LucideIcon }> = {
   info: { tile: 'bg-accent-soft text-accent-ink', Icon: Info },
   warn: { tile: 'bg-warn-soft text-warn', Icon: AlertTriangle },
@@ -1200,14 +1202,42 @@ const noticeTones: Record<NoticeTone, { tile: string; Icon: LucideIcon }> = {
   neutral: { tile: 'bg-hover text-ink-2', Icon: Info },
 }
 
+/** The box of a notice by variant and tone: its fill and edge, and the color of a bare icon (soft and solid have no tile). */
+const noticeBoxes: Record<Exclude<NoticeVariant, 'card'>, Record<NoticeTone, { box: string; icon?: string }>> = {
+  outline: {
+    info: { box: 'bg-surface ring-1 ring-inset ring-info-line' },
+    warn: { box: 'bg-surface ring-1 ring-inset ring-warn-line' },
+    ok: { box: 'bg-surface ring-1 ring-inset ring-ok-line' },
+    bad: { box: 'bg-surface ring-1 ring-inset ring-bad-line' },
+    neutral: { box: 'bg-surface ring-1 ring-inset ring-ink/14' },
+  },
+  soft: {
+    info: { box: 'bg-accent-soft ring-1 ring-inset ring-info-line', icon: 'text-accent-ink' },
+    warn: { box: 'bg-warn-soft ring-1 ring-inset ring-warn-line', icon: 'text-warn' },
+    ok: { box: 'bg-ok-soft ring-1 ring-inset ring-ok-line', icon: 'text-ok' },
+    bad: { box: 'bg-bad-soft ring-1 ring-inset ring-bad-line', icon: 'text-bad' },
+    neutral: { box: 'bg-tonal ring-1 ring-inset ring-line', icon: 'text-ink-2' },
+  },
+  solid: {
+    info: { box: 'bg-accent text-on-accent' },
+    warn: { box: 'bg-warn text-surface' },
+    ok: { box: 'bg-ok text-surface' },
+    bad: { box: 'bg-bad-solid text-on-bad-solid' },
+    neutral: { box: 'bg-inverse text-on-inverse' },
+  },
+}
+
 /**
- * A notice: a white raised card with a tinted icon tile, a bold title, an optional line (children), an action on the
- * right and an optional dismiss. On a page's first render it is simply there. One that appears later passes `appear`
- * (it opens in 200ms and closes in 150ms) and `announce` (said once, politely). `alert` is for an error that blocks.
- * After a dismiss, focus moves to the next control on the page. `compact` is the small form for errors inside forms.
+ * A notice: a tinted icon tile, a bold title, an optional line (children), an action on the right and an optional
+ * dismiss. `variant` sets the box: `card` (a white raised card, the default), `outline` (white with an edge of the
+ * tone), `soft` (a tinted fill) or `solid` (a strong fill with light text). On a page's first render it is simply
+ * there. One that appears later passes `appear` (it opens in 200ms and closes in 150ms) and `announce` (said once,
+ * politely). `alert` is for an error that blocks. After a dismiss, focus moves to the next control on the page.
+ * `compact` is the small form for errors inside forms.
  */
 interface NoticeProps {
   tone?: NoticeTone
+  variant?: NoticeVariant
   title?: ReactNode
   children?: ReactNode
   action?: ReactNode
@@ -1221,9 +1251,12 @@ interface NoticeProps {
   className?: string
 }
 
-export function Notice({ tone = 'neutral', title, children, action, icon, onDismiss, dismissLabel = 'Dismiss', compact = false, alert = false, appear = false, announce: say, className }: NoticeProps) {
+export function Notice({ tone = 'neutral', variant = 'card', title, children, action, icon, onDismiss, dismissLabel = 'Dismiss', compact = false, alert = false, appear = false, announce: say, className }: NoticeProps) {
   const t = noticeTones[tone]
   const Icon = icon ?? t.Icon
+  const v = variant === 'card' ? null : noticeBoxes[variant][tone]
+  const tiled = variant === 'card' || variant === 'outline'
+  const solid = variant === 'solid'
   const ref = useRef<HTMLDivElement>(null)
   const [open, setOpen] = useState(!appear)
   const [closing, setClosing] = useState(false)
@@ -1252,18 +1285,45 @@ export function Notice({ tone = 'neutral', title, children, action, icon, onDism
       className={cx('grid transition-[grid-template-rows,opacity]', shown ? 'grid-rows-[1fr] opacity-100 duration-200 ease-out' : 'grid-rows-[0fr] opacity-0 duration-150 ease-in', className)}
     >
       <div className={cx('min-h-0', !settled && 'overflow-hidden')}>
-        <div className={cx('flex items-start gap-3 bg-surface', compact ? 'rounded-item px-3 py-2 ring-1 ring-ink/10' : 'rounded-float px-3.5 py-3 shadow-card')}>
-          <span className={cx('grid flex-none place-items-center', compact ? 'size-6 rounded-chip' : 'size-8 rounded-item', t.tile)}>
-            <Icon className={compact ? 'size-3.5' : 'size-4'} strokeWidth={2} aria-hidden />
-          </span>
-          <div className={cx('min-w-0 flex-1', compact ? 'self-center' : 'pt-0.5')}>
-            {title && <div className="text-sm font-semibold text-ink">{title}</div>}
-            {children && <div className={cx('text-sm', title ? 'mt-0.5 text-muted' : 'text-ink')}>{children}</div>}
+        <div
+          className={cx(
+            'flex items-start',
+            tiled ? 'gap-3' : 'gap-2.5',
+            compact ? 'rounded-item px-3 py-2' : 'rounded-float px-3.5 py-3',
+            v ? v.box : cx('bg-surface', compact ? 'ring-1 ring-ink/10' : 'shadow-card'),
+          )}
+        >
+          {tiled ? (
+            <span className={cx('grid flex-none place-items-center', compact ? 'size-6 rounded-chip' : 'size-8 rounded-item', t.tile)}>
+              <Icon className={compact ? 'size-3.5' : 'size-4'} strokeWidth={2} aria-hidden />
+            </span>
+          ) : (
+            <Icon className={cx('flex-none', compact ? 'size-4 self-center' : 'size-5', v?.icon)} strokeWidth={2} aria-hidden />
+          )}
+          <div className={cx('min-w-0 flex-1', compact ? 'self-center' : tiled && 'pt-0.5')}>
+            {title && <div className={cx('text-sm font-semibold', !solid && 'text-ink')}>{title}</div>}
+            {children && (
+              <div className={cx('text-sm', solid ? (title ? 'mt-0.5 opacity-90' : '') : title ? cx('mt-0.5', tiled ? 'text-muted' : 'text-ink-2') : 'text-ink')}>
+                {children}
+              </div>
+            )}
           </div>
           {(action || onDismiss) && (
             <div className="flex flex-none items-center gap-1.5 self-center">
               {action}
-              {onDismiss && <IconButton size="sm" label={dismissLabel} onClick={dismiss}><X className="size-4" aria-hidden /></IconButton>}
+              {onDismiss && (solid ? (
+                <button
+                  type="button"
+                  aria-label={dismissLabel}
+                  title={dismissLabel}
+                  onClick={dismiss}
+                  className="grid size-7 place-items-center rounded-item outline-none hover:bg-current/15 active:bg-current/25 focus-visible:ring-2 focus-visible:ring-current"
+                >
+                  <X className="size-4" aria-hidden />
+                </button>
+              ) : (
+                <IconButton size="sm" label={dismissLabel} onClick={dismiss}><X className="size-4" aria-hidden /></IconButton>
+              ))}
             </div>
           )}
         </div>

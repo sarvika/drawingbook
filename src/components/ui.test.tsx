@@ -797,6 +797,20 @@ describe('Notice', () => {
     expect(screen.getByRole('alert')).toHaveTextContent('The import failed.')
   })
 
+  it('names the dismiss button in every variant', () => {
+    const variants = ['card', 'outline', 'soft', 'solid'] as const
+    render(
+      <>
+        {variants.map((variant) => (
+          <Notice key={variant} variant={variant} tone="warn" title={variant} onDismiss={() => undefined} dismissLabel={`Hide ${variant}`} />
+        ))}
+      </>,
+    )
+
+    expect(screen.getAllByRole('note')).toHaveLength(4)
+    for (const variant of variants) expect(screen.getByRole('button', { name: `Hide ${variant}` })).toBeInTheDocument()
+  })
+
   it('is dismissed after it closes and passes the focus on', () => {
     vi.useFakeTimers()
     const onDismiss = vi.fn()

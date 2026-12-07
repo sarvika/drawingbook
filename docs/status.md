@@ -90,11 +90,21 @@ A white raised card with a tinted icon tile, a bold title, an optional line, an 
 <Notice tone="warn" title="3 invoices are past their due date" action={<Button size="sm">Review</Button>}>
   Send a reminder or mark them as paid.
 </Notice>
+<Notice tone="ok" variant="soft" title="Every order is shipped" />
+<Notice tone="bad" variant="solid" title="Payments are paused" />
 ```
+
+| Variant | Look | Use |
+|---|---|---|
+| `card` | White raised card, tinted icon tile | The default: a notice that sits on a page background |
+| `outline` | White, no shadow, an edge of the tone, tinted icon tile | A notice inside a card or panel, where a shadow would stack |
+| `soft` | Tinted fill with a matching edge, the icon in the tone | A notice that should read at a glance, such as at the top of a form |
+| `solid` | Strong fill, light text (dark text on light fills in dark mode) | One notice on a page that must stand out, such as a service outage |
 
 | Prop | Use |
 |---|---|
-| `tone` | `info`, `warn`, `ok`, `bad`, `neutral` (picks the icon and tile) |
+| `tone` | `info`, `warn`, `ok`, `bad`, `neutral` (picks the icon and its colors) |
+| `variant` | `card` (the default), `outline`, `soft` or `solid` |
 | `icon` | Another icon in the tile |
 | `action` | A button at the right |
 | `compact` | The small form for errors inside forms and dialogs |
@@ -102,6 +112,8 @@ A white raised card with a tinted icon tile, a bold title, an optional line, an 
 | `appear` + `announce` | A notice that shows after the page loaded: it opens in 200ms and the text is announced once, politely |
 | `onDismiss` (`dismissLabel`) | Shows a Dismiss button. It closes in 150ms and focus moves to the next control on the page |
 
+- Every variant works with `compact`, `action`, `onDismiss` and `alert`. On a solid notice the dismiss button takes the text color.
+- Use one variant per page area, so notices next to each other differ only by tone.
 - On a page's first render a notice is simply there: no animation, no announcement.
 - `ErrorText` is a compact `bad` notice with `alert`, so form errors are announced. It turns a bare HTTP status word from the server into a sentence.
 - Use a notice for something that stays true until it is dealt with: a document ready to download, warnings from an import, a period that is locked, a request that was refused.
@@ -137,7 +149,7 @@ Never animated: counts changing, shake or pulse on errors, a flash when a tone c
 
 ## Accessibility
 
-- Text on its tint or on white passes 4.5:1 (ok 4.76, warn 4.75, bad 5.91 on their tints; ink and `muted` on white far above). A solid badge uses the same pairs as the solid buttons, or the page surface color on the green and amber fills.
+- Text on its tint or on white passes 4.5:1 (ok 4.76, warn 4.75, bad 5.91 on their tints; ink and `muted` on white far above). A solid badge or notice uses the same pairs as the solid buttons, or the page surface color on the green and amber fills. Text on a soft notice is `ink` and `ink-2`.
 - A notice with a dismiss button names it ("Dismiss", or `dismissLabel`). After it, focus moves to the next control.
 - Only a blocking error uses `role="alert"`; do not combine it with a live region.
 - A live region must exist before it is filled. Mount `LiveAnnouncer` and `Toaster` once at the root of the app.
