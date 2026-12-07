@@ -1,4 +1,4 @@
-import { useEffect, useMemo, useState, type ReactNode } from 'react'
+import { useEffect, useLayoutEffect, useMemo, useState, type ReactNode } from 'react'
 import { ChevronDown, Menu, PanelLeftClose, PanelLeftOpen, Search } from 'lucide-react'
 import { cx, Collapse } from './ui'
 import CommandPalette, { type CommandGroup } from './CommandPalette'
@@ -20,6 +20,17 @@ import { Link } from '../lib/routing'
  */
 export type ShellLayout = 'auto' | 'side' | 'side-docked' | 'header' | 'header-full' | 'header-side' | 'header-search'
 
+/**
+ * The page background behind the frame. It is set as `data-background` on <html>, so a page can also set it in its HTML
+ * to have it from the first paint.
+ * - `glow`: two soft washes at the top, purple in the middle and blue at the left.
+ * - `plain`: the canvas color only.
+ * - `wash`: one even band across the top, fading out by 520px.
+ * - `dots`: a dot grid that fades out down the page.
+ * - `grid`: a line grid that fades out down the page.
+ */
+export type ShellBackground = 'glow' | 'plain' | 'wash' | 'dots' | 'grid'
+
 export interface AppShellProps {
   brand: BrandProps
   sections: readonly NavSection[]
@@ -36,6 +47,8 @@ export interface AppShellProps {
   goTo?: Readonly<Record<string, GoToTarget>>
   /** The frame: a side menu, a header bar, or both. See ShellLayout. */
   layout?: ShellLayout
+  /** The page background behind the frame. See ShellBackground. */
+  background?: ShellBackground
   /** With `layout` auto: with this many pages or fewer the pages sit in a header bar instead of a side menu. 0 always uses the side menu. */
   topNavMaxItems?: number
   /** Where the folded state of the menu and its sections is kept in localStorage. */
@@ -81,6 +94,7 @@ export default function AppShell({
   searchPlaceholder = 'Search pages…',
   goTo,
   layout: layoutProp = 'auto',
+  background = 'glow',
   topNavMaxItems = 4,
   storageKey = 'drawingbook.shell',
   children,
@@ -92,6 +106,15 @@ export default function AppShell({
   useGlobalShortcuts(goTo)
   const narrow = collapsed && !menuOpen
   useEffect(() => setMenuOpen(false), [path])
+  // Before paint, so a page does not show the glow first
+  useLayoutEffect(() => {
+    const root = document.documentElement
+    if (background === 'glow') delete root.dataset.background
+    else root.dataset.background = background
+    return () => {
+      delete root.dataset.background
+    }
+  }, [background])
   useEffect(() => write(`${storageKey}.collapsed`, collapsed), [storageKey, collapsed])
   useEffect(() => write(`${storageKey}.folded`, folded), [storageKey, folded])
 

@@ -112,6 +112,42 @@
 }
 :root[data-theme="dark"] { color-scheme: dark; }
 
+/*
+ * The page background behind the app, chosen by data-background on <html> (AppShell's `background` sets it). Every
+ * option is fixed to the window, so it stays while the page scrolls, and fades into the canvas before the content.
+ * - glow (no attribute): two soft radial washes at the top, purple in the middle and blue at the left.
+ * - plain: the canvas color only.
+ * - wash: one even band across the top, from the purple to the blue, fading out by 520px.
+ * - dots: a 20px dot grid that fades out down the page.
+ * - grid: a 32px line grid that fades out down the page.
+ */
+:root body {
+  background-image:
+    radial-gradient(ellipse 70% 360px at 50% -70px, var(--glow-a), transparent 76%),
+    radial-gradient(ellipse 50% 300px at 4% -50px, var(--glow-b), transparent 76%);
+  background-repeat: no-repeat;
+  background-attachment: fixed;
+}
+:root[data-background="plain"] body { background-image: none; }
+:root[data-background="wash"] body {
+  background-image: linear-gradient(to bottom, var(--glow-a), var(--glow-b) 220px, transparent 520px);
+}
+:root[data-background="dots"] body {
+  background-image:
+    linear-gradient(to bottom, transparent, var(--color-canvas) 75%),
+    radial-gradient(circle at 1px 1px, var(--color-line-strong) 1px, transparent 1.5px);
+  background-size: auto, 20px 20px;
+  background-repeat: no-repeat, repeat;
+}
+:root[data-background="grid"] body {
+  background-image:
+    linear-gradient(to bottom, transparent, var(--color-canvas) 75%),
+    linear-gradient(to right, color-mix(in srgb, var(--color-line-strong) 50%, transparent) 1px, transparent 1px),
+    linear-gradient(to bottom, color-mix(in srgb, var(--color-line-strong) 50%, transparent) 1px, transparent 1px);
+  background-size: auto, 32px 32px, 32px 32px;
+  background-repeat: no-repeat, repeat, repeat;
+}
+
 html, body, #root { height: 100%; }
 body { background: var(--color-canvas); color: var(--color-ink); font-family: var(--font-sans); font-size: 14px; line-height: 1.45; -webkit-font-smoothing: antialiased; }
 .tabular { font-variant-numeric: tabular-nums; }

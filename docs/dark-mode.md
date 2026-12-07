@@ -105,6 +105,8 @@ Both themes have the same soft wash at the top of every page: two radial gradien
 
 It is dim on purpose so that gray text on it keeps its contrast.
 
+The glow is the default page background. `AppShell`'s `background` can replace it with a plain canvas, a single band, dots or a grid (see App shell, Background).
+
 Elevation follows the rule that a higher layer is lighter: canvas, panel, surface, then raised. In dark, shadows are replaced by a faint light edge (white at 6 to 14%) plus a deeper drop shadow.
 
 ## Tokens for the cases a theme would otherwise break

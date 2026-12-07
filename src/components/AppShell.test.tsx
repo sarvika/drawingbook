@@ -298,3 +298,20 @@ describe('AppShell layouts', () => {
     expect(within(dialog).queryByText('Fold the menu')).not.toBeInTheDocument()
   })
 })
+
+describe('AppShell background', () => {
+  const pageBackground = () => document.documentElement.dataset.background
+
+  it('leaves the default glow without an attribute', () => {
+    renderShell('/')
+    expect(pageBackground()).toBeUndefined()
+  })
+
+  it('sets the chosen background on the page and removes it when the shell goes', () => {
+    const { unmount } = renderShell('/', { background: 'dots' })
+    expect(pageBackground()).toBe('dots')
+
+    unmount()
+    expect(pageBackground()).toBeUndefined()
+  })
+})
