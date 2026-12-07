@@ -968,11 +968,89 @@ const badgeDots: Record<Tone, string> = {
   indigo: 'bg-accent',
 }
 
-/** A short label with a colored dot: a white pill with a thin edge. Keep it to a word or three; the tone fades in 150ms. */
-export function Badge({ tone = 'gray', children }: { tone?: Tone; children?: ReactNode }) {
+export type BadgeVariant = 'outline' | 'soft' | 'solid'
+
+/** The fill, text and edge of a badge, by variant and tone. Text on every fill passes 4.5:1 in both themes. */
+const badgeFills: Record<BadgeVariant, Record<Tone, string>> = {
+  outline: {
+    gray: 'bg-surface text-ink-2 ring-1 ring-inset ring-ink/14',
+    green: 'bg-surface text-ink-2 ring-1 ring-inset ring-ink/14',
+    red: 'bg-surface text-ink-2 ring-1 ring-inset ring-ink/14',
+    amber: 'bg-surface text-ink-2 ring-1 ring-inset ring-ink/14',
+    indigo: 'bg-surface text-ink-2 ring-1 ring-inset ring-ink/14',
+  },
+  soft: {
+    gray: 'bg-tonal text-ink-2 ring-1 ring-inset ring-line',
+    green: 'bg-ok-soft text-ok ring-1 ring-inset ring-ok-line',
+    red: 'bg-bad-soft text-bad ring-1 ring-inset ring-bad-line',
+    amber: 'bg-warn-soft text-warn ring-1 ring-inset ring-warn-line',
+    indigo: 'bg-accent-soft text-accent-ink ring-1 ring-inset ring-info-line',
+  },
+  solid: {
+    gray: 'bg-inverse text-on-inverse',
+    green: 'bg-ok text-surface',
+    red: 'bg-bad-solid text-on-bad-solid',
+    amber: 'bg-warn text-surface',
+    indigo: 'bg-accent text-on-accent',
+  },
+}
+
+/** The icon color on an outline badge; on a soft or solid one the icon takes the text color. */
+const badgeIcons: Record<Tone, string> = {
+  gray: 'text-icon',
+  green: 'text-ok',
+  red: 'text-bad',
+  amber: 'text-warn',
+  indigo: 'text-accent',
+}
+
+export type BadgeSize = 'sm' | 'md' | 'lg'
+
+const badgeSizes: Record<BadgeSize, { box: string; icon: string }> = {
+  sm: { box: 'h-4 gap-1 px-1.5 text-xs', icon: 'size-2.5' },
+  md: { box: 'h-5 gap-1.5 px-2 text-xs', icon: 'size-3' },
+  lg: { box: 'h-6 gap-1.5 px-2.5 text-sm', icon: 'size-3.5' },
+}
+
+interface BadgeProps {
+  /** The color: gray (default), green, red, amber or indigo. The words carry the meaning; the color repeats it. */
+  tone?: Tone
+  /** `outline`: a white pill with a thin edge and a dot of the tone (default). `soft`: a tinted fill. `solid`: a strong fill. */
+  variant?: BadgeVariant
+  /** `sm` (16px), `md` (20px, the default) or `lg` (24px, 13px text). */
+  size?: BadgeSize
+  /** `pill` (default) or `square`, with 4px corners, for a badge that sits in a table cell or beside a heading. */
+  shape?: 'pill' | 'square'
+  /** The dot before the text. On by default; `dot={false}` leaves the text alone. */
+  dot?: boolean
+  /** An icon before the text, in place of the dot. */
+  icon?: LucideIcon
+  children?: ReactNode
+  className?: string
+}
+
+/**
+ * The state of a thing (Paid, Overdue) or a role: a word or three in a small pill, with a dot or an icon of the tone.
+ * Read-only. Three fills, three sizes and two shapes. The tone fades in 150ms.
+ */
+export function Badge({ tone = 'gray', variant = 'outline', size = 'md', shape = 'pill', dot = true, icon: Icon, children, className }: BadgeProps) {
+  const s = badgeSizes[size]
+  const outline = variant === 'outline'
   return (
-    <span className="inline-flex h-5 items-center gap-1.5 whitespace-nowrap rounded-full bg-surface px-2 text-xs font-medium text-ink-2 ring-1 ring-ink/14">
-      <span className={cx('size-1.5 flex-none rounded-full transition-colors duration-150', badgeDots[tone])} aria-hidden />
+    <span
+      className={cx(
+        'inline-flex flex-none items-center whitespace-nowrap font-medium transition-colors duration-150',
+        shape === 'square' ? 'rounded-chip' : 'rounded-full',
+        s.box,
+        badgeFills[variant][tone],
+        className,
+      )}
+    >
+      {Icon ? (
+        <Icon className={cx(s.icon, 'flex-none', outline && badgeIcons[tone])} aria-hidden />
+      ) : dot ? (
+        <span className={cx('size-1.5 flex-none rounded-full transition-colors duration-150', outline ? badgeDots[tone] : 'bg-current')} aria-hidden />
+      ) : null}
       {children}
     </span>
   )
@@ -1002,42 +1080,7 @@ export function LiveAnnouncer() {
   return <div className="sr-only" role="status" aria-live="polite">{message}</div>
 }
 
-export type ChipVariant = 'outline' | 'soft' | 'solid'
 export type ChipSize = 'sm' | 'md' | 'lg'
-
-/** The fill, text and edge of a chip, by variant and tone. Text on every fill passes 4.5:1 in both themes. */
-const chipFills: Record<ChipVariant, Record<Tone, string>> = {
-  outline: {
-    gray: 'bg-surface text-ink-2 ring-1 ring-inset ring-ink/14',
-    green: 'bg-surface text-ink-2 ring-1 ring-inset ring-ink/14',
-    red: 'bg-surface text-ink-2 ring-1 ring-inset ring-ink/14',
-    amber: 'bg-surface text-ink-2 ring-1 ring-inset ring-ink/14',
-    indigo: 'bg-surface text-ink-2 ring-1 ring-inset ring-ink/14',
-  },
-  soft: {
-    gray: 'bg-tonal text-ink-2 ring-1 ring-inset ring-line',
-    green: 'bg-ok-soft text-ok ring-1 ring-inset ring-ok-line',
-    red: 'bg-bad-soft text-bad ring-1 ring-inset ring-bad-line',
-    amber: 'bg-warn-soft text-warn ring-1 ring-inset ring-warn-line',
-    indigo: 'bg-accent-soft text-accent-ink ring-1 ring-inset ring-info-line',
-  },
-  solid: {
-    gray: 'bg-inverse text-on-inverse',
-    green: 'bg-ok text-surface',
-    red: 'bg-bad-solid text-on-bad-solid',
-    amber: 'bg-warn text-surface',
-    indigo: 'bg-accent text-on-accent',
-  },
-}
-
-/** The icon color of an outline chip; on a soft or solid chip the icon takes the text color. */
-const chipIcons: Record<Tone, string> = {
-  gray: 'text-icon',
-  green: 'text-ok',
-  red: 'text-bad',
-  amber: 'text-warn',
-  indigo: 'text-accent',
-}
 
 const chipSizes: Record<ChipSize, { box: string; icon: string; remove: string; x: string }> = {
   sm: { box: 'h-5 gap-1 px-2 text-xs', icon: 'size-3', remove: 'size-4', x: 'size-2.5' },
@@ -1045,44 +1088,39 @@ const chipSizes: Record<ChipSize, { box: string; icon: string; remove: string; x
   lg: { box: 'h-8 gap-1.5 px-3 text-sm', icon: 'size-4', remove: 'size-6', x: 'size-3.5' },
 }
 
-interface ChipProps {
+interface ChipBase {
   children: ReactNode
-  /** The color: gray (default), green, red, amber or indigo. The words carry the meaning; the color repeats it. */
-  tone?: Tone
-  /** `outline`: a white pill with a thin edge (default). `soft`: a tinted fill. `solid`: a strong fill for a few chips that must stand out. */
-  variant?: ChipVariant
   size?: ChipSize
-  /** A dot of the tone before the text. On an outline chip it is the only color. */
-  dot?: boolean
   /** An icon before the text. */
   icon?: LucideIcon
-  /** Something drawn before the text instead of a dot or icon, such as a small `Avatar` or a color swatch. */
+  /** Something drawn before the text instead of an icon, such as a small `Avatar` or a color swatch. */
   leading?: ReactNode
   /** The name used in "Remove …" and in the announcement. Defaults to the text when the children are a string. */
   label?: string
-  /** Shows a remove button. The chip fades and closes, then this runs. */
-  onRemove?: () => void
-  /** Makes the chip a toggle button. */
-  onClick?: () => void
   /** The pressed state of a toggle chip: it shows a check and the soft indigo fill. */
   selected?: boolean
   className?: string
 }
 
+/** A chip is always something to act on: it has a remove button (`onRemove`), is a toggle (`onClick`), or both. */
+type ChipProps = ChipBase & (
+  | { /** Shows a remove button. The chip fades and closes, then this runs. */ onRemove: () => void; /** Makes the chip a toggle button. */ onClick?: () => void }
+  | { onRemove?: () => void; onClick: () => void }
+)
+
 /**
- * A short piece of text in a pill: a filter that is on, a tag, a category or a choice. It can carry a dot, an icon or a
- * leading element, comes in three fills and three sizes, and can be removable (`onRemove`) or a toggle (`onClick`).
+ * Something to act on in a pill: a filter that is on, which `onRemove` takes off, or a choice that `onClick` switches on
+ * and off. A white pill with a thin edge; its only color is the selected state. For a state that is only shown, use
+ * `Badge`; for a named record with its color, use `Tag`.
  * A removed chip fades and closes in 150ms, moves focus to the next chip (or the previous), says what was removed once,
  * and also goes on Delete or Backspace.
  */
-export function Chip({ children, tone = 'gray', variant = 'outline', size = 'md', dot, icon: Icon, leading, label, onRemove, onClick, selected, className }: ChipProps) {
+export function Chip({ children, size = 'md', icon: Icon, leading, label, onRemove, onClick, selected, className }: ChipProps) {
   const ref = useRef<HTMLSpanElement>(null)
   const [out, setOut] = useState(false)
   const name = label ?? (typeof children === 'string' ? children : '')
   const s = chipSizes[size]
   const on = selected === true
-  const fill = on ? chipFills.soft.indigo : chipFills[variant][tone]
-  const iconColor = variant === 'outline' && !on ? chipIcons[tone] : undefined
   const remove = () => {
     if (!onRemove) return
     const el = ref.current
@@ -1099,9 +1137,7 @@ export function Chip({ children, tone = 'gray', variant = 'outline', size = 'md'
   ) : leading ? (
     <span className="-ml-1 flex flex-none items-center" aria-hidden>{leading}</span>
   ) : Icon ? (
-    <Icon className={cx(s.icon, 'flex-none', iconColor)} aria-hidden />
-  ) : dot ? (
-    <span className={cx('size-1.5 flex-none rounded-full', variant === 'outline' ? badgeDots[tone] : 'bg-current')} aria-hidden />
+    <Icon className={cx(s.icon, 'flex-none text-icon')} aria-hidden />
   ) : null
   const body = (
     <>
@@ -1116,9 +1152,9 @@ export function Chip({ children, tone = 'gray', variant = 'outline', size = 'md'
       className={cx(
         'inline-flex max-w-80 flex-none items-center overflow-hidden whitespace-nowrap rounded-full font-medium transition-[opacity,max-width,margin,background-color,color,box-shadow] duration-150',
         s.box,
-        fill,
+        on ? 'bg-accent-soft text-accent-ink ring-1 ring-inset ring-info-line' : 'bg-surface text-ink-2 ring-1 ring-inset ring-ink/14',
         onRemove && (size === 'lg' ? 'pr-1' : 'pr-0.5'),
-        onClick && (variant === 'outline' && !on ? 'hover:bg-hover' : 'hover:brightness-95'),
+        onClick && (on ? 'hover:brightness-95' : 'hover:bg-hover'),
         'has-[:focus-visible]:outline-2 has-[:focus-visible]:outline-offset-2 has-[:focus-visible]:outline-accent',
         out && 'ml-0 max-w-0 pl-0 pr-0 opacity-0',
         className,
@@ -1142,7 +1178,7 @@ export function Chip({ children, tone = 'gray', variant = 'outline', size = 'md'
           className={cx(
             'grid flex-none cursor-pointer place-items-center rounded-full transition-colors focus-visible:bg-current/15 focus-visible:outline-none',
             s.remove,
-            variant === 'outline' && !on ? 'hover:bg-inverse hover:text-on-inverse' : 'hover:bg-current/15',
+            on ? 'hover:bg-current/15' : 'hover:bg-inverse hover:text-on-inverse',
           )}
         >
           <X className={s.x} aria-hidden />
@@ -1236,27 +1272,62 @@ export function Notice({ tone = 'neutral', title, children, action, icon, onDism
   )
 }
 
-export function Dot({ color, size = 8 }: { color: string; size?: number }) {
-  return <span className="inline-block flex-none rounded-full" style={{ width: size, height: size, background: color }} />
+/** A color mark: a circle, or a square with 2px corners. */
+export function Dot({ color, size = 8, shape = 'circle' }: { color: string; size?: number; shape?: 'circle' | 'square' }) {
+  return <span className={cx('inline-block flex-none', shape === 'square' ? 'rounded-[2px]' : 'rounded-full')} style={{ width: size, height: size, background: color }} aria-hidden />
+}
+
+export type TagSize = 'sm' | 'md' | 'lg'
+
+/** The mark size, gap and text of each size. */
+const tagSizes: Record<TagSize, { mark: number; gap: string; name: string; code: string }> = {
+  sm: { mark: 6, gap: 'gap-1.5', name: 'text-xs', code: 'text-xs' },
+  md: { mark: 8, gap: 'gap-2', name: '', code: 'text-xs' },
+  lg: { mark: 12, gap: 'gap-2.5', name: '', code: 'text-sm' },
+}
+
+interface TagProps {
+  name: ReactNode
+  /** The short code, in the code face. */
+  code?: string
+  /** The record color. Without one the mark is `chart-neutral`. */
+  color?: string | null
+  /** Follows the code: "· Northwind". */
+  detail?: ReactNode
+  /** `sm` for dense tables, `md` (default) for rows and lists, `lg` for a page title (the name keeps the title's weight). */
+  size?: TagSize
+  /** `stacked`: the code under the name (default). `inline`: name and code on one line. */
+  layout?: 'stacked' | 'inline'
+  /** The color mark: `dot` (default) or `square`. */
+  mark?: 'dot' | 'square'
+  className?: string
 }
 
 /**
- * A named record with its color dot, centered beside the name and a code under it; name and code share one left edge.
- * `detail` follows the code on the second line ("· Northwind"). `size="lg"` is for a page title: a larger dot and code,
- * and the name keeps the title's weight.
+ * A named record (a team, a category) with its own color and code: plain text with a color mark, never a pill, never a
+ * status and not clickable. Stacked, the mark is centered beside the name and the code under it, and name and code share
+ * one left edge. Inline, the code follows the name on one line.
  */
-export function Tag({ name, code, color, detail, size = 'md', className }: { name: ReactNode; code: string; color?: string | null; detail?: ReactNode; size?: 'md' | 'lg'; className?: string }) {
+export function Tag({ name, code, color, detail, size = 'md', layout = 'stacked', mark = 'dot', className }: TagProps) {
+  const s = tagSizes[size]
   const lg = size === 'lg'
+  const meta = (code || detail) && (
+    <>
+      {code && <span className="font-mono">{code}</span>}
+      {code && detail && ' · '}
+      {detail}
+    </>
+  )
+  const nameEl = <span className={cx('truncate', s.name, !lg && 'font-medium')}>{name}</span>
+  const metaEl = meta && <span className={cx('truncate font-normal text-subtle', s.code, layout === 'inline' && 'flex-none')}>{meta}</span>
   return (
-    <span className={cx('inline-flex min-w-0 items-center', lg ? 'gap-2.5' : 'gap-2', className)}>
-      <Dot color={color ?? 'var(--color-chart-neutral)'} size={lg ? 12 : 8} />
-      <span className="flex min-w-0 flex-col">
-        <span className={cx('truncate', !lg && 'font-medium')}>{name}</span>
-        <span className={cx('truncate font-normal text-subtle', lg ? 'text-sm' : 'text-xs')}>
-          <span className="font-mono">{code}</span>
-          {detail && <> · {detail}</>}
-        </span>
-      </span>
+    <span className={cx('inline-flex min-w-0 items-center', s.gap, className)}>
+      <Dot color={color ?? 'var(--color-chart-neutral)'} size={s.mark} shape={mark === 'square' ? 'square' : 'circle'} />
+      {layout === 'inline' ? (
+        <span className="flex min-w-0 items-baseline gap-1.5 whitespace-nowrap">{nameEl}{metaEl}</span>
+      ) : (
+        <span className="flex min-w-0 flex-col">{nameEl}{metaEl}</span>
+      )}
     </span>
   )
 }

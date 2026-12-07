@@ -6,12 +6,27 @@ How the library tells people the state of something. Defined in `src/components/
 
 Status is always words. A color, an icon or a dot repeats the meaning but never carries it alone (WCAG 1.4.1).
 
+## Badge, chip or tag
+
+| | Badge | Chip | Tag |
+|---|---|---|---|
+| What it is | The state of a thing, or a role | Something to act on: a filter that is on, or a choice | A named record: a team, a category |
+| Interaction | None | Removes (×) or toggles | None (a link around it is fine) |
+| Color | A status tone: gray, indigo, green, amber, red | None; indigo only when selected | The record's own color, as a dot or square |
+| Look | Small pill, 16 to 24px, dot or icon | White pill, 20 to 32px, with × or a check | Plain text with a color mark, never a pill |
+| Example | "Paid", "Overdue", "Owner" | "Status: Open ×", a stage picker | "● Website WEB" |
+
+If it does nothing when clicked and is not a record, it is a badge. If its color is the record's, it is a tag.
+
 ## Badge
 
-A short label with a colored dot: a white pill with a thin edge, 20px high, 12px medium text.
+A short label for a state or a role, with a dot or an icon of the tone. 20px high by default, 12px medium text.
 
 ```tsx
-<Badge tone="amber">Overdue soon</Badge>
+<Badge tone="amber">Due soon</Badge>
+<Badge tone="green" variant="soft">Paid</Badge>
+<Badge tone="red" variant="solid" shape="square">Overdue</Badge>
+<Badge tone="indigo" icon={Star}>Owner</Badge>
 ```
 
 | Tone | Dot | Use |
@@ -22,46 +37,50 @@ A short label with a colored dot: a white pill with a thin edge, 20px high, 12px
 | `amber` | dark amber | Needs attention: "Awaiting approval" |
 | `red` | red | A problem: "Overdue" |
 
+| Variant | Look | Use |
+|---|---|---|
+| `outline` | White pill, thin edge; the dot or icon carries the tone | The default: states in tables and lists |
+| `soft` | Tinted fill with a matching edge; text in the tone | A state that should read at a glance, such as in a header |
+| `solid` | Strong fill, light text (dark text on light fills in dark mode) | One badge on a page that must stand out |
+
+| Prop | Effect |
+|---|---|
+| `size` | `sm` (16px), `md` (20px, the default), `lg` (24px, 13px text) |
+| `shape` | `pill` (the default) or `square`, with 4px corners |
+| `dot` | On by default; `dot={false}` shows the text alone |
+| `icon` | A Lucide icon in place of the dot (10, 12 or 14px by size) |
+
 - Keep it to a word or three. Nothing shows while the status is not known yet (no placeholder).
 - The dot fades to a new tone in 150ms. It does not flash, pulse or count.
 - The dot uses the dark amber (`warn`, 5:1 on white). A light amber would fail the 3:1 rule for non-text.
+- On a soft or solid badge the dot and icon take the text color.
 - A count on a menu item is a separate small amber pill with tabular figures. It has no live region of its own.
 
 ## Chip
 
-A short piece of text in a pill: a filter that is on, a tag, a category or a choice. 24px high by default, 12px medium text.
+Something to act on in a pill: a filter that is on, which the × takes off, or a choice that a click switches on and off. A white pill with a thin edge, 24px high by default, 12px medium text. A chip always has `onRemove`, `onClick` or both; the types require it.
 
 ```tsx
 <Chip label="filter Status: Open" onRemove={clear}>Status: Open</Chip>
-<Chip tone="green" dot>Paid</Chip>
-<Chip tone="indigo" variant="soft" icon={Tag}>Hardware</Chip>
-<Chip variant="solid" tone="red">Overdue</Chip>
+<Chip leading={<Avatar name={p.name} size={20} />} onRemove={clear}>{p.name}</Chip>
 <Chip selected={on} onClick={toggle}>Open</Chip>
 ```
 
-| Variant | Look | Use |
-|---|---|---|
-| `outline` | White pill, thin edge; the dot or icon carries the tone | The default: filters, tags in a dense table |
-| `soft` | Tinted fill with a matching edge; text in the tone | Categories and states that should read at a glance |
-| `solid` | Strong fill, light text (dark text on light fills in dark mode) | One or two chips on a page that must stand out |
-
 | Prop | Effect |
 |---|---|
-| `tone` | `gray`, `indigo`, `green`, `amber` or `red`, as for `Badge` |
-| `dot` | A 6px dot before the text: the tone on an outline chip, the text color on a filled one |
-| `icon` | A Lucide icon before the text (12, 14 or 16px by size) |
-| `leading` | Any element before the text instead, such as a small `Avatar` or a color swatch |
-| `size` | `sm` (20px), `md` (24px, the default), `lg` (32px, 14px text) |
 | `onRemove` | Adds the round remove button |
 | `onClick`, `selected` | Makes the chip a toggle button (`aria-pressed`); a selected chip shows a check and the soft indigo fill |
+| `icon` | A Lucide icon before the text (12, 14 or 16px by size), in the icon gray |
+| `leading` | Any element before the text instead, such as a small `Avatar` or a color swatch |
+| `size` | `sm` (20px), `md` (24px, the default), `lg` (32px, 13px text) |
 
-- Only one of `leading`, `icon` and `dot` shows, in that order; a selected chip shows its check instead.
+- A chip has no tone. The selected state is its only color, so a row of chips never reads as a row of statuses.
+- Only one of `leading` and `icon` shows, in that order; a selected chip shows its check instead.
 - A removed chip closes in 150ms (fade and width).
 - Focus moves to the next chip, or the previous, so it is never lost.
 - "Removed filter Status: Open" is announced once, politely.
 - Delete or Backspace on a focused chip removes it. The remove button is named "Remove" plus `label`, or plus the text when `label` is not given.
 - Keyboard focus on a button inside the chip outlines the whole chip, since the pill clips its contents.
-- A chip is not a status by itself: the text carries the meaning, the tone repeats it. For the state of a record in a table, `Badge` is the quieter choice.
 
 ## Notice
 
@@ -118,7 +137,7 @@ Never animated: counts changing, shake or pulse on errors, a flash when a tone c
 
 ## Accessibility
 
-- Text on its tint or on white passes 4.5:1 (ok 4.76, warn 4.75, bad 5.91 on their tints; ink and `muted` on white far above). A solid chip uses the same pairs as the solid buttons, or the page surface color on the green and amber fills.
+- Text on its tint or on white passes 4.5:1 (ok 4.76, warn 4.75, bad 5.91 on their tints; ink and `muted` on white far above). A solid badge uses the same pairs as the solid buttons, or the page surface color on the green and amber fills.
 - A notice with a dismiss button names it ("Dismiss", or `dismissLabel`). After it, focus moves to the next control.
 - Only a blocking error uses `role="alert"`; do not combine it with a live region.
 - A live region must exist before it is filled. Mount `LiveAnnouncer` and `Toaster` once at the root of the app.
