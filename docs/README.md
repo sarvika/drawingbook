@@ -80,7 +80,7 @@ root.render(
 
 ## Tokens
 
-Defined in `src/styles/tokens.css` (light values in `@theme`, dark values in `:root[data-theme="dark"]`), with the motion values and page glow in `src/styles/base.css`. With `tailwind.css` each token is also a Tailwind class (`--color-surface` is `bg-surface`, `--radius-float` is `rounded-float`).
+Defined in `src/styles/tokens.css` (light values in `@theme`, dark values in `:root[data-theme="dark"]`), with the motion values and page backgrounds in `src/styles/base.css`. With `tailwind.css` each token is also a Tailwind class (`--color-surface` is `bg-surface`, `--radius-float` is `rounded-float`).
 
 | Group | Tokens |
 |---|---|

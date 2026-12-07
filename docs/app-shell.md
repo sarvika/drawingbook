@@ -108,7 +108,25 @@ header-side                     header-search
 | Side menu (`side-docked`, `header-side`) | 240px wide (64px collapsed), on the edge, with a line beside the page. Under a header it starts below the bar, and its foot holds the button that folds it | A drawer, 308px wide, over a dimmed page |
 | Phone bar (`side`, `side-docked`) | None beside the menu | A floating bar, 48px tall, with the menu button, the brand and search |
 | Header bar (`TopNav`) | Floating: 52px tall with a margin. Full width: 56px on the top edge. The row of pages under it: 44px | The same bar, with `shortLabel`s and no icons; pages that do not fit scroll sideways. Under `header-side`, a menu button opens the side menu as a drawer |
-| Background | `canvas` | The same |
+| Background | `canvas`, with the `background` option over it (see Background) | The same |
+
+## Background
+
+`AppShell`'s `background` chooses what is drawn on the canvas behind the frame. Each option is fixed to the window, so it stays while the page scrolls, and is faint enough that gray text on it keeps its contrast in both themes.
+
+| `background` | What it draws | Use it for |
+|---|---|---|
+| `glow` | Two soft radial washes at the top: purple in the middle, blue at the left. The default | Most apps |
+| `plain` | The canvas color only | Dense pages, or an app with a strong brand color of its own |
+| `wash` | One even band across the top, from purple to blue, gone by 520px | A calmer version of the glow, with no bright spot |
+| `dots` | A 20px dot grid in `line-strong`, fading into the canvas down the page | Editors, boards and other canvas-like pages |
+| `grid` | A 32px line grid in `line-strong` at 50%, fading into the canvas down the page | The same, where a ruled look fits better |
+
+The glow colors are `--glow-a` and `--glow-b` (see Themes). The option is set as `data-background` on `<html>` (no attribute for `glow`) and removed when the shell unmounts. A page that sets the attribute in its HTML has the background from the first paint:
+
+```html
+<html lang="en" data-background="dots">
+```
 
 ## Side menu anatomy
 

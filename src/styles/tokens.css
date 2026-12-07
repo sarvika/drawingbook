@@ -181,14 +181,6 @@
  * The accent is a lighter indigo and the text on it turns dark. Shadows are replaced by a faint light edge.
  * Every text and fill pair here was checked for contrast: text 4.5:1 or more, the primary and inverse pairs 7:1 or more.
  */
-:root body {
-  background-image:
-    radial-gradient(ellipse 70% 360px at 50% -70px, var(--glow-a), transparent 76%),
-    radial-gradient(ellipse 50% 300px at 4% -50px, var(--glow-b), transparent 76%);
-  background-repeat: no-repeat;
-  background-attachment: fixed;
-}
-
 :root[data-theme="dark"] {
   /* How much of a data color is kept when it is used as text */
   --data-ink-mix: 55%;
