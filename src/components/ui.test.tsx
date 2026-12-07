@@ -748,6 +748,28 @@ describe('Chip', () => {
 
     expect(onRemove).toHaveBeenCalledOnce()
   })
+  it('has no remove button without onRemove', () => {
+    render(<Chip tone="green" variant="soft" dot>Paid</Chip>)
+
+    expect(screen.getByText('Paid')).toBeInTheDocument()
+    expect(screen.queryByRole('button')).not.toBeInTheDocument()
+  })
+
+  it('names the remove button from its text when no label is given', () => {
+    render(<Chip onRemove={() => {}}>Design</Chip>)
+
+    expect(screen.getByRole('button', { name: 'Remove Design' })).toBeInTheDocument()
+  })
+
+  it('is a toggle button with onClick', () => {
+    const onClick = vi.fn()
+    render(<Chip selected onClick={onClick}>Open</Chip>)
+
+    const button = screen.getByRole('button', { name: 'Open' })
+    expect(button).toHaveAttribute('aria-pressed', 'true')
+    fireEvent.click(button)
+    expect(onClick).toHaveBeenCalledOnce()
+  })
 })
 
 describe('Notice', () => {
