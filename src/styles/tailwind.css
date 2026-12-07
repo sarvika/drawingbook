@@ -1,0 +1,12 @@
+/*
+ * Drawing Book for an app that builds with Tailwind CSS v4. Import it after Tailwind:
+ *
+ *   @import "tailwindcss";
+ *   @import "drawingbook-react/tailwind.css";
+ *
+ * The tokens become Tailwind theme values (bg-surface, text-muted, rounded-control) for the app's own markup too, and
+ * the @source line lets Tailwind find the classes the components use.
+ */
+@import "./tokens.css";
+@import "./base.css";
+@source "./";

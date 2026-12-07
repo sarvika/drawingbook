@@ -1,0 +1,297 @@
+/*
+ * Drawing Book design tokens.
+ * Neutral canvas with white surfaces for layering, near-black primary actions, one indigo accent for selection,
+ * links, focus and data, and semantic colors (green, amber, red) reserved for status.
+ */
+@theme {
+  --font-sans: "Geist", system-ui, sans-serif;
+  --font-mono: "Geist Mono", ui-monospace, monospace;
+
+  /*
+   * Type scale: eight steps, nothing below 12px. xs hints and badges, sm table cells and form labels, base body text
+   * and inputs, lg section titles, xl small headings, 2xl page titles, 3xl stat block figures, display the one big
+   * number. Weights 400, 500, 600.
+   */
+  --text-xs: 12px;
+  --text-xs--line-height: 16px;
+  --text-sm: 13px;
+  --text-sm--line-height: 20px;
+  --text-base: 14px;
+  --text-base--line-height: 20px;
+  --text-lg: 16px;
+  --text-lg--line-height: 24px;
+  --text-xl: 20px;
+  --text-xl--line-height: 28px;
+  --text-2xl: 24px;
+  --text-2xl--line-height: 32px;
+  /* figure: the number of a stat block, with its unit beside it in lg */
+  --text-3xl: 32px;
+  --text-3xl--line-height: 36px;
+  /* display: the one big number on a screen (a dashboard). Nothing else uses it. */
+  --text-display: 44px;
+  --text-display--line-height: 48px;
+
+  /* Canvas: the tinted background the floating menu, header bar and cards sit on */
+  --color-canvas: #F1F1F2;
+  --color-surface: #FFFFFF;
+  --color-panel: #F7F7F7;
+  --color-sidebar: #FFFFFF;
+  /* Menu icons: 4.2:1 on white. The selected item uses the accent. */
+  --color-icon: #77777E;
+  /* Hover tint of a menu row */
+  --color-hover: #F1F1F2;
+  --color-line: #EBEBEC;
+  --color-line-soft: #F1F1F2;
+  --color-ink: #131316;
+  --color-ink-2: #2C2C2E;
+  --color-muted: #545459;
+  /* Subtle text passes 4.5:1 on white (5.28) and on the canvas (4.85). Faint is for disabled controls and decoration only (2.56:1). */
+  --color-subtle: #6B6B74;
+  --color-faint: #A5A5AC;
+  --color-line-strong: #C7C7CA;
+  --color-primary: #131316;
+  --color-primary-hover: #1E1E20;
+  --color-primary-active: #000000;
+  /* Buttons: the tonal secondary fill, the soft accent fill and the soft danger fill, each with its hover and pressed shade */
+  /* Progress bar track: a pale indigo, so a bar of any status color reads against it (fill 3.7:1 or more; 3:1 is needed) */
+  --color-track: #DDD6FF;
+  --color-tonal: #ECECED;
+  --color-tonal-hover: #E2E2E4;
+  --color-tonal-active: #D9D9DB;
+  --color-accent-soft-hover: #DFD8FF;
+  --color-accent-soft-active: #D5CCFF;
+  --color-bad-soft-hover: #F5CDC1;
+  --color-bad-soft-active: #F0BDAE;
+  --color-bad-strong: #823017;
+  --color-accent: #6040E0;
+  --color-accent-strong: #5631ED;
+  --color-accent-soft: #EAE5FF;
+  --color-accent-ink: #231268;
+
+  --color-ok: #11743A;
+  --color-ok-soft: #DCF9E6;
+  --color-warn: #B15108;
+  --color-warn-soft: #FFF8EB;
+  --color-bad: #A03A1B;
+  --color-bad-soft: #F9DBD2;
+  /* Borders of the soft status backgrounds (info is the accent) */
+  --color-ok-line: #A9E8C0;
+  --color-warn-line: #F6D9A8;
+  --color-bad-line: #EFAE97;
+  --color-info-line: #CFC6FF;
+
+  /* Text and glyphs that sit on a solid fill. On-primary follows the primary button; on-accent sits on the accent, ok and bad fills. */
+  --color-on-primary: #F7F7F7;
+  /* The selected tab or segment: it follows the primary button in light; in dark it is a raised gray, not a second white pill */
+  /* Form fields: the edge and fill at rest, on hover, and the stronger edge of a checkbox or radio. In dark the fill is a shade darker than the card so a field reads as a well, with a visible edge. */
+  --color-field: #EBEBEC;
+  --color-field-bg: #FFFFFF;
+  --color-field-hover: #C7C7CA;
+  --color-field-strong: #8B8B93;
+  /* A tooltip: the opposite of the page in light, a raised gray with an edge in dark */
+  --color-tooltip: #131316;
+  --color-on-tooltip: #F7F7F7;
+  --color-selected: #131316;
+  --color-on-selected: #F7F7F7;
+  /* A solid danger button: the same red as the danger text in light; a deeper red in dark so it does not glare */
+  --color-bad-solid: #A03A1B;
+  --color-bad-solid-hover: #823017;
+  --color-on-bad-solid: #F7F7F7;
+  --color-on-accent: #F7F7F7;
+  /* Text on a color that does not change with the theme: a color from the data, or a dark panel */
+  --color-on-fixed: #FFFFFF;
+  --color-on-fixed-muted: #CFC6FF;
+  /* Inverse: tooltips, the progress marker, today's badge. The opposite of the page, so it stays readable in either theme. */
+  --color-inverse: #131316;
+  --color-on-inverse: #F7F7F7;
+  /* Dark code and console block (stays dark in both themes) */
+  --color-console: #18181B;
+  /* Text on the console block: the same in both themes, because the block stays dark */
+  --color-on-console: #EFEFF2;
+  --color-on-console-muted: #D4D4D8;
+  /* The backdrop behind dialogs and side panels (used with an opacity, as bg-scrim/30) */
+  --color-scrim: #18181B;
+  /* A faint edge around floating surfaces */
+  --color-hairline: rgb(0 0 0 / 0.05);
+  --color-skeleton: #ECECED;
+  --color-skeleton-shine: rgb(255 255 255 / 0.7);
+  --color-selection: #D5CCFF;
+  /* Floating shell parts (menu card, header bar): a hairline ring and a soft shadow */
+  --shadow-float: 0 0 0 1px rgba(22, 22, 29, .08), 0 6px 18px -8px rgba(22, 22, 29, .12);
+  --shadow-pill: 0 1px 2px rgba(16, 16, 20, .06), 0 0 0 1px rgba(16, 16, 20, .06);
+  /* Cards: a faint edge, a close shadow and a long soft one. Clickable cards deepen it on hover. */
+  --shadow-card: 0 0 0 1px rgba(24, 24, 27, .04), 0 1px 3px rgba(24, 24, 27, .06), 0 10px 28px -14px rgba(24, 24, 27, .18);
+  --shadow-card-hover: 0 0 0 1px rgba(100, 68, 228, .25), 0 14px 32px -14px rgba(24, 24, 27, .28);
+  --shadow-raised: 0 8px 24px rgba(16, 16, 24, .08), 0 1px 3px rgba(16, 16, 24, .06);
+  /* Elevation: cards shadow-card (no border line), menus shadow-menu, dialogs shadow-dialog */
+  --shadow-menu: 0 1px 2px rgba(0, 0, 0, .06), 0 4px 12px rgba(0, 0, 0, .08);
+  --shadow-dialog: 0 8px 24px rgba(0, 0, 0, .12), 0 0 0 1px rgba(0, 0, 0, .06);
+
+  /* Corner shapes for new code: chip (badges, checkboxes), control (inputs, dialogs); pills use rounded-full */
+  --radius-chip: 4px;
+  --radius-control: 8px;
+  /* Menu rows and buttons */
+  --radius-item: 10px;
+  /* Cards, and the floating menu card and header bar */
+  --radius-float: 16px;
+}
+
+/*
+ * Categorical chart colors, in this order (indigo, orange, aqua, yellow, magenta, green). Checked with the palette
+ * checker: color strength, separation for red-green color blindness (9.1) and for normal vision (19.6) all pass.
+ * Aqua, yellow and magenta sit just under 3:1 on white, so every chart also writes its values as text (legend, labels,
+ * table). Assign colors in this order and never cycle them; a seventh category folds into "Other".
+ * Static: charts read them as var(--color-chart-N), and Tailwind otherwise writes only the tokens a class uses.
+ */
+@theme static {
+  /* Used only from script strings and plain CSS, so they must be static or Tailwind leaves them out of the build */
+  /* Chart text, and the color of a series that has none of its own */
+  --color-chart-axis: #71717A;
+  --color-chart-label: #52525B;
+  --color-chart-neutral: #A1A1AA;
+  /* Used from script strings (toasts), so static */
+  --color-toast: #FFFFFF;
+  --color-toast-line: rgb(0 0 0 / 0);
+  /* Initials circle tints: a background and the dark step of the same hue (6.4 to 8.1 to 1 on its tint) */
+  --color-avatar-1-bg: #D5CCFF;
+  --color-avatar-1-fg: #231268;
+  --color-avatar-2-bg: #FCD9F6;
+  --color-avatar-2-fg: #5C0A4B;
+  --color-avatar-3-bg: #CEE7FD;
+  --color-avatar-3-fg: #143152;
+  --color-avatar-4-bg: #FFD7DF;
+  --color-avatar-4-fg: #61051E;
+  --color-avatar-5-bg: #FEF3C7;
+  --color-avatar-5-fg: #92400E;
+  --color-avatar-6-bg: #CAF6D9;
+  --color-avatar-6-fg: #095322;
+  --color-avatar-7-bg: #F6CDC0;
+  --color-avatar-7-fg: #57200F;
+  --color-chart-1: #6444E4;
+  --color-chart-2: #EB6834;
+  --color-chart-3: #1BAF7A;
+  --color-chart-4: #EDA100;
+  --color-chart-5: #E87BA4;
+  --color-chart-6: #008300;
+}
+
+/*
+ * Dark theme. The same token names as above with dark values, switched on by data-theme="dark" (setTheme, or a script
+ * in the page before the first paint). Layers get lighter with height: canvas, then panel, then surface, then raised. Text is never pure white.
+ * The accent is a lighter indigo and the text on it turns dark. Shadows are replaced by a faint light edge.
+ * Every text and fill pair here was checked for contrast: text 4.5:1 or more, the primary and inverse pairs 7:1 or more.
+ */
+:root body {
+  background-image:
+    radial-gradient(ellipse 70% 360px at 50% -70px, var(--glow-a), transparent 76%),
+    radial-gradient(ellipse 50% 300px at 4% -50px, var(--glow-b), transparent 76%);
+  background-repeat: no-repeat;
+  background-attachment: fixed;
+}
+
+:root[data-theme="dark"] {
+  /* How much of a data color is kept when it is used as text */
+  --data-ink-mix: 55%;
+  /* Thin, dim scrollbars that do not glare */
+  /* A blue-indigo glow at the top of every page, fading into the canvas. It stays put while the page scrolls. Kept dim enough that muted text on it stays above 4.5:1. */
+  --glow-a: rgb(109 73 253 / 0.3);
+  --glow-b: rgb(69 164 247 / 0.14);
+  --color-canvas: #131316;
+  --color-surface: #1E1E20;
+  --color-panel: #19191C;
+  --color-sidebar: #1E1E20;
+  --color-icon: #95959D;
+  --color-hover: #2C2C2E;
+  --color-line: #2E2E31;
+  --color-line-soft: #262629;
+  --color-line-strong: #4A4A4F;
+  --color-ink: #ECECEF;
+  --color-ink-2: #D0D0D5;
+  --color-muted: #BABAC1;
+  --color-subtle: #ADADB5;
+  --color-faint: #74747C;
+  --color-primary: #E2E2E6;
+  --color-primary-hover: #EFEFF2;
+  --color-primary-active: #CFCFD5;
+  --color-on-primary: #131316;
+  --color-field: #4A4A52;
+  --color-field-bg: #18181B;
+  --color-field-hover: #5E5E66;
+  --color-field-strong: #8A8A92;
+  --color-tooltip: #2C2C2E;
+  --color-on-tooltip: #ECECEF;
+  --color-toast: #2C2C2E;
+  --color-toast-line: #3A3A40;
+  --color-selected: #3A3A40;
+  --color-on-selected: #ECECEF;
+  --color-bad-solid: #C4452E;
+  --color-bad-solid-hover: #D4543B;
+  --color-on-bad-solid: #FFFFFF;
+  --color-track: #303043;
+  --color-tonal: #2C2C2E;
+  --color-tonal-hover: #343437;
+  --color-tonal-active: #3B3B3F;
+  --color-accent: #A594FE;
+  --color-accent-strong: #BCAEFE;
+  --color-accent-soft: #2A2062;
+  --color-accent-soft-hover: #342A74;
+  --color-accent-soft-active: #3D3285;
+  --color-accent-ink: #D5CCFF;
+  --color-on-accent: #131316;
+  --color-ok: #58E487;
+  --color-ok-soft: #0A3519;
+  --color-warn: #DCA55A;
+  --color-warn-soft: #221D16;
+  --color-bad: #F09275;
+  --color-bad-soft: #57200F;
+  --color-bad-soft-hover: #682712;
+  --color-bad-soft-active: #7A2E16;
+  --color-bad-strong: #F5A890;
+  --color-ok-line: #095322;
+  --color-warn-line: #5E4A2C;
+  --color-bad-line: #823017;
+  --color-info-line: #3B2C94;
+  --color-inverse: #E2E2E6;
+  --color-on-inverse: #131316;
+  --color-console: #0B0B0E;
+  --color-scrim: #000000;
+  --color-hairline: rgb(255 255 255 / 0.08);
+  --color-skeleton: #2C2C2E;
+  --color-skeleton-shine: rgb(255 255 255 / 0.06);
+  --color-selection: #3F2F99;
+
+  --shadow-float: 0 0 0 1px rgb(255 255 255 / .08), 0 8px 24px -8px rgb(0 0 0 / .6);
+  --shadow-pill: 0 1px 2px rgb(0 0 0 / .4), 0 0 0 1px rgb(255 255 255 / .08);
+  --shadow-card: 0 0 0 1px rgb(255 255 255 / .06), 0 1px 2px rgb(0 0 0 / .4), 0 10px 28px -14px rgb(0 0 0 / .6);
+  --shadow-card-hover: 0 0 0 1px rgb(160 141 254 / .45), 0 14px 32px -14px rgb(0 0 0 / .7);
+  --shadow-raised: 0 8px 24px rgb(0 0 0 / .5), 0 0 0 1px rgb(255 255 255 / .08);
+  --shadow-menu: 0 0 0 1px rgb(255 255 255 / .14), 0 8px 20px rgb(0 0 0 / .55);
+  --shadow-dialog: 0 0 0 1px rgb(255 255 255 / .14), 0 16px 40px rgb(0 0 0 / .65);
+
+  /* Chart colors: mid-tone so they hold 3:1 on the dark card (5.0 or more) and on the progress track (3.8 or more) */
+  --color-chart-1: #8972FE;
+  --color-chart-2: #EA630C;
+  --color-chart-3: #15AC7D;
+  --color-chart-4: #BB8D0C;
+  --color-chart-5: #E9548D;
+  --color-chart-6: #11A22F;
+  --color-chart-axis: #9C9CA4;
+  --color-chart-label: #B4B4BE;
+  --color-chart-neutral: #6B6B78;
+
+  /* Initials circles: a deep tint with the light step of the same hue */
+  --color-avatar-1-bg: #2B2A5C;
+  --color-avatar-1-fg: #D5D2FF;
+  --color-avatar-2-bg: #4A2A40;
+  --color-avatar-2-fg: #F3D0E6;
+  --color-avatar-3-bg: #243B52;
+  --color-avatar-3-fg: #CFE3F5;
+  --color-avatar-4-bg: #52262F;
+  --color-avatar-4-fg: #F5D1D8;
+  --color-avatar-5-bg: #4A4220;
+  --color-avatar-5-fg: #EFE6B8;
+  --color-avatar-6-bg: #25483A;
+  --color-avatar-6-fg: #CBEBDC;
+  --color-avatar-7-bg: #55372C;
+  --color-avatar-7-fg: #F2D8CC;
+}

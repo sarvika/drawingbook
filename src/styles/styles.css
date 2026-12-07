@@ -1,0 +1,5 @@
+/* Drawing Book, ready to use: Tailwind's reset and utilities for the classes the components use, the tokens and the base styles. */
+@import "tailwindcss" theme(static);
+@import "./tokens.css";
+@import "./base.css";
+@source "../";

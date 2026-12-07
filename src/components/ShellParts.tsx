@@ -1,0 +1,264 @@
+import { useEffect, useRef, useState, type ReactNode } from 'react'
+import { createPortal } from 'react-dom'
+import { ChevronDown, ChevronsUpDown, LogOut, Search, type LucideIcon } from 'lucide-react'
+import { Avatar, Kbd, cx } from './ui'
+import ThemeSwitch from './ThemeSwitch'
+import { usePresence } from '../lib/motion'
+import { useTheme } from '../lib/theme'
+import { isMac, shortcut } from '../lib/keys'
+import { Link } from '../lib/routing'
+
+/*
+ * The parts the header navigation and the sidebar have in common. Both frames use these, so the brand, the search
+ * button and the account menu look and behave the same wherever a person sees them.
+ */
+
+export interface BrandProps {
+  /** The product name. */
+  name: string
+  /** A second line under the name, such as the organization. */
+  detail?: string
+  /** The mark beside the name; by default the first letter of the name on the primary color. */
+  logo?: ReactNode
+  /** Where the brand links to. */
+  to?: string
+  /** When the words show beside the logo: always, from the lg breakpoint, or never. */
+  text?: 'always' | 'lg' | 'never'
+}
+
+/** The default mark: the first letter of the name on a rounded square. */
+export function BrandMark({ name, className }: { name: string; className?: string }) {
+  return (
+    <span className={cx('grid size-7 flex-none place-items-center rounded-item bg-primary text-sm font-semibold text-on-primary', className)} aria-hidden>
+      {name.trim().charAt(0).toUpperCase()}
+    </span>
+  )
+}
+
+/** Logo with the product name and a detail line; the link goes home. `text` says when the words show beside the logo. */
+export function Brand({ name, detail, logo, to = '/', text = 'always' }: BrandProps) {
+  return (
+    <Link to={to} className="flex min-w-0 flex-none items-center gap-2.5 rounded-control text-ink no-underline" aria-label={`${name} home`}>
+      {logo ?? <BrandMark name={name} />}
+      {text !== 'never' && (
+        <span className={cx('min-w-0 flex-col leading-tight', text === 'lg' ? 'hidden lg:flex' : 'flex')}>
+          <span className="text-base font-semibold">{name}</span>
+          {detail && <span className="truncate text-xs text-subtle">{detail}</span>}
+        </span>
+      )}
+    </Link>
+  )
+}
+
+/**
+ * Opens the command palette. `full` fills its container (sidebar), `icon` is the icon alone (narrow sidebar), and
+ * `responsive` is the icon on small screens and the wide field from the lg breakpoint (header).
+ */
+export function SearchButton({ onClick, layout }: { onClick: () => void; layout: 'full' | 'icon' | 'responsive' }) {
+  const wide = layout !== 'icon'
+  const lgOnly = layout === 'responsive' ? 'hidden lg:inline' : undefined
+  return (
+    <button
+      type="button"
+      onClick={onClick}
+      title={`Search (${shortcut('mod', 'k')})`}
+      aria-keyshortcuts={isMac ? 'Meta+K' : 'Control+K'}
+      aria-label="Search"
+      className={cx(
+        'flex h-8 flex-none cursor-pointer items-center gap-2 rounded-control bg-hover text-sm text-subtle transition-colors hover:text-ink focus-visible:bg-surface',
+        layout === 'full' && 'w-full px-2.5',
+        layout === 'icon' && 'w-9 justify-center',
+        layout === 'responsive' && 'w-8 justify-center lg:w-52 lg:justify-start lg:px-2.5',
+      )}
+    >
+      <Search className="size-4" strokeWidth={1.6} aria-hidden />
+      {wide && (
+        <>
+          <span className={cx('flex-1 text-left', lgOnly)}>Search</span>
+          <span className={lgOnly}><Kbd>{shortcut('mod', 'k')}</Kbd></span>
+        </>
+      )}
+    </button>
+  )
+}
+
+/**
+ * The name of a menu icon next to it, for the icon-only sidebar. It is drawn on the page body, so the scrolling menu
+ * cannot clip it, and it shows for the mouse and for the keyboard. `enabled` is false while the sidebar shows its words.
+ */
+export function RailTip({ label, hint, enabled, children }: { label: string; hint?: string; enabled: boolean; children: ReactNode }) {
+  const ref = useRef<HTMLSpanElement>(null)
+  const [pos, setPos] = useState<{ top: number; left: number } | null>(null)
+  const show = () => {
+    if (!enabled) return
+    const r = ref.current?.getBoundingClientRect()
+    if (r) setPos({ top: r.top + r.height / 2, left: r.right + 10 })
+  }
+  const hide = () => setPos(null)
+  useEffect(() => { if (!enabled) setPos(null) }, [enabled])
+  return (
+    <span ref={ref} className="relative block" onMouseEnter={show} onMouseLeave={hide} onFocus={show} onBlur={hide}>
+      {children}
+      {pos && createPortal(
+        <span
+          role="tooltip"
+          style={{ top: pos.top, left: pos.left }}
+          className="fade-in pointer-events-none fixed z-50 flex -translate-y-1/2 items-center gap-2 whitespace-nowrap rounded-control bg-tooltip px-2.5 py-1 text-xs font-medium text-on-tooltip shadow-menu ring-1 ring-hairline"
+        >
+          {label}
+          {hint && <span className="rounded-chip bg-on-tooltip/15 px-1 text-xs text-on-tooltip/70">{hint}</span>}
+        </span>,
+        document.body,
+      )}
+    </span>
+  )
+}
+
+/** The signed-in person, as the account menu shows them. */
+export interface AccountUser {
+  name: string
+  email?: string
+  /** A line under the name, such as a role. */
+  detail?: string
+  /** A photo address; the initials show until it loads. */
+  photo?: string | null
+}
+
+/** A row of the account menu: a link or an action. */
+export interface AccountItem {
+  label: string
+  icon?: LucideIcon
+  to?: string
+  onSelect?: () => void
+}
+
+export interface AccountMenuProps {
+  user: AccountUser
+  /** Rows between the person and the appearance switch: a profile page, settings. */
+  items?: readonly AccountItem[]
+  /** `bar` opens below the header; `sidebar` opens above the footer (to the side when the sidebar is narrow). */
+  placement: 'bar' | 'sidebar'
+  /** The sidebar in its icon-only width. */
+  narrow?: boolean
+  /** Signing out: an address to open, or an action. Without either, the row is left out. */
+  signOut?: string | (() => void)
+}
+
+/** Who is signed in, with a menu: the given rows, the light and dark switch, and Sign out. */
+export function AccountMenu({ user, items = [], placement, narrow = false, signOut }: AccountMenuProps) {
+  const [open, setOpen] = useState(false)
+  const ref = useRef<HTMLDivElement>(null)
+  const button = useRef<HTMLButtonElement>(null)
+  useEffect(() => {
+    if (!open) return
+    const onDown = (e: MouseEvent) => {
+      if (ref.current && !ref.current.contains(e.target as Node)) setOpen(false)
+    }
+    const onKey = (e: KeyboardEvent) => {
+      if (e.key !== 'Escape') return
+      setOpen(false)
+      button.current?.focus()
+    }
+    document.addEventListener('mousedown', onDown)
+    document.addEventListener('keydown', onKey)
+    return () => {
+      document.removeEventListener('mousedown', onDown)
+      document.removeEventListener('keydown', onKey)
+    }
+  }, [open])
+  const { theme } = useTheme()
+  const menuPresence = usePresence(open)
+  const sidebar = placement === 'sidebar'
+  const rowClass = 'flex h-8 w-full cursor-pointer items-center gap-2.5 rounded-control px-2.5 text-left text-base text-ink-2 no-underline transition-colors hover:bg-hover hover:text-ink'
+  const row = (item: AccountItem) => {
+    const body = (
+      <>
+        {item.icon && <item.icon className="size-4 text-icon" strokeWidth={1.6} aria-hidden />}
+        {item.label}
+      </>
+    )
+    const select = () => {
+      setOpen(false)
+      item.onSelect?.()
+    }
+    return item.to
+      ? <Link key={item.label} to={item.to} className={rowClass} onClick={select}>{body}</Link>
+      : <button key={item.label} type="button" className={rowClass} onClick={select}>{body}</button>
+  }
+
+  return (
+    <div ref={ref} className={cx('relative', sidebar ? 'min-w-0' : 'flex-none')}>
+      <button
+        ref={button}
+        type="button"
+        onClick={() => setOpen((o) => !o)}
+        aria-expanded={open}
+        aria-controls="account-menu"
+        aria-label={`Account: ${user.name}`}
+        title={sidebar && narrow ? user.name : undefined}
+        className={
+          sidebar
+            ? cx('flex cursor-pointer items-center gap-2.5 rounded-item p-2 text-left transition-colors hover:bg-hover', narrow ? 'justify-center' : 'w-full')
+            : 'flex h-9 cursor-pointer items-center gap-2 rounded-full pl-1 pr-2 transition-colors hover:bg-hover'
+        }
+      >
+        <Avatar name={user.name} size={28} src={user.photo} />
+        {sidebar && !narrow && (
+          <>
+            <span className="flex min-w-0 flex-1 flex-col leading-tight">
+              <span className="truncate text-sm font-medium">{user.name}</span>
+              {user.detail && <span className="truncate text-xs text-subtle">{user.detail}</span>}
+            </span>
+            <ChevronsUpDown className="size-3.5 flex-none text-icon" aria-hidden />
+          </>
+        )}
+        {!sidebar && (
+          <>
+            <span className="hidden max-w-36 truncate text-sm font-medium xl:inline">{user.name}</span>
+            <ChevronDown className={cx('hidden size-3.5 text-icon transition-transform sm:block', open && 'rotate-180')} aria-hidden />
+          </>
+        )}
+      </button>
+      {menuPresence.mounted && (
+        <div
+          id="account-menu"
+          data-closing={menuPresence.closing || undefined}
+          className={cx(
+            'menu-in absolute z-30 w-64 overflow-hidden rounded-item bg-surface p-1.5 shadow-raised ring-1 ring-ink/10',
+            !sidebar && 'right-0 top-11',
+            sidebar && !narrow && 'bottom-full left-0 mb-1.5',
+            sidebar && narrow && 'bottom-0 left-full ml-3',
+          )}
+        >
+          <div className="flex items-center gap-2.5 border-b border-line-soft px-2.5 pb-2.5 pt-2">
+            <Avatar name={user.name} size={40} src={user.photo} />
+            <div className="flex min-w-0 flex-col leading-tight">
+              <span className="truncate text-sm font-semibold">{user.name}</span>
+              {user.email && <span className="truncate text-xs text-subtle">{user.email}</span>}
+              {user.detail && <span className="mt-0.5 truncate text-xs text-subtle">{user.detail}</span>}
+            </div>
+          </div>
+          <div className="mt-1 flex flex-col">
+            {items.map(row)}
+            {items.length > 0 && <div className="mx-1 my-1 h-px bg-line-soft" aria-hidden />}
+            <div className="flex h-12 items-center justify-between gap-2 px-2.5">
+              <span className="flex flex-col leading-tight">
+                <span className="text-base text-ink-2">Appearance</span>
+                <span className="text-xs text-subtle" aria-hidden>{theme === 'dark' ? 'Dark' : 'Light'}</span>
+              </span>
+              <ThemeSwitch />
+            </div>
+            {signOut && (
+              <>
+                <div className="mx-1 my-1 h-px bg-line-soft" aria-hidden />
+                {typeof signOut === 'string'
+                  ? <a href={signOut} className={rowClass}><LogOut className="size-4 text-icon" strokeWidth={1.6} aria-hidden />Sign out</a>
+                  : <button type="button" className={rowClass} onClick={() => { setOpen(false); signOut() }}><LogOut className="size-4 text-icon" strokeWidth={1.6} aria-hidden />Sign out</button>}
+              </>
+            )}
+          </div>
+        </div>
+      )}
+    </div>
+  )
+}

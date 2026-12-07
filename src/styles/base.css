@@ -1,0 +1,348 @@
+/*
+ * Switching theme: the browser keeps a picture of the old page (view-transition-old) and the new page is live underneath
+ * (view-transition-new). setTheme opens a circle of the new one from where the person pressed. The default cross-fade is
+ * turned off so only the circle moves. Under reduced motion setTheme does not start a transition at all.
+ */
+::view-transition-old(root), ::view-transition-new(root) { animation: none; mix-blend-mode: normal; }
+::view-transition-old(root) { z-index: 1; }
+::view-transition-new(root) { z-index: 2; }
+
+/*
+ * The Light and Dark switch (components/ThemeSwitch.tsx). A pill 48 by 26 px with a 20 px thumb that travels 22 px.
+ * Its artwork keeps fixed colors so it reads the same in both themes. Motion is lively: the thumb overshoots a little
+ * and the sun's rays fold into a moon. Under reduced motion every change is instant and the stars hold still.
+ */
+.theme-switch {
+  position: relative; flex: none; width: 48px; height: 26px; padding: 0; border: 0; border-radius: 999px; cursor: pointer;
+  overflow: hidden; isolation: isolate; -webkit-tap-highlight-color: transparent;
+  background: linear-gradient(160deg, #9DBCFF 0%, #D8D0FF 100%);
+  box-shadow: inset 0 1px 3px rgb(20 20 70 / .22), 0 0 0 1px rgb(20 20 70 / .08);
+  transition: box-shadow 300ms ease;
+}
+.theme-switch:hover { box-shadow: inset 0 1px 3px rgb(20 20 70 / .22), 0 0 0 1px rgb(100 68 228 / .45); }
+.theme-switch:focus-visible { outline: 2px solid var(--color-accent); outline-offset: 2px; }
+.theme-switch > span { position: absolute; }
+.ts-night { inset: 0; background: linear-gradient(160deg, #0F0D33 0%, #2C2170 100%); opacity: 0; transition: opacity 600ms ease; }
+.theme-switch[data-dark="true"] .ts-night { opacity: 1; }
+
+.ts-clouds { inset: 0; transition: transform 600ms cubic-bezier(.34, 1.3, .5, 1), opacity 400ms ease; }
+.ts-clouds i { position: absolute; display: block; border-radius: 999px; background: rgb(255 255 255 / .92); }
+.ts-clouds i:nth-child(1) { left: 22px; bottom: 4px; width: 15px; height: 6px; }
+.ts-clouds i:nth-child(2) { left: 30px; bottom: 7px; width: 11px; height: 7px; background: rgb(255 255 255 / .78); }
+.ts-clouds i:nth-child(3) { left: 35px; bottom: 2px; width: 11px; height: 5px; background: rgb(255 255 255 / .65); }
+.theme-switch[data-dark="true"] .ts-clouds { transform: translateY(20px); opacity: 0; }
+
+.ts-stars { inset: 0; opacity: 0; transform: translateY(-14px); transition: transform 600ms cubic-bezier(.34, 1.3, .5, 1) 80ms, opacity 400ms ease 80ms; }
+.ts-stars i { position: absolute; display: block; border-radius: 50%; background: #FFFFFF; }
+.ts-stars i:nth-child(1) { left: 8px; top: 7px; width: 2px; height: 2px; }
+.ts-stars i:nth-child(2) { left: 16px; top: 16px; width: 2px; height: 2px; }
+.ts-stars i:nth-child(3) { left: 13px; top: 4px; width: 2px; height: 2px; }
+.ts-stars i:nth-child(4) { left: 6px; top: 17px; width: 2px; height: 2px; }
+.ts-stars i:nth-child(5) { left: 19px; top: 9px; width: 2px; height: 2px; }
+.theme-switch[data-dark="true"] .ts-stars { opacity: 1; transform: none; }
+.theme-switch[data-dark="true"] .ts-stars i { animation: ts-twinkle 2.6s ease-in-out infinite alternate; }
+.theme-switch[data-dark="true"] .ts-stars i:nth-child(2) { animation-duration: 3.1s; animation-delay: -.8s; }
+.theme-switch[data-dark="true"] .ts-stars i:nth-child(3) { animation-duration: 2.2s; animation-delay: -1.4s; }
+.theme-switch[data-dark="true"] .ts-stars i:nth-child(4) { animation-duration: 3.4s; animation-delay: -.3s; }
+.theme-switch[data-dark="true"] .ts-stars i:nth-child(5) { animation-duration: 2.8s; animation-delay: -2s; }
+@keyframes ts-twinkle { from { opacity: 1; } to { opacity: .3; } }
+
+.ts-thumb {
+  top: 3px; left: 3px; width: 20px; height: 20px; display: grid; place-items: center; color: #FFB629;
+  transform: translateX(0) scale(var(--ts-s, 1));
+  filter: drop-shadow(0 0 4px rgb(255 182 41 / .75)) drop-shadow(0 1px 2px rgb(20 20 70 / .25));
+  transition: transform 640ms cubic-bezier(.34, 1.5, .55, 1), filter 500ms ease, color 500ms ease;
+}
+.theme-switch:hover { --ts-s: 1.06; }
+.theme-switch:active { --ts-s: .92; }
+.theme-switch[data-dark="true"] .ts-thumb {
+  transform: translateX(22px) scale(var(--ts-s, 1)); color: #F1EEFF;
+  filter: drop-shadow(0 0 5px rgb(220 214 255 / .5)) drop-shadow(0 2px 3px rgb(0 0 20 / .35));
+}
+.ts-thumb svg { width: 20px; height: 20px; }
+.ts-disc { fill: currentColor; }
+.ts-rays { stroke: currentColor; stroke-width: 2; stroke-linecap: round; transform-origin: 14px 14px; transition: transform 640ms cubic-bezier(.34, 1.5, .55, 1), opacity 300ms ease; }
+.theme-switch[data-dark="true"] .ts-rays { transform: rotate(90deg) scale(.35); opacity: 0; }
+.ts-craters { fill: #CDC7F0; opacity: 0; transform-box: fill-box; transform-origin: center; transform: scale(.4); transition: transform 500ms cubic-bezier(.34, 1.5, .55, 1) 160ms, opacity 300ms ease 160ms; }
+.theme-switch[data-dark="true"] .ts-craters { opacity: 1; transform: scale(1); }
+@media (prefers-reduced-motion: reduce) {
+  .theme-switch, .theme-switch * { transition-duration: 1ms !important; transition-delay: 0s !important; animation: none !important; }
+}
+
+/* A fill that comes from data (a series or record color) is toned down in dark, so a saturated color does not glare */
+:root[data-theme="dark"] .data-fill { filter: saturate(0.75) brightness(0.82); }
+
+/* Slim, dim scrollbars with no arrow buttons in dark. Browsers without the WebKit pieces use the standard properties. */
+:root[data-theme="dark"] ::-webkit-scrollbar { width: 10px; height: 10px; }
+:root[data-theme="dark"] ::-webkit-scrollbar-track { background: transparent; }
+:root[data-theme="dark"] ::-webkit-scrollbar-thumb { background: #3F3F46; border-radius: 8px; border: 2px solid transparent; background-clip: padding-box; }
+:root[data-theme="dark"] ::-webkit-scrollbar-thumb:hover { background: #55555C; background-clip: padding-box; }
+:root[data-theme="dark"] ::-webkit-scrollbar-button { display: none; width: 0; height: 0; }
+:root[data-theme="dark"] ::-webkit-scrollbar-corner { background: transparent; }
+@supports not selector(::-webkit-scrollbar) { :root[data-theme="dark"] { scrollbar-color: #4A4A50 transparent; scrollbar-width: thin; } }
+
+/* Floating panels (menus, pickers, popovers) get a clearer edge in dark, so they separate from the page behind them */
+:root[data-theme="dark"] [class~="shadow-menu"], :root[data-theme="dark"] [class~="shadow-raised"] { border-color: #3A3A40; }
+
+/* The weekend cells of the date picker: neutral in dark (a red tint reads as an error there) */
+:root[data-theme="dark"] .weekend-cell { background: transparent; color: var(--color-subtle); }
+:root[data-theme="dark"] .weekend-cell:hover { background: var(--color-hover); }
+
+/* Toasts: the close button sits inside the toast, at its top right */
+[data-sonner-toaster] [data-sonner-toast] [data-close-button] { left: auto !important; right: 10px !important; top: 10px !important; transform: none !important; width: 20px !important; height: 20px !important; border: 0 !important; background: transparent !important; color: var(--color-subtle) !important; box-shadow: none !important; }
+[data-sonner-toaster] [data-sonner-toast] [data-close-button]:hover { background: var(--color-hover) !important; color: var(--color-ink) !important; }
+[data-sonner-toaster] [data-sonner-toast] { padding-right: 38px !important; }
+
+/* A disabled button in dark: a quiet gray block with dim text, not the bright fill at half strength */
+:root[data-theme="dark"] .btn:disabled:not([aria-busy="true"]), :root[data-theme="dark"] .btn[aria-disabled="true"]:not([aria-busy="true"]) { opacity: 1; background: var(--color-tonal); color: var(--color-faint); box-shadow: none; }
+
+/* Tells the browser which theme the page is in, so scrollbars, form controls and the autofill color match. setTheme (or a script in the page) sets data-theme. */
+:root {
+  /* Motion: three durations and two curves (also in lib/motion.ts) */
+  --dur-fast: 120ms;
+  --dur-base: 200ms;
+  --dur-slow: 320ms;
+  --ease-out: cubic-bezier(0.2, 0, 0, 1);
+  --ease-spring: cubic-bezier(0.34, 1.4, 0.5, 1);
+  color-scheme: light;
+  --data-ink-mix: 100%;
+  /* A pale blue-indigo wash at the top of every page, fading into the canvas. The dark theme has a deeper one. */
+  --glow-a: rgb(109 73 253 / 0.12);
+  --glow-b: rgb(69 164 247 / 0.1);
+}
+:root[data-theme="dark"] { color-scheme: dark; }
+
+html, body, #root { height: 100%; }
+body { background: var(--color-canvas); color: var(--color-ink); font-family: var(--font-sans); font-size: 14px; line-height: 1.45; -webkit-font-smoothing: antialiased; }
+.tabular { font-variant-numeric: tabular-nums; }
+::selection { background: var(--color-selection); }
+/* In the base layer so a component's own focus style (outline-none with a ring) replaces this outline */
+@layer base {
+  :focus-visible { outline: 2px solid var(--color-accent); outline-offset: 2px; }
+  /* A page heading that takes focus after a page change is not a control, so it shows no ring */
+  h1:focus { outline: none; }
+  /* Checkboxes and radio buttons in the app's color and size; a component can still set its own */
+  input[type="checkbox"], input[type="radio"] {
+    appearance: none; -webkit-appearance: none; display: inline-grid; place-content: center; width: 16px; height: 16px; flex: none; cursor: pointer;
+    border: 1.5px solid var(--color-field-strong); background: var(--color-field-bg); transition: background-color 120ms ease, border-color 120ms ease;
+  }
+  input[type="checkbox"] { border-radius: 4px; }
+  input[type="radio"] { border-radius: 9999px; }
+  input[type="checkbox"]:hover, input[type="radio"]:hover { border-color: var(--color-accent); }
+  input[type="checkbox"]:checked, input[type="checkbox"]:indeterminate, input[type="radio"]:checked { background: var(--color-accent); border-color: var(--color-accent); }
+  input[type="checkbox"]:checked::after { content: ''; width: 10px; height: 10px; background: var(--color-on-accent); -webkit-mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='3.5' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M4 12.5l5 5L20 6.5'/%3E%3C/svg%3E") center / contain no-repeat; mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='3.5' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M4 12.5l5 5L20 6.5'/%3E%3C/svg%3E") center / contain no-repeat; }
+  input[type="checkbox"]:indeterminate::after { content: ''; width: 8px; height: 2px; border-radius: 1px; background: var(--color-on-accent); }
+  input[type="radio"]:checked::after { content: ''; width: 6px; height: 6px; border-radius: 9999px; background: var(--color-on-accent); }
+  input[type="checkbox"]:disabled, input[type="radio"]:disabled { cursor: not-allowed; }
+  /* Number fields without the browser's up and down arrows */
+  input[type="number"] { appearance: textfield; -moz-appearance: textfield; }
+  input[type="number"]::-webkit-inner-spin-button, input[type="number"]::-webkit-outer-spin-button { -webkit-appearance: none; margin: 0; }
+}
+
+/* In the components layer, so a utility such as rounded-full on a block wins over the default corner */
+@layer components {
+  .skeleton { position: relative; overflow: hidden; background: var(--color-skeleton); border-radius: 6px; animation: skeleton-in var(--dur-base) var(--ease-out) both; }
+}
+/* A soft band sweeps across every block: 1.8 s, three sweeps (about 5 s), then the blocks stay still. */
+.skeleton::after { content: ''; position: absolute; inset: 0; transform: translateX(-100%); background: linear-gradient(100deg, transparent 15%, var(--color-skeleton-shine) 50%, transparent 85%); animation: shimmer 1.8s ease-in-out 3; will-change: transform; }
+@media (prefers-reduced-motion: reduce) { .skeleton { animation: none; } .skeleton::after { animation: none; display: none; } }
+@keyframes shimmer { to { transform: translateX(100%); } }
+@keyframes skeleton-in { from { opacity: 0; } }
+
+/* Dialogs: the backdrop fades in (120 ms) and the card rises 8 px and settles with a small overshoot (200 ms). */
+.overlay-in { animation: overlay-in var(--dur-fast) ease-out both; }
+.dialog-in { animation: dialog-in var(--dur-base) var(--ease-spring) both; }
+@keyframes overlay-in { from { opacity: 0; } }
+@keyframes dialog-in { from { opacity: 0; transform: translateY(8px) scale(0.97); } }
+@keyframes overlay-out { to { opacity: 0; } }
+@keyframes dialog-out { to { opacity: 0; transform: translateY(4px) scale(0.98); } }
+@keyframes menu-out { to { opacity: 0; transform: translateY(-2px); } }
+@keyframes slide-out-right { to { transform: translateX(24px); opacity: 0; } }
+@keyframes fade-out { to { opacity: 0; } }
+/* Leaving: faster than entering (the person has already moved on), and nothing under it can be clicked meanwhile. */
+.overlay-in[data-closing="true"] { animation: overlay-out var(--dur-fast) ease-in forwards; pointer-events: none; }
+.dialog-in[data-closing="true"] { animation: dialog-out var(--dur-fast) ease-in forwards; }
+.menu-in { animation: fade-in 160ms ease-out both; }
+.menu-in[data-closing="true"] { animation: menu-out 110ms ease-in forwards; pointer-events: none; }
+.slide-out-right { animation: slide-out-right 180ms ease-in forwards; pointer-events: none; }
+.fade-out { animation: fade-out 160ms ease-in forwards; pointer-events: none; }
+@media (prefers-reduced-motion: reduce) { .overlay-in, .dialog-in, .menu-in, .slide-out-right, .fade-out { animation: none !important; } }
+
+/* Table rows: the first eight rise 4 px and fade in, 30 ms apart; a row that appears later just fades in. */
+@keyframes row-in { from { opacity: 0; transform: translateY(4px); } }
+@media (prefers-reduced-motion: no-preference) {
+  .row-in { animation: row-in var(--dur-base) var(--ease-out) backwards; }
+  .row-in:nth-child(2) { animation-delay: 30ms; }
+  .row-in:nth-child(3) { animation-delay: 60ms; }
+  .row-in:nth-child(4) { animation-delay: 90ms; }
+  .row-in:nth-child(5) { animation-delay: 120ms; }
+  .row-in:nth-child(6) { animation-delay: 150ms; }
+  .row-in:nth-child(7) { animation-delay: 180ms; }
+  .row-in:nth-child(n+8) { animation-delay: 210ms; }
+}
+
+/* A page rises 8 px and fades in over 200 ms when the person opens it. */
+.page-in { animation: page-in var(--dur-base) var(--ease-out) both; }
+@keyframes page-in { from { opacity: 0; transform: translateY(8px); } }
+@media (prefers-reduced-motion: reduce) { .page-in { animation: none; } }
+
+/* A stepper's text (month, year) slides: the new text arrives from the side you stepped toward, the old one leaves the other way */
+@keyframes step-from-right { from { opacity: 0; transform: translateX(10px); } }
+@keyframes step-from-left { from { opacity: 0; transform: translateX(-10px); } }
+@keyframes step-to-left { to { opacity: 0; transform: translateX(-10px); } }
+@keyframes step-to-right { to { opacity: 0; transform: translateX(10px); } }
+.step-in-next { animation: step-from-right 170ms var(--ease-out) both; }
+.step-in-prev { animation: step-from-left 170ms var(--ease-out) both; }
+.step-out-next { animation: step-to-left 170ms var(--ease-out) both; }
+.step-out-prev { animation: step-to-right 170ms var(--ease-out) both; }
+@media (prefers-reduced-motion: reduce) { .step-in-next, .step-in-prev, .step-out-next, .step-out-prev { animation: none; } }
+
+/* A word that is replaced by the next one: the old word leaves upward, the new one rises in (the search field names what it searches) */
+@keyframes cycle-in { from { opacity: 0; transform: translateY(70%); } }
+@keyframes cycle-out { to { opacity: 0; transform: translateY(-70%); } }
+.cycle-in { animation: cycle-in 260ms var(--ease-out) both; }
+.cycle-out { animation: cycle-out 260ms var(--ease-out) both; }
+@media (prefers-reduced-motion: reduce) { .cycle-in, .cycle-out { animation: none; } }
+
+/* "Nothing found": a short shake of the count; the direction arrows of a switch nudge the way they point */
+@keyframes shake { 0%, 100% { transform: translateX(0); } 20% { transform: translateX(-3px); } 45% { transform: translateX(3px); } 70% { transform: translateX(-2px); } }
+.shake { animation: shake 320ms ease-out both; }
+@keyframes nudge-down { from { transform: translateY(-4px); opacity: .4; } }
+@keyframes nudge-up { from { transform: translateY(4px); opacity: .4; } }
+.nudge-down { animation: nudge-down 300ms var(--ease-spring) both; }
+.nudge-up { animation: nudge-up 300ms var(--ease-spring) both; }
+@media (prefers-reduced-motion: reduce) { .shake, .nudge-down, .nudge-up { animation: none; } }
+
+/* A chip that is removed: it shrinks away */
+@keyframes pop-out { to { opacity: 0; transform: scale(0.85); } }
+.pop-out { animation: pop-out 150ms ease-in forwards; }
+@media (prefers-reduced-motion: reduce) { .pop-out { animation: none; } }
+
+/* A small panel that opens from the control that owns it: a short scale from its top edge */
+@keyframes pop-in { from { opacity: 0; transform: translateY(var(--pop-dy, -4px)) scale(0.96); } }
+.pop-in { transform-origin: top center; animation: pop-in 160ms var(--ease-out) both; }
+/* A list of choices (Select, MultiSelect): opens from the edge of its field (set transform-origin and --pop-dy on it), closes faster */
+.list-in { animation: pop-in 160ms var(--ease-out) both; }
+.list-in[data-closing="true"] { animation: menu-out 110ms ease-in forwards; pointer-events: none; }
+@media (prefers-reduced-motion: reduce) { .pop-in, .list-in { animation: none !important; } }
+
+.fade-in { animation: fade-in 160ms ease-out both; }
+@keyframes fade-in { from { opacity: 0; transform: translateY(3px); } to { opacity: 1; transform: none; } }
+
+/* A scrolling list that fades out at its bottom edge, so a cut-off row reads as "more below" */
+.fade-bottom { scrollbar-width: none; -webkit-mask-image: linear-gradient(to bottom, #000 calc(100% - 22px), transparent); mask-image: linear-gradient(to bottom, #000 calc(100% - 22px), transparent); }
+
+.fade-bottom::-webkit-scrollbar { display: none; }
+
+/* Interactive card: a deeper shadow on hover, and (when motion is allowed) a 1px lift and a small press shrink */
+.lift { transition: box-shadow 150ms ease-out, translate 150ms ease-out, scale 100ms ease-out; }
+.lift:hover { box-shadow: var(--shadow-card-hover); }
+@media (prefers-reduced-motion: no-preference) {
+  .lift:hover { translate: 0 -1px; }
+  .lift:active { scale: .99; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after { animation-duration: .01ms !important; transition-duration: .01ms !important; }
+}
+
+/* Stat card: the icon chip tilts and grows on hover (a spring), the trend line draws itself in once */
+/* The scope of a page (month, team, account) sits on the page background, not on a card: its controls get a solid field with a hairline, like the toolbar buttons */
+.page-scope-row .month-pill,
+.page-scope-row [aria-haspopup="listbox"] { background-color: var(--color-field-bg) !important; box-shadow: var(--shadow-pill), inset 0 0 0 1px var(--color-hairline); }
+/* Hover: the outline darkens (a select), and a part of the month pill takes the pill's old tint, so the solid field does not hide it */
+.page-scope-row [aria-haspopup="listbox"]:hover { box-shadow: var(--shadow-pill), inset 0 0 0 1px var(--color-line-strong); }
+.page-scope-row .month-pill button:hover,
+.page-scope-row .month-pill button[aria-expanded="true"] { background-color: var(--color-tonal); box-shadow: none; }
+
+.stat-card { transition: border-color 150ms ease-out, box-shadow 150ms ease-out, translate 150ms ease-out, scale 100ms ease-out; }
+.stat-chip { transition: scale 300ms cubic-bezier(0.34, 1.4, 0.5, 1), rotate 300ms cubic-bezier(0.34, 1.4, 0.5, 1); }
+.trend-draw { stroke-dashoffset: 1; animation: trend-draw 1100ms var(--ease-out) 200ms forwards; }
+.trend-fade { animation: trend-fade 700ms ease-out 300ms backwards; }
+@keyframes trend-fade { from { opacity: 0; } }
+@keyframes trend-draw { to { stroke-dashoffset: 0; } }
+@media (prefers-reduced-motion: no-preference) {
+  .stat-card:hover { translate: 0 -2px; }
+  .stat-card:hover .stat-chip, .stat-card:focus-visible .stat-chip { scale: 1.1; rotate: -6deg; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .trend-draw { animation: none; stroke-dashoffset: 0; }
+  .trend-fade { animation: none; }
+}
+
+/*
+ * Button and link icon motion. The icon moves a little on hover; the button itself is in ui.tsx. Only when the person
+ * has not asked for reduced motion; then color changes stay and nothing moves. Icons are found by their lucide class.
+ */
+@keyframes icon-nod { 0%, 100% { transform: translateY(0); } 40% { transform: translateY(3px); } 70% { transform: translateY(-1px); } }
+@keyframes check-draw { to { stroke-dashoffset: 0; } }
+.check-draw path { stroke-dasharray: 24; stroke-dashoffset: 24; animation: check-draw 280ms ease-out forwards; }
+@media (prefers-reduced-motion: no-preference) {
+  :is(.btn, .arrow-link) svg { transition: transform 220ms cubic-bezier(0.34, 1.4, 0.5, 1); }
+  .btn:not(:disabled):not([aria-disabled="true"]):hover svg.lucide-plus { transform: rotate(90deg); }
+  .btn:not(:disabled):not([aria-disabled="true"]):hover svg.lucide-download { animation: icon-nod 520ms ease-out; }
+  .btn:not(:disabled):not([aria-disabled="true"]):hover svg.lucide-upload { transform: translateY(-2px); }
+  .btn:not(:disabled):not([aria-disabled="true"]):hover svg.lucide-settings { transform: rotate(60deg); }
+  .btn:not(:disabled):not([aria-disabled="true"]):hover svg.lucide-trash-2 { transform: rotate(-10deg) scale(1.08); }
+  .btn:not(:disabled):not([aria-disabled="true"]):hover svg.lucide-refresh-cw { transform: rotate(180deg); }
+  .btn:not(:disabled):not([aria-disabled="true"]):hover svg.lucide-arrow-right, .arrow-link:hover svg.lucide-arrow-right { transform: translateX(3px); }
+  .btn[aria-expanded="true"] svg.lucide-chevron-down { transform: rotate(180deg); }
+}
+
+/* Horizontal scrollers contain their absolutely positioned children (screen-reader labels, popovers) */
+.overflow-x-auto { position: relative; }
+
+/* Side panel opening from the right edge */
+.slide-in-right { animation: slide-in-right 200ms cubic-bezier(0.2, 0.8, 0.2, 1) both; }
+@keyframes slide-in-right { from { transform: translateX(24px); opacity: 0; } to { transform: none; opacity: 1; } }
+@media (prefers-reduced-motion: reduce) { .slide-in-right { animation: none; } }
+
+/* Rich text (RichEditor, RichView): the element resets of the base layer leave lists and links bare */
+.rich-text p { margin: 0 0 4px; }
+.rich-text ul { list-style: disc; padding-left: 20px; margin: 4px 0; }
+.rich-text ol { list-style: decimal; padding-left: 20px; margin: 4px 0; }
+.rich-text a { color: var(--color-accent); text-decoration: underline; text-underline-offset: 2px; }
+
+/*
+ * Containers. A card fades in when a page first shows it (the page itself rises 8px, see .page-in).
+ * Page headers and section headings only fade. A refresh shows a thin line along the top of the card.
+ */
+@keyframes card-in { from { opacity: 0; } }
+@keyframes fade-only { from { opacity: 0; } }
+@keyframes card-sweep { from { background-position: -40% 0; } to { background-position: 140% 0; } }
+.card-fetching { position: absolute; inset-inline: 0; top: 0; z-index: 5; height: 2px; pointer-events: none; background: linear-gradient(90deg, transparent, var(--color-accent), transparent) no-repeat; background-size: 40% 100%; }
+@media (prefers-reduced-motion: no-preference) {
+  .card-enter { animation: card-in var(--dur-base) var(--ease-out) backwards; }
+  .fade-only { animation: fade-only 150ms ease-out backwards; }
+  .card-fetching { animation: card-sweep 1.2s linear infinite; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .card-fetching { background: var(--color-accent); opacity: .5; }
+}
+
+/* Numbers. A figure that changes fades in from 20% in 150ms (no count-up); a bar slides with its own transition. */
+@keyframes figure-swap { from { opacity: .2; } }
+@media (prefers-reduced-motion: no-preference) {
+  .figure-swap { animation: figure-swap 150ms ease-out; }
+}
+
+/* Segmented and Tabs: the thumb is one element that slides under the chosen option, a transform only. It does not
+   transition on first show (the class is added after the first paint), and reduced motion makes it jump. */
+.seg-thumb { width: calc((100% - 4px) / var(--n)); transform: translateX(calc(var(--i) * 100%)); }
+.seg-ready .seg-thumb { transition: transform 120ms cubic-bezier(.2, 0, .38, .9); }
+
+/* Avatar stack: overlapping avatars; hover or focus opens it by 6px (200ms). Reduced motion keeps it closed. */
+.avatar-stack-item + .avatar-stack-item { margin-left: -8px; }
+@media (prefers-reduced-motion: no-preference) {
+  .avatar-stack-item { transition: margin 200ms ease-in-out; }
+  .avatar-stack:is(:hover, :focus-within) .avatar-stack-item + .avatar-stack-item { margin-left: -2px; }
+}
+
+/* Charts: labels drawn outside a ring or a bar are not clipped by the chart's own box */
+.recharts-surface { overflow: visible; }
+
+/* A chart's bars grow from the baseline once, when it first shows (the component adds the class for the first moments only) */
+@keyframes bar-grow { from { transform: scaleY(0); } }
+@media (prefers-reduced-motion: no-preference) {
+  .bar-grow { transform-origin: 50% 100%; animation: bar-grow 420ms cubic-bezier(.2, 0, 0, 1) backwards; }
+}

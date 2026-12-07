@@ -1,0 +1,120 @@
+# Status: badges, chips, notices, toasts
+
+How the library tells people the state of something. Defined in `src/components/ui.tsx` (`Badge`, `Chip`, `Notice`, `ErrorText`, `LiveAnnouncer`, `announce`), `src/lib/toast.ts` (`toast`) and `src/components/Toaster.tsx` (`Toaster`).
+
+## Rule
+
+Status is always words. A color, an icon or a dot repeats the meaning but never carries it alone (WCAG 1.4.1).
+
+## Badge
+
+A short label with a colored dot: a white pill with a thin edge, 20px high, 12px medium text.
+
+```tsx
+<Badge tone="amber">Overdue soon</Badge>
+```
+
+| Tone | Dot | Use |
+|---|---|---|
+| `gray` | gray | A plain fact: a role, "Inactive" |
+| `indigo` | accent | A category or highlight: "Owner" |
+| `green` | green | Done or healthy: "Paid" |
+| `amber` | dark amber | Needs attention: "Awaiting approval" |
+| `red` | red | A problem: "Overdue" |
+
+- Keep it to a word or three. Nothing shows while the status is not known yet (no placeholder).
+- The dot fades to a new tone in 150ms. It does not flash, pulse or count.
+- The dot uses the dark amber (`warn`, 5:1 on white). A light amber would fail the 3:1 rule for non-text.
+- A count on a menu item is a separate small amber pill with tabular figures. It has no live region of its own.
+
+## Chip
+
+A removable filter chip: white pill, 24px high, with a round remove button.
+
+```tsx
+<Chip label="filter Status: Open" onRemove={clear}>Status: Open</Chip>
+```
+
+- Closes in 150ms (fade and width).
+- Focus moves to the next chip, or the previous, so it is never lost.
+- "Removed filter Status: Open" is announced once, politely.
+- Delete or Backspace on a focused chip removes it. The remove button is named "Remove" plus the label.
+
+## Notice
+
+A white raised card with a tinted icon tile, a bold title, an optional line, an action on the right and an optional dismiss.
+
+```tsx
+<Notice tone="warn" title="3 invoices are past their due date" action={<Button size="sm">Review</Button>}>
+  Send a reminder or mark them as paid.
+</Notice>
+```
+
+| Prop | Use |
+|---|---|
+| `tone` | `info`, `warn`, `ok`, `bad`, `neutral` (picks the icon and tile) |
+| `icon` | Another icon in the tile |
+| `action` | A button at the right |
+| `compact` | The small form for errors inside forms and dialogs |
+| `alert` | A blocking error: announced at once (`role="alert"`). Otherwise `role="note"` |
+| `appear` + `announce` | A notice that shows after the page loaded: it opens in 200ms and the text is announced once, politely |
+| `onDismiss` (`dismissLabel`) | Shows a Dismiss button. It closes in 150ms and focus moves to the next control on the page |
+
+- On a page's first render a notice is simply there: no animation, no announcement.
+- `ErrorText` is a compact `bad` notice with `alert`, so form errors are announced. It turns a bare HTTP status word from the server into a sentence.
+- Use a notice for something that stays true until it is dealt with: a document ready to download, warnings from an import, a period that is locked, a request that was refused.
+
+## Toast
+
+Bottom right, white raised card, 16px corners, a colored icon, a close button, three at most. Success, warning and info leave after 4 seconds; errors after 10 seconds. The timer waits while the pointer is on the toast or the tab is hidden. Toasts are never the only place a result shows.
+
+```tsx
+import { Toaster, toast } from 'drawingbook-react'
+
+<Toaster />                     // once, at the root of the app
+
+toast.success('Invoice sent')
+toast.error('Could not save the order')
+```
+
+`toast` has the calls of Sonner (`toast()`, `success`, `warning`, `info`, `error`, `dismiss`); only `error` changes the timing. `Toaster` uses the `toast` and `toast-line` tokens, so it follows the theme. Sonner's own container is a polite live region that exists from the start. `LiveAnnouncer` (one polite region) says chip removals and appearing notices; `announce(text)` sends any other message to it.
+
+## Motion
+
+All motion stops under reduced motion (the toast and the notice then appear and go at once).
+
+| What | Motion |
+|---|---|
+| Badge tone | Color fades in 150ms |
+| Chip remove | 150ms fade and close |
+| Notice that appears later | 200ms open, 150ms close, height and fade |
+| Toast | Sonner: rises and fades in, leaves in 200ms |
+
+Never animated: counts changing, shake or pulse on errors, a flash when a tone changes, a notice on first render, anything infinite.
+
+## Accessibility
+
+- Text on its tint or on white passes 4.5:1 (ok 4.76, warn 4.75, bad 5.91 on their tints; ink and `muted` on white far above).
+- A notice with a dismiss button names it ("Dismiss", or `dismissLabel`). After it, focus moves to the next control.
+- Only a blocking error uses `role="alert"`; do not combine it with a live region.
+- A live region must exist before it is filled. Mount `LiveAnnouncer` and `Toaster` once at the root of the app.
+
+## Why this design
+
+- A neutral pill with a colored dot keeps a dense table calm and keeps the words readable in ink. Linear and Carbon's status tags work the same way; this was not measured on Linear.
+- A white card with a tinted icon tile matches the card style of the rest of the library, so a notice reads as part of the page, not a bar across it.
+- Not announcing a notice that is already on the page when it loads follows Primer's banner guidance. Moving focus after a dismiss follows the same page.
+- Toast timing follows Sonner (4 seconds, pause on hover) and WCAG 2.2.1.
+
+## Sources
+
+- shadcn/ui badge and alert (measured live): https://ui.shadcn.com/docs/components/badge
+- Radix Themes badge and callout (measured live): https://www.radix-ui.com/themes/docs/components/badge
+- Vercel Geist note: https://vercel.com/geist/note
+- Primer banner accessibility: https://primer.style/components/banner/accessibility
+- Carbon notification usage: https://carbondesignsystem.com/components/notification/usage/
+- Sonner styles and source: https://raw.githubusercontent.com/emilkowalski/sonner/main/src/styles.css
+- Live regions (MDN): https://developer.mozilla.org/en-US/docs/Web/Accessibility/ARIA/Guides/Live_regions
+- Status messages (WCAG 4.1.3): https://www.w3.org/WAI/WCAG22/Understanding/status-messages.html
+- Pause, stop, hide (WCAG 2.2.2): https://www.w3.org/WAI/WCAG22/Understanding/pause-stop-hide.html
+- Timing adjustable (WCAG 2.2.1): https://www.w3.org/WAI/WCAG22/Understanding/timing-adjustable.html
