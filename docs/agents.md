@@ -14,9 +14,12 @@ npm install @ag-ui/client
 import { HttpAgent } from '@ag-ui/client'
 import { AgentChat } from 'drawingbook-react/ag-ui'
 
+// One agent for the page; it keeps the conversation between renders
 const agent = new HttpAgent({ url: '/api/agent' })
 
-<AgentChat agent={agent} className="h-[36rem]" suggestions={['Top orders this week', 'Revenue by region']} />
+export function Assistant() {
+  return <AgentChat agent={agent} className="h-[36rem]" suggestions={['Top orders this week', 'Revenue by region']} />
+}
 ```
 
 `AgentChat` fills the height it is given. It is built from the general parts ([feeds.md](feeds.md)): a `FollowScroll` of `Entry`s, replies in `Markdown`, and a `SubmitField` whose button stops the run while it is in progress.
@@ -108,10 +111,13 @@ const showOrder = defineTool<{ id: string }>({
   name: 'show_order',
   description: 'Shows one order by its number, with its lines and status.',
   parameters: { type: 'object', properties: { id: { type: 'string', description: 'The order number.' } }, required: ['id'] },
+  // args.id is missing while the arguments are still arriving
   render: (args) => (args.id ? <OrderCard id={args.id} /> : null),
 })
 
-<AgentChat agent={agent} catalog={[...defaultCatalog, showOrder]} />
+export function Assistant() {
+  return <AgentChat agent={agent} catalog={[...defaultCatalog, showOrder]} />
+}
 ```
 
 `render` gets the arguments and a context: `partial` (arguments still arriving), `result` (the answer already sent, for a tool that asks), `respond` (sends the answer), `send` (sends a message as the person) and `stale` (the person has written since the call). Set `interactive: true` on a tool that asks. Write the description for the model: what the tool shows, when to use it and, for a tool that asks, what the result looks like.
