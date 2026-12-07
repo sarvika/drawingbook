@@ -1,0 +1,129 @@
+# Feeds: follow scroll, entry, submit field, dots
+
+Entries in time order with a field to add to them: a comment thread, a record's history, a job log, a conversation. Defined in `src/components/Feed.tsx` (`FollowScroll`, `Entry`, `Dots`) and `src/components/SubmitField.tsx` (`SubmitField`), with the motion in `src/styles/base.css` (`.entry-in`, `.dots`).
+
+## Follow scroll
+
+A scroll area that keeps its end in view while content is added or grows.
+
+```tsx
+<FollowScroll label="Comments" className="h-96" contentClassName="flex flex-col gap-4 p-4">
+  {comments.map((c) => <Entry key={c.id} name={c.author} time={c.time}>{c.text}</Entry>)}
+</FollowScroll>
+```
+
+- It opens at the end.
+- While the end is in view (within 32px), new or growing content keeps it there.
+- When the person has scrolled up to read, it stays where they are, and a "Jump to latest" button appears at the bottom. The button scrolls smoothly to the end (at once under reduced motion) and starts following again. Scrolling back down by hand does the same.
+- It needs a height: give it one (`h-96`, `flex-1` in a column), or it grows with its content.
+- Sticky table headings inside it stick to its top, not under the app header.
+- `role="log"` (default) reads new entries out politely as they are added. `role="region"` is for content that should only be read when the person moves into it.
+
+## Entry
+
+One entry of a feed: a comment, a note, a change, a message.
+
+```tsx
+<Entry name="Maya Chen" seed={user.id} time="2:14 PM" dateTime="2026-12-07T14:14" actions={<CopyButton value={text} />}>
+  Moved the order to shipped.
+</Entry>
+```
+
+| Part | How |
+|---|---|
+| Avatar | 28px on the left, from `name`, `src` and `seed`. `avatar` replaces it (an app or bot mark); `avatar={null}` leaves the space out |
+| Head | The name (semibold), the time (`time` element, `subtle`) and `meta` ("edited") on one line |
+| Body | 14px text. `tone="accent"` or `"muted"` puts it in a box |
+| Actions | A row of small ghost buttons under the body. They show on hover and focus, and always on touch screens |
+| Continued | `continued` leaves out the avatar and name for the next entry by the same author, and keeps the indent |
+
+`status="pending"` fades the entry and adds "Sending"; `status="failed"` adds "Not sent" in red and, with `onRetry`, a Retry button.
+
+## Submit field
+
+A text field with a send button.
+
+```tsx
+<SubmitField label="Comment" value={text} onChange={setText} onSubmit={(t) => { post(t); setText('') }} placeholder="Add a comment" />
+```
+
+- It grows with its text from one line to `maxRows` (8), then scrolls.
+- `submitOn="enter"` (default): Enter sends, Shift+Enter starts a new line. `submitOn="mod-enter"`: Enter starts a new line, ⌘Enter or Ctrl+Enter sends; use it for longer text such as notes. Text being composed with an input method is never sent by Enter.
+- The send button is off while the text is empty.
+- `busy`: what was sent is being worked on. The field stays editable but does not send. With `onStop`, the button becomes Stop.
+- `before` holds controls on the left of the bottom row (attach, a picker); `hint` holds a short line (the key hint, a count).
+- The caller clears `value` once it has taken the text, so a failed send can keep it.
+
+`Textarea` also takes `autosize` and `maxRows` on its own, for a form field that grows.
+
+## Dots
+
+Three dots that rise in turn: something is being written or worked on, inline with text.
+
+```tsx
+<Dots label="Writing a reply" />
+```
+
+The label is read out once (`role="status"`). For a region that is loading, use `Spinner` or a skeleton ([states.md](states.md)).
+
+## In a conversation
+
+The same parts make a conversation:
+
+- The thread is a `FollowScroll`.
+- The person's own entries use `align="end" tone="accent"`: on the right, in a soft indigo box, without the avatar and name.
+- The other side's entries are plain, full-width text, so tables and cards in them have room. Their text is usually `Markdown`.
+- `Dots` stands in for a reply that has not started.
+- `SubmitField` sits under the thread, with `busy` and `onStop` while a reply is being written.
+- Suggested questions are a `ChipGroup` above the field.
+
+```tsx
+<div className="flex h-[32rem] flex-col">
+  <FollowScroll label="Conversation" className="flex-1" contentClassName="flex flex-col gap-5 p-4">
+    {messages.map((m) => m.mine ? (
+      <Entry key={m.id} align="end" tone="accent" time={m.time}>{m.text}</Entry>
+    ) : (
+      <Entry key={m.id} name="Assistant" avatar={<BotMark />} actions={<CopyButton value={m.text} />}>
+        <Markdown streaming={m.streaming}>{m.text}</Markdown>
+      </Entry>
+    ))}
+  </FollowScroll>
+  <SubmitField label="Message" value={draft} onChange={setDraft} onSubmit={send} busy={replying} onStop={stop} className="m-4" />
+</div>
+```
+
+To connect a conversation to an agent, see [agents.md](agents.md).
+
+## Motion
+
+| What | Motion |
+|---|---|
+| New entry (`appear`) | Rises 4px and fades in, 200ms |
+| Jump to latest | Pops in, 160ms; the scroll is smooth |
+| Dots | Rise and fade in turn, 1.2s loop. Under reduced motion they pulse together without moving |
+| Field growing | No animation: the height follows the text |
+
+Entries present when the feed first shows do not animate.
+
+## Accessibility
+
+- The feed is a named `log` (or region) and can be focused, so the arrow keys and Page Up and Page Down scroll it.
+- Each entry is an `article` named by its author and time.
+- Text that is still changing (`Markdown streaming`) is `aria-busy`, so the log reads it once, when complete.
+- The field has a name (`label`); its button is named "Send" or "Stop".
+- "Not sent" is an alert; Retry is a real button.
+- Hidden actions are still in the Tab order and appear on focus.
+
+## Why this design
+
+- Following the end only while the reader is there, with a button to return, is how chat and log viewers keep new content from pulling a reader away from what they are reading.
+- Plain, full-width replies (no bubble) leave room for tables, code and cards; only the short entries of the person are boxed, to tell the two sides apart at a glance.
+- Enter to send suits short text; Mod+Enter suits notes where line breaks are common. Ignoring Enter during input-method composition keeps languages that use it working.
+
+## Sources
+
+- [log role (MDN)](https://developer.mozilla.org/en-US/docs/Web/Accessibility/ARIA/Reference/Roles/log_role)
+- [aria-busy (MDN)](https://developer.mozilla.org/en-US/docs/Web/Accessibility/ARIA/Reference/Attributes/aria-busy)
+- [Scrollable regions must have keyboard access (axe)](https://dequeuniversity.com/rules/axe/4.10/scrollable-region-focusable)
+- [KeyboardEvent.isComposing (MDN)](https://developer.mozilla.org/en-US/docs/Web/API/KeyboardEvent/isComposing)
+- [Reduced motion](https://developer.mozilla.org/en-US/docs/Web/CSS/@media/prefers-reduced-motion)

@@ -251,7 +251,7 @@ Code: `Popover` in `Popover.tsx` (`open`, `onClose`, `anchor`, `label`, `width`,
 
 ## Form fields
 
-- **`Input` and `Textarea`:** the filled field (32px tall for `Input`), white with the accent ring on focus. A number field under the mouse wheel lets the page scroll instead of changing its value; number fields have no spin arrows.
+- **`Input` and `Textarea`:** the filled field (32px tall for `Input`), white with the accent ring on focus. `Textarea autosize` grows with its text from `rows` lines to `maxRows` (8), then scrolls. A number field under the mouse wheel lets the page scroll instead of changing its value; number fields have no spin arrows.
 - **`Field`:** `label`, the control, then either `error` (red, `role="alert"`, says how to fix it) or `hint`. `optional` adds "(optional)" after the label; required fields carry no marker.
 - **`FileInput`:** a drop area ("Choose a file or drag it here") with `accept`, `file`, `onChange` and `disabled`. Once a file is chosen it shows the name and size with Change and a remove button. A dropped file of another type is refused with a message.
 - **`ColorInput`:** `label`, `value` (#RRGGBB), `onChange` and `hint`: twelve preset swatches (`PRESET_COLORS`) and a hex field; a typed value is applied once it is a full #RRGGBB.

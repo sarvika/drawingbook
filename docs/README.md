@@ -8,7 +8,7 @@ Drawing Book (`drawingbook-react`) is a React component library for work apps: a
 npm install drawingbook-react
 ```
 
-React 19 is a peer dependency. The rich text editor (`drawingbook-react/rich-text`) also needs `@tiptap/react`, `@tiptap/pm` and `@tiptap/starter-kit`; apps that do not use it can leave them out.
+React 19 is a peer dependency. The rich text editor (`drawingbook-react/rich-text`) also needs `@tiptap/react`, `@tiptap/pm` and `@tiptap/starter-kit`; apps that do not use it can leave them out. The AG-UI adapter (`drawingbook-react/ag-ui`) takes an agent from `@ag-ui/client` ([agents.md](agents.md)).
 
 Styles come in two forms:
 
@@ -56,6 +56,12 @@ root.render(
 | People | `Avatar`, `AvatarStack`, `Person`, `PersonTag`, `PersonList` | [people.md](people.md) |
 | Tables | `DataTable`, `Table`, `Tr`, `Td`, `Pagination` | [tables.md](tables.md) |
 | Data | Chart colors, `BarList`, `Tag`, `Dot` | [data.md](data.md) |
+| Text | `Markdown` | [text.md](text.md) |
+| Feeds | `FollowScroll`, `Entry`, `SubmitField`, `Dots`; a conversation | [feeds.md](feeds.md) |
+| Step list | `StepList` | [step-list.md](step-list.md) |
+| Choices | `ChipGroup`, `OptionGroup`, `ConfirmInline` | [choices.md](choices.md) |
+| Details | `FieldList`, `LinkList`, `Disclosure`, `CopyButton` | [details.md](details.md) |
+| Agents | `AgentChat`, `useAgent`, the component catalog for AG-UI (`drawingbook-react/ag-ui`) | [agents.md](agents.md) |
 | States | `Empty`, `ErrorState`, `ErrorBoundary`, `Spinner`, `PageSkeleton`, `QueryBoundary` | [states.md](states.md) |
 | Dark mode | Themes, `ThemeSwitch`, tokens for both themes | [dark-mode.md](dark-mode.md) |
 | Motion and loading | Durations, skeletons, page change, dialogs, saving | [motion-loading.md](motion-loading.md) |

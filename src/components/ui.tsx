@@ -7,6 +7,7 @@ import { initials } from '../lib/format'
 import { MOTION, usePresence, useReducedMotion } from '../lib/motion'
 import { ROW_BAR, useRowHighlight } from '../lib/useRowHighlight'
 import { useLazyRows } from '../lib/useLazyRows'
+import { fitHeight } from '../lib/autosize'
 
 type ClassValue = string | false | null | undefined
 
@@ -814,8 +815,37 @@ export function Select({ className, children, value, onChange, disabled, onKeyDo
   )
 }
 
-export function Textarea({ className, ref, ...props }: TextareaHTMLAttributes<HTMLTextAreaElement> & { ref?: Ref<HTMLTextAreaElement> }) {
-  return <textarea ref={ref} className={cx('px-3 py-2', width(className), control, className)} {...props} />
+interface TextareaProps extends TextareaHTMLAttributes<HTMLTextAreaElement> {
+  ref?: Ref<HTMLTextAreaElement>
+  /** Grows with its text, from `rows` lines up to `maxRows`, then scrolls. */
+  autosize?: boolean
+  /** The most lines an autosized field grows to. */
+  maxRows?: number
+}
+
+export function Textarea({ className, ref, autosize = false, maxRows = 8, rows, onInput, ...props }: TextareaProps) {
+  const own = useRef<HTMLTextAreaElement | null>(null)
+  const minRows = rows ?? (autosize ? 1 : undefined)
+  // Fits after every render, so a value set from outside (cleared after sending) resizes too
+  useLayoutEffect(() => {
+    if (autosize && own.current) fitHeight(own.current, minRows ?? 1, maxRows)
+  })
+  return (
+    <textarea
+      ref={(el) => {
+        own.current = el
+        if (typeof ref === 'function') ref(el)
+        else if (ref) ref.current = el
+      }}
+      rows={minRows}
+      onInput={(e) => {
+        if (autosize) fitHeight(e.currentTarget, minRows ?? 1, maxRows)
+        onInput?.(e)
+      }}
+      className={cx('px-3 py-2', width(className), control, autosize && 'resize-none', className)}
+      {...props}
+    />
+  )
 }
 
 /** Form field: label, control, then either the error (red, says how to fix it) or a hint. */

@@ -1,6 +1,6 @@
 import { act, fireEvent, render, screen, waitFor } from '@testing-library/react'
 import { beforeEach, describe, expect, it, vi } from 'vitest'
-import { ConfirmHost, confirmDialog, confirmThen, type ConfirmOptions } from './Confirm'
+import { ConfirmHost, ConfirmInline, confirmDialog, confirmThen, type ConfirmOptions } from './Confirm'
 
 const remove: ConfirmOptions = { title: 'Delete this record?', message: 'It cannot be undone.', confirmLabel: 'Delete' }
 
@@ -158,5 +158,24 @@ describe('confirmThen', () => {
     act(() => confirmThen(remove, action))
     fireEvent.click(await screen.findByRole('button', { name: 'Delete' }))
     await waitFor(() => expect(action).toHaveBeenCalledOnce())
+  })
+})
+
+describe('ConfirmInline', () => {
+  it('confirms once and locks', async () => {
+    const confirm = vi.fn()
+    render(<ConfirmInline title="Archive 3 orders?" message="They move to the archive." confirmLabel="Archive" onConfirm={confirm} />)
+    await act(async () => fireEvent.click(screen.getByRole('button', { name: 'Archive' })))
+    expect(confirm).toHaveBeenCalled()
+    expect(screen.getByRole('status')).toHaveTextContent('Archive: confirmed')
+    expect(screen.queryByRole('button')).toBeNull()
+  })
+
+  it('cancels', () => {
+    const cancel = vi.fn()
+    render(<ConfirmInline title="Delete?" message="This cannot be undone." confirmLabel="Delete" onConfirm={vi.fn()} onCancel={cancel} />)
+    fireEvent.click(screen.getByRole('button', { name: 'Cancel' }))
+    expect(cancel).toHaveBeenCalled()
+    expect(screen.getByRole('status')).toHaveTextContent('Canceled')
   })
 })
