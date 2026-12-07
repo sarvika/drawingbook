@@ -29,16 +29,39 @@ A short label with a colored dot: a white pill with a thin edge, 20px high, 12px
 
 ## Chip
 
-A removable filter chip: white pill, 24px high, with a round remove button.
+A short piece of text in a pill: a filter that is on, a tag, a category or a choice. 24px high by default, 12px medium text.
 
 ```tsx
 <Chip label="filter Status: Open" onRemove={clear}>Status: Open</Chip>
+<Chip tone="green" dot>Paid</Chip>
+<Chip tone="indigo" variant="soft" icon={Tag}>Hardware</Chip>
+<Chip variant="solid" tone="red">Overdue</Chip>
+<Chip selected={on} onClick={toggle}>Open</Chip>
 ```
 
-- Closes in 150ms (fade and width).
+| Variant | Look | Use |
+|---|---|---|
+| `outline` | White pill, thin edge; the dot or icon carries the tone | The default: filters, tags in a dense table |
+| `soft` | Tinted fill with a matching edge; text in the tone | Categories and states that should read at a glance |
+| `solid` | Strong fill, light text (dark text on light fills in dark mode) | One or two chips on a page that must stand out |
+
+| Prop | Effect |
+|---|---|
+| `tone` | `gray`, `indigo`, `green`, `amber` or `red`, as for `Badge` |
+| `dot` | A 6px dot before the text: the tone on an outline chip, the text color on a filled one |
+| `icon` | A Lucide icon before the text (12, 14 or 16px by size) |
+| `leading` | Any element before the text instead, such as a small `Avatar` or a color swatch |
+| `size` | `sm` (20px), `md` (24px, the default), `lg` (32px, 14px text) |
+| `onRemove` | Adds the round remove button |
+| `onClick`, `selected` | Makes the chip a toggle button (`aria-pressed`); a selected chip shows a check and the soft indigo fill |
+
+- Only one of `leading`, `icon` and `dot` shows, in that order; a selected chip shows its check instead.
+- A removed chip closes in 150ms (fade and width).
 - Focus moves to the next chip, or the previous, so it is never lost.
 - "Removed filter Status: Open" is announced once, politely.
-- Delete or Backspace on a focused chip removes it. The remove button is named "Remove" plus the label.
+- Delete or Backspace on a focused chip removes it. The remove button is named "Remove" plus `label`, or plus the text when `label` is not given.
+- Keyboard focus on a button inside the chip outlines the whole chip, since the pill clips its contents.
+- A chip is not a status by itself: the text carries the meaning, the tone repeats it. For the state of a record in a table, `Badge` is the quieter choice.
 
 ## Notice
 
@@ -87,6 +110,7 @@ All motion stops under reduced motion (the toast and the notice then appear and 
 |---|---|
 | Badge tone | Color fades in 150ms |
 | Chip remove | 150ms fade and close |
+| Chip press (toggle) | Shrinks to 0.97 |
 | Notice that appears later | 200ms open, 150ms close, height and fade |
 | Toast | Sonner: rises and fades in, leaves in 200ms |
 
@@ -94,7 +118,7 @@ Never animated: counts changing, shake or pulse on errors, a flash when a tone c
 
 ## Accessibility
 
-- Text on its tint or on white passes 4.5:1 (ok 4.76, warn 4.75, bad 5.91 on their tints; ink and `muted` on white far above).
+- Text on its tint or on white passes 4.5:1 (ok 4.76, warn 4.75, bad 5.91 on their tints; ink and `muted` on white far above). A solid chip uses the same pairs as the solid buttons, or the page surface color on the green and amber fills.
 - A notice with a dismiss button names it ("Dismiss", or `dismissLabel`). After it, focus moves to the next control.
 - Only a blocking error uses `role="alert"`; do not combine it with a live region.
 - A live region must exist before it is filled. Mount `LiveAnnouncer` and `Toaster` once at the root of the app.

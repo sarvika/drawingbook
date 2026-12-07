@@ -1002,36 +1002,152 @@ export function LiveAnnouncer() {
   return <div className="sr-only" role="status" aria-live="polite">{message}</div>
 }
 
+export type ChipVariant = 'outline' | 'soft' | 'solid'
+export type ChipSize = 'sm' | 'md' | 'lg'
+
+/** The fill, text and edge of a chip, by variant and tone. Text on every fill passes 4.5:1 in both themes. */
+const chipFills: Record<ChipVariant, Record<Tone, string>> = {
+  outline: {
+    gray: 'bg-surface text-ink-2 ring-1 ring-inset ring-ink/14',
+    green: 'bg-surface text-ink-2 ring-1 ring-inset ring-ink/14',
+    red: 'bg-surface text-ink-2 ring-1 ring-inset ring-ink/14',
+    amber: 'bg-surface text-ink-2 ring-1 ring-inset ring-ink/14',
+    indigo: 'bg-surface text-ink-2 ring-1 ring-inset ring-ink/14',
+  },
+  soft: {
+    gray: 'bg-tonal text-ink-2 ring-1 ring-inset ring-line',
+    green: 'bg-ok-soft text-ok ring-1 ring-inset ring-ok-line',
+    red: 'bg-bad-soft text-bad ring-1 ring-inset ring-bad-line',
+    amber: 'bg-warn-soft text-warn ring-1 ring-inset ring-warn-line',
+    indigo: 'bg-accent-soft text-accent-ink ring-1 ring-inset ring-info-line',
+  },
+  solid: {
+    gray: 'bg-inverse text-on-inverse',
+    green: 'bg-ok text-surface',
+    red: 'bg-bad-solid text-on-bad-solid',
+    amber: 'bg-warn text-surface',
+    indigo: 'bg-accent text-on-accent',
+  },
+}
+
+/** The icon color of an outline chip; on a soft or solid chip the icon takes the text color. */
+const chipIcons: Record<Tone, string> = {
+  gray: 'text-icon',
+  green: 'text-ok',
+  red: 'text-bad',
+  amber: 'text-warn',
+  indigo: 'text-accent',
+}
+
+const chipSizes: Record<ChipSize, { box: string; icon: string; remove: string; x: string }> = {
+  sm: { box: 'h-5 gap-1 px-2 text-xs', icon: 'size-3', remove: 'size-4', x: 'size-2.5' },
+  md: { box: 'h-6 gap-1 px-2.5 text-xs', icon: 'size-3.5', remove: 'size-5', x: 'size-3' },
+  lg: { box: 'h-8 gap-1.5 px-3 text-sm', icon: 'size-4', remove: 'size-6', x: 'size-3.5' },
+}
+
+interface ChipProps {
+  children: ReactNode
+  /** The color: gray (default), green, red, amber or indigo. The words carry the meaning; the color repeats it. */
+  tone?: Tone
+  /** `outline`: a white pill with a thin edge (default). `soft`: a tinted fill. `solid`: a strong fill for a few chips that must stand out. */
+  variant?: ChipVariant
+  size?: ChipSize
+  /** A dot of the tone before the text. On an outline chip it is the only color. */
+  dot?: boolean
+  /** An icon before the text. */
+  icon?: LucideIcon
+  /** Something drawn before the text instead of a dot or icon, such as a small `Avatar` or a color swatch. */
+  leading?: ReactNode
+  /** The name used in "Remove …" and in the announcement. Defaults to the text when the children are a string. */
+  label?: string
+  /** Shows a remove button. The chip fades and closes, then this runs. */
+  onRemove?: () => void
+  /** Makes the chip a toggle button. */
+  onClick?: () => void
+  /** The pressed state of a toggle chip: it shows a check and the soft indigo fill. */
+  selected?: boolean
+  className?: string
+}
+
 /**
- * A removable filter chip. It fades and closes in 150ms, moves focus to the next chip (or the previous), says what was
- * removed once, and also goes on Delete or Backspace.
+ * A short piece of text in a pill: a filter that is on, a tag, a category or a choice. It can carry a dot, an icon or a
+ * leading element, comes in three fills and three sizes, and can be removable (`onRemove`) or a toggle (`onClick`).
+ * A removed chip fades and closes in 150ms, moves focus to the next chip (or the previous), says what was removed once,
+ * and also goes on Delete or Backspace.
  */
-export function Chip({ children, label, onRemove }: { children: ReactNode; label: string; onRemove: () => void }) {
+export function Chip({ children, tone = 'gray', variant = 'outline', size = 'md', dot, icon: Icon, leading, label, onRemove, onClick, selected, className }: ChipProps) {
   const ref = useRef<HTMLSpanElement>(null)
   const [out, setOut] = useState(false)
+  const name = label ?? (typeof children === 'string' ? children : '')
+  const s = chipSizes[size]
+  const on = selected === true
+  const fill = on ? chipFills.soft.indigo : chipFills[variant][tone]
+  const iconColor = variant === 'outline' && !on ? chipIcons[tone] : undefined
   const remove = () => {
+    if (!onRemove) return
     const el = ref.current
     const next = (el?.nextElementSibling ?? el?.previousElementSibling)?.querySelector<HTMLElement>('button, input')
     setOut(true)
     window.setTimeout(() => {
       onRemove()
       next?.focus()
-      announce(`Removed ${label}`)
+      announce(`Removed ${name}`)
     }, 150)
   }
+  const start = on ? (
+    <Check className={cx(s.icon, 'flex-none')} aria-hidden />
+  ) : leading ? (
+    <span className="-ml-1 flex flex-none items-center" aria-hidden>{leading}</span>
+  ) : Icon ? (
+    <Icon className={cx(s.icon, 'flex-none', iconColor)} aria-hidden />
+  ) : dot ? (
+    <span className={cx('size-1.5 flex-none rounded-full', variant === 'outline' ? badgeDots[tone] : 'bg-current')} aria-hidden />
+  ) : null
+  const body = (
+    <>
+      {start}
+      <span className="min-w-0 truncate">{children}</span>
+    </>
+  )
   return (
     <span
       ref={ref}
-      onKeyDown={(e) => { if (e.key === 'Delete' || e.key === 'Backspace') { e.preventDefault(); remove() } }}
+      onKeyDown={onRemove ? (e) => { if (e.key === 'Delete' || e.key === 'Backspace') { e.preventDefault(); remove() } } : undefined}
       className={cx(
-        'inline-flex h-6 max-w-80 items-center gap-1 overflow-hidden rounded-full bg-surface pl-2.5 pr-1 text-xs font-medium text-ink-2 ring-1 ring-ink/14 transition-[opacity,max-width,margin] duration-150',
+        'inline-flex max-w-80 flex-none items-center overflow-hidden whitespace-nowrap rounded-full font-medium transition-[opacity,max-width,margin,background-color,color,box-shadow] duration-150',
+        s.box,
+        fill,
+        onRemove && (size === 'lg' ? 'pr-1' : 'pr-0.5'),
+        onClick && (variant === 'outline' && !on ? 'hover:bg-hover' : 'hover:brightness-95'),
+        'has-[:focus-visible]:outline-2 has-[:focus-visible]:outline-offset-2 has-[:focus-visible]:outline-accent',
         out && 'ml-0 max-w-0 pl-0 pr-0 opacity-0',
+        className,
       )}
     >
-      <span className="min-w-0 truncate">{children}</span>
-      <button type="button" aria-label={`Remove ${label}`} onClick={remove} className="grid size-5 flex-none cursor-pointer place-items-center rounded-full transition-colors hover:bg-inverse hover:text-on-inverse">
-        <X className="size-3" aria-hidden />
-      </button>
+      {onClick ? (
+        <button
+          type="button"
+          aria-pressed={selected}
+          onClick={onClick}
+          className={cx('-mx-1 inline-flex min-w-0 cursor-pointer focus-visible:outline-none items-center self-stretch rounded-full px-1 transition-[scale] duration-100 active:scale-[0.97] motion-reduce:transition-none', size === 'lg' ? 'gap-1.5' : 'gap-1')}
+        >
+          {body}
+        </button>
+      ) : body}
+      {onRemove && (
+        <button
+          type="button"
+          aria-label={`Remove ${name}`}
+          onClick={remove}
+          className={cx(
+            'grid flex-none cursor-pointer place-items-center rounded-full transition-colors focus-visible:bg-current/15 focus-visible:outline-none',
+            s.remove,
+            variant === 'outline' && !on ? 'hover:bg-inverse hover:text-on-inverse' : 'hover:bg-current/15',
+          )}
+        >
+          <X className={s.x} aria-hidden />
+        </button>
+      )}
     </span>
   )
 }
