@@ -26,4 +26,30 @@ describe('checkSchema', () => {
       expect(entry.name).toMatch(/^[a-z_]+$/)
     }
   })
+
+  it('has an example that fits the schema for every catalog tool', () => {
+    for (const entry of defaultCatalog) {
+      expect(entry.example, entry.name).toBeDefined()
+      expect(checkSchema(entry.parameters, entry.example), entry.name).toEqual([])
+    }
+  })
+
+  it('names each catalog tool once', () => {
+    const names = defaultCatalog.map((e) => e.name)
+    expect(new Set(names).size).toBe(names.length)
+  })
+})
+
+describe('checkSchema strings', () => {
+  it('checks lengths and patterns', () => {
+    const schema = { type: 'string', minLength: 2, maxLength: 4, pattern: '^#[0-9a-f]+$' } as const
+    expect(checkSchema(schema, '#ab')).toEqual([])
+    expect(checkSchema(schema, '#')).toEqual(['arguments: shorter than 2 characters', 'arguments: does not match ^#[0-9a-f]+$'])
+    expect(checkSchema(schema, '#abcd')).toEqual(['arguments: longer than 4 characters'])
+    expect(checkSchema(schema, 'ab')).toEqual(['arguments: does not match ^#[0-9a-f]+$'])
+  })
+
+  it('leaves the minimum length and the pattern of a partial string alone', () => {
+    expect(checkSchema({ type: 'string', minLength: 3, pattern: '^#[0-9a-f]{6}$' }, '#a', true)).toEqual([])
+  })
 })

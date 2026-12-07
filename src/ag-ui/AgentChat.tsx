@@ -73,7 +73,15 @@ class DrawBoundary extends Component<{ fallback: (error: Error) => ReactNode; ch
  * A tool call: drawn by its catalog entry once its arguments can be read, with a placeholder while they arrive. Calls
  * to tools outside the catalog, and calls whose arguments do not fit the schema, show as a step.
  */
-export function ToolCallView({ item, catalog, respond }: { item: ToolItem; catalog: readonly CatalogEntry[]; respond: (toolCallId: string, result: unknown) => void }) {
+export function ToolCallView({ item, catalog, respond, send = () => {}, stale = false }: {
+  item: ToolItem
+  catalog: readonly CatalogEntry[]
+  respond: (toolCallId: string, result: unknown) => void
+  /** Sends a message as the person (`useAgent().send`), for tools that offer replies. */
+  send?: (text: string) => void
+  /** The person has written since this call. */
+  stale?: boolean
+}) {
   const entry = catalog.find((e) => e.name === item.name)
   if (!entry) return <ToolCallStep item={item} />
   const partial = item.status === 'streaming'
@@ -84,7 +92,7 @@ export function ToolCallView({ item, catalog, respond }: { item: ToolItem; catal
   if (problems.length) return partial ? placeholder : <ToolCallStep item={item} error={`Could not show this: ${problems[0]}`} />
   return (
     <DrawBoundary fallback={(e) => <ToolCallStep item={item} error={`Could not show this: ${e.message}`} />}>
-      {entry.render(args as Record<string, unknown>, { partial, result: parsed(item.result), respond: (r) => respond(item.id, r) })}
+      {entry.render(args as Record<string, unknown>, { partial, result: parsed(item.result), respond: (r) => respond(item.id, r), send, stale })}
     </DrawBoundary>
   )
 }
@@ -157,6 +165,10 @@ export function AgentChat({ agent, catalog = defaultCatalog, activities = defaul
     if (it.kind === 'text' && it.role !== 'user' && (!next || (next.kind === 'text' && next.role === 'user'))) turnEnds.add(it.id)
   })
 
+  // Calls that a message from the person follows: their questions and suggestions no longer apply
+  const lastUser = items.findLastIndex((it) => it.kind === 'text' && it.role === 'user')
+  const stale = new Set(items.slice(0, Math.max(0, lastUser)).flatMap((it) => (it.kind === 'tool' ? [it.id] : [])))
+
   const rows: ReactNode[] = []
   let prevAgent = false
   for (const it of items) {
@@ -168,7 +180,7 @@ export function AgentChat({ agent, catalog = defaultCatalog, activities = defaul
     const body =
       it.kind === 'text' ? <Markdown streaming={it.streaming} highlight={highlight}>{it.text}</Markdown>
       : it.kind === 'reasoning' ? <ReasoningView text={it.text} streaming={it.streaming} />
-      : it.kind === 'tool' ? <ToolCallView item={it} catalog={catalog} respond={respond} />
+      : it.kind === 'tool' ? <ToolCallView item={it} catalog={catalog} respond={respond} send={submit} stale={stale.has(it.id)} />
       : activities[it.activityType] ? <DrawBoundary fallback={() => <Code>{JSON.stringify(it.content, null, 2)}</Code>}>{activities[it.activityType]!(it.content)}</DrawBoundary>
       : <Code>{JSON.stringify(it.content, null, 2)}</Code>
     rows.push(
