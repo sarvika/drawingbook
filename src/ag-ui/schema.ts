@@ -1,5 +1,5 @@
 // A small JSON Schema checker for tool arguments: the parts of JSON Schema that tool parameters use (type, properties,
-// required, items, enum, minimum, maximum, minItems, maxItems).
+// required, items, enum, minimum, maximum, minItems, maxItems, minLength, maxLength, pattern).
 
 export interface JsonSchema {
   type?: 'object' | 'array' | 'string' | 'number' | 'integer' | 'boolean' | 'null' | readonly ('object' | 'array' | 'string' | 'number' | 'integer' | 'boolean' | 'null')[]
@@ -13,6 +13,10 @@ export interface JsonSchema {
   maximum?: number
   minItems?: number
   maxItems?: number
+  minLength?: number
+  maxLength?: number
+  /** A regular expression the whole string must match. */
+  pattern?: string
 }
 
 const typeOf = (v: unknown): string => (v === null ? 'null' : Array.isArray(v) ? 'array' : typeof v)
@@ -23,9 +27,18 @@ function fits(type: string, v: unknown): boolean {
   return t === type
 }
 
+/** Tests a pattern; a pattern that is not a valid expression lets every value through. */
+function matches(pattern: string, value: string): boolean {
+  try {
+    return new RegExp(pattern, 'u').test(value)
+  } catch {
+    return true
+  }
+}
+
 /**
  * The ways `value` does not fit `schema`, as "path: problem" lines; empty when it fits. With `partial`, required
- * fields and minimum counts are not checked, for arguments that are still arriving.
+ * fields, minimum counts and lengths, and patterns are not checked, for arguments that are still arriving.
  */
 export function checkSchema(schema: JsonSchema, value: unknown, partial = false, path = 'arguments'): string[] {
   const errors: string[] = []
@@ -37,6 +50,11 @@ export function checkSchema(schema: JsonSchema, value: unknown, partial = false,
   if (typeof value === 'number') {
     if (schema.minimum !== undefined && value < schema.minimum) errors.push(`${path}: below ${schema.minimum}`)
     if (schema.maximum !== undefined && value > schema.maximum) errors.push(`${path}: above ${schema.maximum}`)
+  }
+  if (typeof value === 'string') {
+    if (!partial && schema.minLength !== undefined && value.length < schema.minLength) errors.push(`${path}: shorter than ${schema.minLength} characters`)
+    if (schema.maxLength !== undefined && value.length > schema.maxLength) errors.push(`${path}: longer than ${schema.maxLength} characters`)
+    if (!partial && schema.pattern !== undefined && !matches(schema.pattern, value)) errors.push(`${path}: does not match ${schema.pattern}`)
   }
   if (Array.isArray(value)) {
     if (!partial && schema.minItems !== undefined && value.length < schema.minItems) errors.push(`${path}: needs at least ${schema.minItems} items`)

@@ -82,6 +82,42 @@ describe('AgentChat', () => {
     expect(await screen.findByText('South it is.')).toBeInTheDocument()
   })
 
+  it('closes a question the person passed over, and locks it', async () => {
+    const agent = new ScriptedAgent([
+      () => call('c1', 'ask_options', { question: 'Which region?', options: [{ value: 'north', label: 'North' }, { value: 'south', label: 'South' }] }),
+      (input) => {
+        expect(input.messages.at(-2)).toMatchObject({ role: 'tool', toolCallId: 'c1', content: expect.stringContaining('did not answer') })
+        expect(input.messages.at(-1)).toMatchObject({ role: 'user', content: 'Never mind' })
+        return text('m2', 'Okay.')
+      },
+    ])
+    render(<AgentChat agent={agent} />)
+    await act(async () => send('Compare regions'))
+    await screen.findByRole('radio', { name: 'North' })
+    await act(async () => send('Never mind'))
+    expect(await screen.findByText('Okay.')).toBeInTheDocument()
+    expect(screen.queryByRole('radio', { name: 'North' })).toBeNull()
+    expect(screen.getByText('No answer')).toBeInTheDocument()
+  })
+
+  it('sends a suggested reply as the person, and hides the suggestions after', async () => {
+    const agent = new ScriptedAgent([
+      () => [...text('m1', 'Done.'), ...call('c1', 'suggest_replies', { replies: ['Show unpaid orders'] })],
+      () => [],
+      (input) => {
+        expect(input.messages.at(-1)).toMatchObject({ role: 'user', content: 'Show unpaid orders' })
+        return text('m2', 'Two are unpaid.')
+      },
+    ])
+    render(<AgentChat agent={agent} />)
+    await act(async () => send('Summary'))
+    const chip = await screen.findByRole('button', { name: 'Show unpaid orders' })
+    await waitFor(() => expect(agent.inputs).toHaveLength(2))
+    await act(async () => fireEvent.click(chip))
+    expect(await screen.findByText('Two are unpaid.')).toBeInTheDocument()
+    expect(screen.queryByRole('button', { name: 'Show unpaid orders' })).toBeNull()
+  })
+
   it('shows a call to an unknown tool as a step, and arguments that do not fit as an error', async () => {
     const agent = new ScriptedAgent([
       () => [

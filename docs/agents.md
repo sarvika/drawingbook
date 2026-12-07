@@ -41,23 +41,63 @@ Chunk events (`TEXT_MESSAGE_CHUNK`, `TOOL_CALL_CHUNK`, `REASONING_MESSAGE_CHUNK`
 
 The catalog is the list of components the agent can show. Each entry is an AG-UI tool definition (a name, a description written for the model, and JSON Schema parameters) and a function that draws a call to it. The tools go to the agent with every run (`RunAgentInput.tools`). When the model calls one, the page draws the component.
 
-| Tool | Draws | Kind |
+The default catalog has 21 tools, in five groups.
+
+**Figures**
+
+| Tool | Draws | Use it for |
 |---|---|---|
-| `show_stats` | `StatCells`: two to eight figures | Shows |
-| `show_bars` | `BarList`: a ranked list of values | Shows |
-| `show_table` | `Table`: rows of records | Shows |
-| `show_fields` | `Card` and `FieldList`: one record, with a status `Badge` | Shows |
-| `show_people` | `PersonList` | Shows |
-| `show_notice` | `Notice`: a warning, an error, a success or a tip | Shows |
-| `show_progress` | `Progress`: how far toward a goal | Shows |
-| `show_links` | `LinkList`: related records or sources | Shows |
-| `ask_options` | `OptionGroup`: a question with two to six answers | Asks |
-| `confirm_action` | `ConfirmInline`: confirm or cancel an action | Asks |
+| `show_stats` | `StatCells`: two to eight figures | A few headline numbers |
+| `show_trend` | `Stat` cards with `StatArea`, `StatColumns` or `StatSegments` | One to four figures with their change and recent values |
+| `show_bars` | `BarList` | A ranked list of values |
+| `show_comparison` | `Table` with the change of each row, colored | Two periods or groups side by side |
+| `show_goals` | One `Progress` bar per item, with an expected-pace mark | Several goals at once |
+| `show_progress` | `Progress` | One goal |
+
+**Records**
+
+| Tool | Draws | Use it for |
+|---|---|---|
+| `show_table` | `Table` | Many records, compared by column |
+| `show_list` | Rows with a title, a line under it, a value, a status `Badge` and a link | A few records, or when a table would be too wide |
+| `show_fields` | `Card` and `FieldList`, with a status `Badge` | One record |
+| `show_people` | `Person` rows with roles, or a `PersonList` | Members of a team, people on a record |
+| `show_timeline` | `Entry` per event | A record's history, recent changes |
+| `show_checklist` | `StepList` | Tasks or steps with a status each |
+| `show_tags` | `Tag` | Projects, categories, accounts |
+| `show_links` | `LinkList` | Related pages, the sources of an answer |
+
+**Messages**
+
+| Tool | Draws | Use it for |
+|---|---|---|
+| `show_notice` | `Notice` | A warning, an error, a success or a tip |
+| `show_empty` | `Empty`, compact | Nothing found, or nothing left to do |
+
+**Next steps**
+
+| Tool | Draws | Use it for |
+|---|---|---|
+| `show_actions` | `ButtonLink`s, at most one primary | Pages where the person can go on |
+| `suggest_replies` | `ChipGroup` | Follow-up questions the person sends with one click |
+
+**Questions** (the agent waits for the answer)
+
+| Tool | Draws | Result |
+|---|---|---|
+| `ask_options` | `OptionGroup`: two to six answers | `{"values": [...], "note": "..."}` |
+| `ask_form` | `Field`s with `Input`, `Textarea`, `Select` and `DateInput` | `{"values": {"<name>": value}}` |
+| `confirm_action` | `ConfirmInline` | `{"confirmed": true}` or `{"confirmed": false}` |
 
 - **While arguments arrive,** they are read as far as they go (`parsePartialJson`), so a table gains rows and a list gains items as the model writes them. A tool that asks shows a placeholder until its arguments are complete.
 - **Checking:** complete arguments are checked against the tool's schema (`checkSchema`). Arguments that do not fit, or a component that fails to draw, show as a failed step with the reason, and the rest of the conversation carries on.
 - **Tools that show something** get the result "Shown to the person." when the run ends, and the agent continues, so it can write about what it showed. At most five runs in a row start this way (`maxAutoRuns`).
-- **Tools that ask** wait for the person. The answer goes back as the tool result (`{"values": [...], "note": "..."}` or `{"confirmed": true}`), and the agent continues. Once answered, the component locks and shows the answer, also when the conversation is loaded again.
+- **Tools that ask** wait for the person. The answer goes back as the tool result, and the agent continues. Once answered, the component locks and shows the answer, also when the conversation is loaded again. When the person writes a message instead of answering, the question gets the result "The person did not answer and wrote a new message instead." and locks, since the agent needs a result for every call.
+- **Suggested replies** send a message as the person. They disappear once the person writes.
+- **Links** in `show_list`, `show_links` and `show_actions` are drawn only for paths in the app (starting with `/`) and https addresses; https links open in a new tab.
+- **Examples:** every entry has an `example`, sample arguments that fit its schema. They are not sent to the agent; they are for galleries, docs and tests.
+
+Each tool is also exported by itself (`showTrend`, `askForm` and so on), so an app can offer only the ones it needs: `catalog={[showStats, showTable, askOptions]}`. A shorter list is cheaper to send and leaves the model fewer to choose between.
 
 An app adds its own tools with `defineTool`:
 
@@ -74,7 +114,7 @@ const showOrder = defineTool<{ id: string }>({
 <AgentChat agent={agent} catalog={[...defaultCatalog, showOrder]} />
 ```
 
-`render` gets the arguments and a context: `partial` (arguments still arriving), `result` (the answer already sent, for a tool that asks) and `respond` (sends the answer). Set `interactive: true` on a tool that asks. Write the description for the model: what the tool shows, when to use it and, for a tool that asks, what the result looks like.
+`render` gets the arguments and a context: `partial` (arguments still arriving), `result` (the answer already sent, for a tool that asks), `respond` (sends the answer), `send` (sends a message as the person) and `stale` (the person has written since the call). Set `interactive: true` on a tool that asks. Write the description for the model: what the tool shows, when to use it and, for a tool that asks, what the result looks like.
 
 ## Activities
 

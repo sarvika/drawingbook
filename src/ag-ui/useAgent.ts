@@ -27,7 +27,10 @@ export interface UseAgentOptions {
 
 export interface UseAgent {
   view: AgentView
-  /** Sends the person's message and starts a run. Ignored while a run is in progress. */
+  /**
+   * Sends the person's message and starts a run. Ignored while a run is in progress. A question still open gets a
+   * result saying the person passed over it, since the agent needs a result for every call.
+   */
   send: (text: string) => void
   /** Stops the run in progress. */
   stop: () => void
@@ -39,6 +42,8 @@ export interface UseAgent {
 
 /** The text sent back to the agent for a call that only showed something. */
 const SHOWN = 'Shown to the person.'
+/** The text sent back for a question the person passed over by writing a message instead. */
+const PASSED = 'The person did not answer and wrote a new message instead.'
 
 const newId = (): string => (typeof crypto !== 'undefined' && 'randomUUID' in crypto ? crypto.randomUUID() : `m-${Date.now().toString(36)}-${Math.random().toString(36).slice(2, 8)}`)
 
@@ -101,6 +106,14 @@ export function useAgent(agent: AgentLike, options: UseAgentOptions = {}): UseAg
 
   const send = useCallback((text: string) => {
     if (running.current || !text.trim()) return
+    // Every call needs a result before the next message: questions left open are closed as passed over
+    const { catalog = defaultCatalog } = latest.current
+    for (const c of openCalls(agent.messages, catalog)) {
+      const id = newId()
+      const content = c.entry.interactive ? PASSED : SHOWN
+      agent.addMessage({ id, role: 'tool', toolCallId: c.id, content })
+      dispatch({ type: 'local/tool-result', id, toolCallId: c.id, content })
+    }
     const message = { id: newId(), role: 'user', content: text }
     agent.addMessage(message)
     dispatch({ type: 'local/user', id: message.id, text })
