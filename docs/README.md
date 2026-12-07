@@ -50,6 +50,7 @@ root.render(
 | Containers | `Card`, `PageHeader`, `SectionHeading`, `Breadcrumbs`, `Collapse`, `Modal`, `SidePanel` | [containers.md](containers.md) |
 | Numbers | `Figure`, `Stat`, `StatCells`, `SummaryBar`, `Progress`, `ProgressNote`, the format helpers | [numbers.md](numbers.md) |
 | Controls | `Segmented`, `Tabs`, `MonthTabs`, `DateInput`, `DateRangeControl`, `DateRangeField`, `Select`, `MultiSelect`, `SearchInput`, `SortGroup`, `FiltersMenu`, `Popover`, form fields | [controls.md](controls.md) |
+| Stepper | `Stepper`, `Step` | [stepper.md](stepper.md) |
 | Page layout | Where each control sits; a list with a details pane | [page-layout.md](page-layout.md) |
 | Status | `Badge`, `Chip`, `Notice`, `ErrorText`, `toast`, `announce` | [status.md](status.md) |
 | People | `Avatar`, `AvatarStack`, `Person`, `PersonTag`, `PersonList` | [people.md](people.md) |
