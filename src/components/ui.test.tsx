@@ -5,6 +5,7 @@ import { Check } from 'lucide-react'
 import { renderWithProviders } from '../test/render'
 import {
   announce,
+  Textarea,
   Avatar,
   AvatarStack,
   Badge,
@@ -1719,5 +1720,17 @@ describe('Figure units', () => {
     expect(container.firstElementChild).not.toHaveClass('gap-1')
     rerender(<Figure value="12" unit="people" />)
     expect(container.firstElementChild).toHaveClass('gap-1')
+  })
+})
+
+describe('Textarea autosize', () => {
+  it('grows with its text up to maxRows', () => {
+    render(<Textarea aria-label="Note" autosize maxRows={3} defaultValue="" />)
+    const box = screen.getByRole('textbox', { name: 'Note' })
+    // jsdom has no layout: 20px lines (the fallback) and padding read as 0
+    Object.defineProperty(box, 'scrollHeight', { configurable: true, value: 200 })
+    fireEvent.input(box, { target: { value: 'a\nb\nc\nd\ne' } })
+    expect(box.style.height).toBe('60px')
+    expect(box.style.overflowY).toBe('auto')
   })
 })

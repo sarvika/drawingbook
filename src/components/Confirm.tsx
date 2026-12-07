@@ -1,8 +1,8 @@
 import { usePresence } from '../lib/motion'
-import { useEffect, useRef, useState } from 'react'
+import { useEffect, useRef, useState, type ReactNode } from 'react'
 import { createPortal } from 'react-dom'
-import { AlertTriangle } from 'lucide-react'
-import { Button } from './ui'
+import { AlertTriangle, CircleCheck, CircleSlash } from 'lucide-react'
+import { Button, cx } from './ui'
 
 /** What a confirmation asks. */
 export interface ConfirmOptions {
@@ -136,5 +136,72 @@ export function ConfirmHost() {
       </div>
     </div>,
     document.body,
+  )
+}
+
+interface ConfirmInlineProps extends ConfirmOptions {
+  /** Runs when the person confirms. A returned promise keeps the button busy until it settles. */
+  onConfirm: () => void | Promise<unknown>
+  onCancel?: () => void
+  cancelLabel?: string
+  /** What the action covers, under the message: a list of records, a `FieldList`. */
+  children?: ReactNode
+  /** The answer, when it is already known (shown read-only). */
+  answer?: 'confirmed' | 'canceled'
+  className?: string
+}
+
+/**
+ * The same question as `confirmDialog`, in the page instead of a dialog: where the action was proposed rather than
+ * started by a click (a suggested change in a panel, an action an assistant wants to take), or where several can wait
+ * side by side. Title, message, then Cancel and the confirming button; a `danger` one is red with a warning icon. Once
+ * answered it locks and says what was chosen.
+ */
+export function ConfirmInline({ title, message, confirmLabel, tone = 'danger', onConfirm, onCancel, cancelLabel = 'Cancel', children, answer, className }: ConfirmInlineProps) {
+  const [own, setOwn] = useState<'confirmed' | 'canceled' | null>(null)
+  const [busy, setBusy] = useState(false)
+  const done = answer ?? own
+  const danger = tone === 'danger'
+
+  const confirm = async () => {
+    setBusy(true)
+    try {
+      await onConfirm()
+      setOwn('confirmed')
+    } finally {
+      setBusy(false)
+    }
+  }
+  const cancel = () => {
+    setOwn('canceled')
+    onCancel?.()
+  }
+
+  return (
+    <section aria-label={title} className={cx('flex flex-col gap-3 rounded-float border bg-surface p-4', danger && !done ? 'border-bad/30' : 'border-line', className)}>
+      <div className="flex gap-3">
+        {danger && !done && (
+          <span className="grid size-8 flex-none place-items-center rounded-full bg-bad-soft text-bad">
+            <AlertTriangle className="size-4" aria-hidden />
+          </span>
+        )}
+        <div className="flex min-w-0 flex-col gap-1">
+          <h3 className="text-sm font-semibold text-ink">{title}</h3>
+          <p className="text-sm text-ink-2">{message}</p>
+        </div>
+      </div>
+      {children}
+      {done ? (
+        <p role="status" className={cx('flex items-center gap-1.5 text-sm font-medium', done === 'confirmed' ? 'text-ok' : 'text-muted')}>
+          {done === 'confirmed' ? <CircleCheck className="size-4" aria-hidden /> : <CircleSlash className="size-4" aria-hidden />}
+          {done === 'confirmed' ? `${confirmLabel}: confirmed` : 'Canceled'}
+        </p>
+      ) : (
+        <div className="flex justify-end gap-2">
+          <Button onClick={cancel} disabled={busy}>{cancelLabel}</Button>
+          <Button variant={danger ? 'danger-solid' : 'primary'} loading={busy} onClick={() => void confirm()}>{confirmLabel}</Button>
+        </div>
+      )}
+    </section>
   )
 }
