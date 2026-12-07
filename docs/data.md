@@ -54,8 +54,19 @@ The name (with a swatch when the item has a `color`, and a short `code` after it
 
 ## Tags and dots
 
-- **`Tag`:** a named record with its color dot: `name`, `code` (in the code face under the name), `color` (`chart-neutral` without one) and `detail` (after the code: "· Northwind"). Name and code share one left edge. `size="lg"` is for a page title: a 12px dot, a larger code, and the name keeps the title's weight.
-- **`Dot`:** a color dot (`color`, `size`, default 8px), for a legend or a list row.
+- **`Tag`:** a named record (a team, a category) with its own color mark. It is plain text, never a pill, never a status and not clickable by itself; see "Badge, chip or tag" in [status.md](status.md). Props: `name`, `code` (in the code face), `color` (`chart-neutral` without one) and `detail` (after the code: "· Northwind"). By default the code sits under the name and both share one left edge.
+
+  ```tsx
+  <Tag name="Website" code="WEB" color={team.color} detail="Northwind" />
+  <Tag name="Website" code="WEB" color={team.color} layout="inline" size="sm" />
+  ```
+
+  | Prop | Effect |
+  |---|---|
+  | `size` | `sm` (6px dot, 12px text) for dense tables, `md` (8px dot, the default) for rows and lists, `lg` (12px dot, larger code) for a page title, where the name keeps the title's weight |
+  | `layout` | `stacked` (the default): the code under the name. `inline`: name and code on one line, for a table cell or a sentence |
+  | `mark` | `dot` (the default) or `square`, for records that sit next to people's avatars and should not read as a status dot |
+- **`Dot`:** a color mark (`color`, `size`, default 8px, `shape` `circle` or `square`), for a legend or a list row.
 
 ## Tooltip
 

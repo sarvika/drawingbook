@@ -1,11 +1,13 @@
 import { act, fireEvent, render, screen, waitFor, within } from '@testing-library/react'
 import { useState } from 'react'
 import { afterEach, beforeAll, beforeEach, describe, expect, it, vi } from 'vitest'
+import { Check } from 'lucide-react'
 import { renderWithProviders } from '../test/render'
 import {
   announce,
   Avatar,
   AvatarStack,
+  Badge,
   BarList,
   Button,
   Card,
@@ -749,10 +751,9 @@ describe('Chip', () => {
     expect(onRemove).toHaveBeenCalledOnce()
   })
   it('has no remove button without onRemove', () => {
-    render(<Chip tone="green" variant="soft" dot>Paid</Chip>)
+    render(<Chip onClick={() => {}}>Open</Chip>)
 
-    expect(screen.getByText('Paid')).toBeInTheDocument()
-    expect(screen.queryByRole('button')).not.toBeInTheDocument()
+    expect(screen.queryByRole('button', { name: /Remove/ })).not.toBeInTheDocument()
   })
 
   it('names the remove button from its text when no label is given', () => {
@@ -1660,6 +1661,33 @@ describe('Tag', () => {
     render(<Tag name="Website" code="WEB" color="#2563EB" detail="Northwind" />)
     expect(screen.getByText('Website')).toBeInTheDocument()
     expect(screen.getByText('WEB').parentElement).toHaveTextContent('WEB · Northwind')
+  })
+
+  it('puts the code on the line of the name when inline', () => {
+    render(<Tag name="Website" code="WEB" color="#2563EB" layout="inline" />)
+    expect(screen.getByText('Website').parentElement).toHaveTextContent('WebsiteWEB')
+  })
+
+  it('leaves out the second line without a code or detail', () => {
+    render(<Tag name="Unassigned" />)
+    expect(screen.getByText('Unassigned').parentElement?.childElementCount).toBe(1)
+  })
+})
+
+describe('Badge', () => {
+  it('shows a dot by default and an icon in its place', () => {
+    const { container, rerender } = render(<Badge tone="green">Paid</Badge>)
+    expect(container.querySelector('.rounded-full.size-1\\.5')).toBeInTheDocument()
+    rerender(<Badge tone="green" icon={Check}>Paid</Badge>)
+    expect(container.querySelector('svg')).toBeInTheDocument()
+    expect(container.querySelector('.size-1\\.5')).not.toBeInTheDocument()
+  })
+
+  it('takes the fill of its variant and its shape', () => {
+    render(<Badge tone="red" variant="solid" shape="square" dot={false}>Overdue</Badge>)
+    const badge = screen.getByText('Overdue')
+    expect(badge).toHaveClass('bg-bad-solid', 'rounded-chip')
+    expect(badge.childElementCount).toBe(0)
   })
 })
 
