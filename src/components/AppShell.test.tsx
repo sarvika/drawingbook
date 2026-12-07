@@ -225,3 +225,76 @@ describe('AppShell with many pages', () => {
     expect(open).toHaveAttribute('aria-expanded', 'true')
   })
 })
+
+describe('AppShell layouts', () => {
+  it('puts every page in a full-width header bar with header-full, whatever their number', () => {
+    renderShell('/orders/returns', { layout: 'header-full' })
+
+    const nav = screen.getByRole('navigation', { name: 'Main' })
+    expect(within(nav).getByRole('link', { name: /Returns/ })).toHaveAttribute('aria-current', 'page')
+    expect(within(nav).getByRole('link', { name: /Permissions/ })).toBeInTheDocument()
+    expect(screen.queryByRole('button', { name: 'Collapse the menu' })).not.toBeInTheDocument()
+  })
+
+  it('uses the side menu with side, even with a few pages', () => {
+    renderShell('/', { sections: few, layout: 'side' })
+    expect(screen.getByRole('button', { name: 'Collapse the menu' })).toBeInTheDocument()
+  })
+
+  it('docks the side menu with side-docked, with the brand, search and account in it', () => {
+    renderShell('/', { layout: 'side-docked' })
+
+    const menu = screen.getByRole('navigation', { name: 'Main' }).closest('aside')!
+    expect(within(menu).getByRole('link', { name: 'Acme home' })).toBeInTheDocument()
+    expect(within(menu).getByRole('button', { name: 'Search' })).toBeInTheDocument()
+    expect(within(menu).getByRole('button', { name: /Ada Lovelace/ })).toBeInTheDocument()
+  })
+
+  it('puts the brand, search and account in the header and the pages in a side menu under it with header-side', () => {
+    renderShell('/workspace/permissions', { layout: 'header-side' })
+
+    const header = screen.getByRole('banner')
+    const menu = screen.getByRole('navigation', { name: 'Main' }).closest('aside')!
+    expect(within(header).getByRole('link', { name: 'Acme home' })).toBeInTheDocument()
+    expect(within(header).getByRole('button', { name: 'Account: Ada Lovelace' })).toBeInTheDocument()
+    expect(within(menu).queryByRole('link', { name: 'Acme home' })).not.toBeInTheDocument()
+    expect(within(menu).queryByRole('button', { name: /Ada Lovelace/ })).not.toBeInTheDocument()
+    expect(within(menu).getByRole('link', { name: 'Permissions' })).toHaveAttribute('aria-current', 'page')
+
+    fireEvent.click(within(header).getByRole('button', { name: 'Search' }))
+    expect(screen.getByRole('option', { name: 'Tasks' })).toBeInTheDocument()
+  })
+
+  it('folds the side menu under the header from its foot, and with Ctrl+B', () => {
+    renderShell('/', { layout: 'header-side' })
+
+    fireEvent.click(screen.getByRole('button', { name: 'Collapse the menu' }))
+    expect(screen.getByRole('button', { name: 'Expand the menu' })).toBeInTheDocument()
+    fireEvent.keyDown(document.body, { key: 'b', ctrlKey: true })
+    expect(screen.getByRole('button', { name: 'Collapse the menu' })).toBeInTheDocument()
+  })
+
+  it('opens the side menu as a drawer from the header button with header-side', () => {
+    renderShell('/', { layout: 'header-side' })
+
+    const open = screen.getByRole('button', { name: 'Open menu' })
+    fireEvent.click(open)
+    expect(open).toHaveAttribute('aria-expanded', 'true')
+  })
+
+  it('puts a search field in the header and the pages on a row under it with header-search', () => {
+    renderShell('/tasks', { layout: 'header-search' })
+
+    const header = screen.getByRole('banner')
+    expect(within(header).getByRole('button', { name: 'Search' })).toHaveTextContent('Search or jump to…')
+    expect(within(header).getByRole('navigation', { name: 'Main' })).toBeInTheDocument()
+    expect(screen.getByRole('link', { name: /Tasks/ })).toHaveAttribute('aria-current', 'page')
+  })
+
+  it('lists the menu key only when there is a side menu', async () => {
+    renderShell('/', { layout: 'header-full' })
+    fireEvent.keyDown(document.body, { key: 'K', shiftKey: true })
+    const dialog = await screen.findByRole('dialog', { name: 'Keyboard shortcuts' })
+    expect(within(dialog).queryByText('Fold the menu')).not.toBeInTheDocument()
+  })
+})

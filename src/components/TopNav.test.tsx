@@ -57,4 +57,22 @@ describe('TopNav', () => {
     renderNav()
     expect(screen.getByRole('link', { name: 'Acme home' })).toHaveAttribute('href', '/')
   })
+
+  it('holds only the brand, search and account without pages, with a menu button for phones', () => {
+    const onMenu = vi.fn()
+    renderWithProviders(<TopNav brand={{ name: 'Acme' }} items={[]} path="/" user={{ name: 'Ada Lovelace' }} onSearch={() => undefined} search="field" variant="full" onMenu={onMenu} />)
+
+    expect(screen.queryByRole('navigation', { name: 'Main' })).not.toBeInTheDocument()
+    fireEvent.click(screen.getByRole('button', { name: 'Open menu' }))
+    expect(onMenu).toHaveBeenCalledOnce()
+    expect(screen.getByRole('button', { name: 'Search' })).toHaveTextContent('Search or jump to…')
+  })
+
+  it('puts the pages on a row of their own with pagesBelow', () => {
+    renderWithProviders(<TopNav brand={{ name: 'Acme' }} items={items} path="/" pagesBelow variant="full" />)
+
+    const nav = screen.getByRole('navigation', { name: 'Main' })
+    expect(nav.parentElement?.firstElementChild).not.toBe(nav)
+    expect(within(nav).getAllByRole('link')).toHaveLength(2)
+  })
 })

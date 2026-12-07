@@ -74,14 +74,41 @@ A `NavItem` has `to`, `label`, `icon` (a lucide icon) and optionally:
 
 The menu is a white rounded card floating on a tinted background. The page content sits beside it as cards on the same background. An app with four pages or fewer gets a floating header bar instead of the side menu.
 
+`AppShell`'s `layout` chooses the frame. `auto`, the default, makes the choice above by page count: the pages of all sections, groups replaced by their pages and hidden items left out, against `topNavMaxItems`.
+
+| Layout | Pages | Brand, search and account | Use it for |
+|---|---|---|---|
+| `side` | A side menu floating on the canvas | In the side menu | An app with many pages and sections |
+| `side-docked` | A side menu on the left edge, full height, with a line beside the page | In the side menu | The same, in an app whose pages fill the window edge to edge |
+| `header` | A rounded bar floating at the top | In the bar | An app with a few pages |
+| `header-full` | A bar across the whole width, on the top edge | In the bar | A few pages, in an app whose pages fill the window edge to edge |
+| `header-side` | A side menu under a full-width bar | In the bar, with a search field in the middle | Many pages, with search as the main way to move around |
+| `header-search` | A row under a full-width bar | In the bar, with a wide search field in the middle | Up to about eight pages, with search as the main way to move around |
+
+```
+side                            header
+┌──────┐                        ╭──────────────────────────╮
+│ menu │  page                  │ brand  pages    ⌕    ◯   │
+│      │                        ╰──────────────────────────╯
+│      │                          page
+└──────┘
+
+header-side                     header-search
+┌──────────────────────────┐    ┌──────────────────────────┐
+│ brand  [ ⌕ search  ]  ◯  │    │ brand  [ ⌕ search  ]  ◯  │
+├──────┬───────────────────┤    │ pages  ─────             │
+│ menu │  page             │    ├──────────────────────────┤
+│      │                   │    │  page                    │
+└──────┴───────────────────┘    └──────────────────────────┘
+```
+
 | Part | Desktop (from 768px) | Phone |
 |---|---|---|
-| Side menu | A card, 240px wide (64px collapsed), 10px from the window edge | A drawer card, 292px wide, over a dimmed page |
-| Phone bar | None beside the menu | A floating bar, 48px tall, with the menu button, the brand and search |
-| Header bar (`TopNav`) | A floating bar, 52px tall, with the brand, the pages, search and account | The same bar, with `shortLabel`s and no icons |
+| Side menu (`side`) | A card, 240px wide (64px collapsed), 10px from the window edge | A drawer card, 292px wide, over a dimmed page |
+| Side menu (`side-docked`, `header-side`) | 240px wide (64px collapsed), on the edge, with a line beside the page. Under a header it starts below the bar, and its foot holds the button that folds it | A drawer, 308px wide, over a dimmed page |
+| Phone bar (`side`, `side-docked`) | None beside the menu | A floating bar, 48px tall, with the menu button, the brand and search |
+| Header bar (`TopNav`) | Floating: 52px tall with a margin. Full width: 56px on the top edge. The row of pages under it: 44px | The same bar, with `shortLabel`s and no icons; pages that do not fit scroll sideways. Under `header-side`, a menu button opens the side menu as a drawer |
 | Background | `canvas` | The same |
-
-The choice between the menu and the header bar is made by page count: the pages of all sections, groups replaced by their pages and hidden items left out, against `topNavMaxItems`.
 
 ## Side menu anatomy
 
@@ -135,7 +162,7 @@ The menu button opens the drawer. A tap on the dimmed page, or a change of page,
 | `radius-float` | 16px | The menu card and the header bar |
 | `radius-item` | 10px | Menu rows, the account menu |
 
-Sticky parts of pages offset themselves with `--header-h` (the height of the header above the page) and `--sticky-top`. The shell sets them: 0 beside the menu on desktop, 3.75rem under the phone bar, 4rem under the header bar (`--sticky-top` 5rem there).
+Sticky parts of pages offset themselves with `--header-h` (the height of the header above the page) and `--sticky-top`. The shell sets them: 0 beside the menu on desktop, 3.75rem under the phone bar, 4rem under the floating header bar (`--sticky-top` 5rem there), 3.5rem under the full-width bar (4.5rem), and 6.25rem under the bar with a row of pages (7.25rem).
 
 ## Accessibility
 
