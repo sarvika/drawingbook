@@ -51,12 +51,13 @@ export function Brand({ name, detail, logo, to = '/', text = 'always' }: BrandPr
 }
 
 /**
- * Opens the command palette. `full` fills its container (sidebar), `icon` is the icon alone (narrow sidebar), and
- * `responsive` is the icon on small screens and the wide field from the lg breakpoint (header).
+ * Opens the command palette. `full` fills its container (sidebar), `icon` is the icon alone (narrow sidebar),
+ * `responsive` is the icon on small screens and the wide field from the lg breakpoint (header), and `field` is a
+ * search field as wide as its container allows (up to 36rem), the icon alone on a phone (a header built around search).
  */
-export function SearchButton({ onClick, layout }: { onClick: () => void; layout: 'full' | 'icon' | 'responsive' }) {
+export function SearchButton({ onClick, layout, placeholder = 'Search' }: { onClick: () => void; layout: 'full' | 'icon' | 'responsive' | 'field'; placeholder?: string }) {
   const wide = layout !== 'icon'
-  const lgOnly = layout === 'responsive' ? 'hidden lg:inline' : undefined
+  const lgOnly = layout === 'responsive' ? 'hidden lg:inline' : layout === 'field' ? 'hidden sm:inline' : undefined
   return (
     <button
       type="button"
@@ -69,12 +70,13 @@ export function SearchButton({ onClick, layout }: { onClick: () => void; layout:
         layout === 'full' && 'w-full px-2.5',
         layout === 'icon' && 'w-9 justify-center',
         layout === 'responsive' && 'w-8 justify-center lg:w-52 lg:justify-start lg:px-2.5',
+        layout === 'field' && 'h-9 w-9 justify-center sm:w-full sm:max-w-xl sm:justify-start sm:px-3',
       )}
     >
       <Search className="size-4" strokeWidth={1.6} aria-hidden />
       {wide && (
         <>
-          <span className={cx('flex-1 text-left', lgOnly)}>Search</span>
+          <span className={cx('flex-1 truncate text-left', lgOnly)}>{placeholder}</span>
           <span className={lgOnly}><Kbd>{shortcut('mod', 'k')}</Kbd></span>
         </>
       )}

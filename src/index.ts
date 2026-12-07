@@ -3,7 +3,7 @@
 // drawingbook-react/rich-text.
 
 export * from './components/ui'
-export { default as AppShell, type AppShellProps } from './components/AppShell'
+export { default as AppShell, type AppShellProps, type ShellLayout } from './components/AppShell'
 export { default as Breadcrumbs, type Crumb } from './components/Breadcrumbs'
 export { default as CommandPalette, type CommandGroup, type CommandItem, type CommandPaletteProps } from './components/CommandPalette'
 export { ConfirmHost, confirmDialog, confirmThen, type ConfirmOptions } from './components/Confirm'

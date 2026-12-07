@@ -9,6 +9,17 @@ import { isActiveItem, navPages, type NavItem, type NavSection } from './nav'
 import { isMod, keyLabels, shortcut } from '../lib/keys'
 import { Link } from '../lib/routing'
 
+/**
+ * The frame of the app. `auto` is `side`, or `header` when there are `topNavMaxItems` pages or fewer.
+ * - `side`: a side menu as a card floating on the canvas.
+ * - `side-docked`: a side menu on the left edge, full height, with a line between it and the page.
+ * - `header`: the pages in a rounded bar floating at the top.
+ * - `header-full`: the pages in a bar across the whole width, on the top edge.
+ * - `header-side`: a bar across the top with the brand, a search field and the account; the pages in a side menu under it.
+ * - `header-search`: a bar across the top with the brand, a wide search field and the account; the pages on a row under it.
+ */
+export type ShellLayout = 'auto' | 'side' | 'side-docked' | 'header' | 'header-full' | 'header-side' | 'header-search'
+
 export interface AppShellProps {
   brand: BrandProps
   sections: readonly NavSection[]
@@ -23,7 +34,9 @@ export interface AppShellProps {
   searchPlaceholder?: string
   /** Pages that G and a letter opens, by letter. */
   goTo?: Readonly<Record<string, GoToTarget>>
-  /** With this many pages or fewer the pages sit in a header bar instead of a side menu. 0 always uses the side menu. */
+  /** The frame: a side menu, a header bar, or both. See ShellLayout. */
+  layout?: ShellLayout
+  /** With `layout` auto: with this many pages or fewer the pages sit in a header bar instead of a side menu. 0 always uses the side menu. */
   topNavMaxItems?: number
   /** Where the folded state of the menu and its sections is kept in localStorage. */
   storageKey?: string
@@ -53,8 +66,9 @@ const isBoolean = (v: unknown): v is boolean => typeof v === 'boolean'
 const isStrings = (v: unknown): v is string[] => Array.isArray(v) && v.every((s) => typeof s === 'string')
 
 /**
- * The frame of an app: a side menu (folding to icons with ⌘B, a drawer on phones) or, with a few pages, a header bar;
- * the command palette (⌘K), the account menu and the keyboard shortcuts list. The page goes in `children`.
+ * The frame of an app: a side menu (folding to icons with ⌘B, a drawer on phones), a header bar, or a header bar over a
+ * side menu (`layout`); the command palette (⌘K), the account menu and the keyboard shortcuts list. The page goes in
+ * `children`.
  */
 export default function AppShell({
   brand,
@@ -66,6 +80,7 @@ export default function AppShell({
   commands = [],
   searchPlaceholder = 'Search pages…',
   goTo,
+  layout: layoutProp = 'auto',
   topNavMaxItems = 4,
   storageKey = 'drawingbook.shell',
   children,
@@ -82,11 +97,13 @@ export default function AppShell({
 
   // Pages, not groups: a group of the side menu is not a page of the header navigation
   const pages = navPages(sections.flatMap((s) => s.items)).filter((item) => !item.hidden)
-  const top = topNavMaxItems > 0 && pages.length <= topNavMaxItems
+  const layout: Exclude<ShellLayout, 'auto'> = layoutProp !== 'auto' ? layoutProp : topNavMaxItems > 0 && pages.length <= topNavMaxItems ? 'header' : 'side'
+  // A side menu is on the page: ⌘B folds it
+  const hasSide = layout === 'side' || layout === 'side-docked' || layout === 'header-side'
 
   // ⌘B (Ctrl+B elsewhere) folds the side menu, except while typing (there it is bold)
   useEffect(() => {
-    if (top) return
+    if (!hasSide) return
     const onKey = (e: KeyboardEvent) => {
       if (!isMod(e) || e.altKey || e.shiftKey || e.key.toLowerCase() !== 'b') return
       const target = e.target as HTMLElement | null
@@ -96,7 +113,7 @@ export default function AppShell({
     }
     window.addEventListener('keydown', onKey)
     return () => window.removeEventListener('keydown', onKey)
-  }, [top])
+  }, [hasSide])
 
   // Opening a page unfolds its section; the person can fold it again while on the page
   useEffect(() => {
@@ -118,11 +135,11 @@ export default function AppShell({
       rows: [
         ...EVERYWHERE.rows.slice(0, 2),
         { keys: keyLabels('mod', 'k'), what: 'Search and jump to a page' },
-        ...(top ? [] : [{ keys: keyLabels('mod', 'b'), what: 'Fold the menu' }]),
+        ...(hasSide ? [{ keys: keyLabels('mod', 'b'), what: 'Fold the menu' }] : []),
         ...EVERYWHERE.rows.slice(2),
       ],
     }),
-    [top],
+    [hasSide],
   )
   const overlays = (
     <>
@@ -131,12 +148,29 @@ export default function AppShell({
     </>
   )
 
-  if (top) {
+  const openPalette = () => setPaletteOpen(true)
+  const pageKey = path.split('?')[0]
+
+  if (layout === 'header' || layout === 'header-full' || layout === 'header-search') {
+    const full = layout !== 'header'
+    // Sticky parts of the page start below the sticky header: the floating bar with its margins is 4rem, the full bar
+    // 3.5rem, and the row of pages under it 2.75rem more
+    const offsets = layout === 'header' ? '[--header-h:4rem] [--sticky-top:5rem]' : layout === 'header-full' ? '[--header-h:3.5rem] [--sticky-top:4.5rem]' : '[--header-h:6.25rem] [--sticky-top:7.25rem]'
     return (
       <div className="flex min-h-full flex-col">
-        <TopNav brand={brand} items={pages} path={path} user={user} accountItems={accountItems} signOut={signOut} onSearch={() => setPaletteOpen(true)} />
-        {/* Sticky panels inside the page start below the sticky header (the floating bar and its margins: 4rem) */}
-        <main key={path.split('?')[0]} className="page-in flex w-full flex-col gap-6 px-4 pb-12 pt-5 [--header-h:4rem] [--sticky-top:5rem] md:px-8">
+        <TopNav
+          brand={brand}
+          items={pages}
+          path={path}
+          user={user}
+          accountItems={accountItems}
+          signOut={signOut}
+          onSearch={openPalette}
+          variant={full ? 'full' : 'floating'}
+          search={layout === 'header-search' ? 'field' : 'button'}
+          pagesBelow={layout === 'header-search'}
+        />
+        <main key={pageKey} className={cx('page-in flex w-full flex-col gap-6 px-4 pb-12 md:px-8', full ? 'pt-6' : 'pt-5', offsets)}>
           {children}
         </main>
         {overlays}
@@ -145,93 +179,57 @@ export default function AppShell({
   }
 
   const toggleSection = (heading: string) => setFolded((f) => (f.includes(heading) ? f.filter((h) => h !== heading) : [...f, heading]))
+  const menu = (
+    <SideMenu
+      form={layout === 'side' ? 'floating' : layout === 'side-docked' ? 'docked' : 'under-header'}
+      brand={brand}
+      sections={sections}
+      path={path}
+      user={layout === 'header-side' ? undefined : user}
+      accountItems={accountItems}
+      signOut={signOut}
+      narrow={narrow}
+      drawer={menuOpen}
+      folded={folded}
+      onToggleSection={toggleSection}
+      onCollapse={setCollapsed}
+      onSearch={layout === 'header-side' ? undefined : openPalette}
+    />
+  )
+  const backdrop = menuOpen && <div className="fixed inset-0 z-30 bg-scrim/35 md:hidden" onClick={() => setMenuOpen(false)} aria-hidden />
+
+  if (layout === 'header-side') {
+    return (
+      <div className="flex min-h-full flex-col">
+        <TopNav
+          brand={brand}
+          items={[]}
+          path={path}
+          user={user}
+          accountItems={accountItems}
+          signOut={signOut}
+          onSearch={openPalette}
+          variant="full"
+          search="field"
+          onMenu={() => setMenuOpen(true)}
+          menuOpen={menuOpen}
+        />
+        <div className="flex flex-1">
+          {menu}
+          {backdrop}
+          <main key={pageKey} className="page-in flex w-full min-w-0 flex-1 flex-col gap-6 px-4 pb-12 pt-6 [--header-h:3.5rem] [--sticky-top:4.5rem] md:px-8">
+            {children}
+          </main>
+        </div>
+        {overlays}
+      </div>
+    )
+  }
 
   return (
     <div className="flex min-h-full">
-      {/* The menu is a card floating on the canvas. On a phone it is a drawer, drawn the same way. */}
-      <aside
-        className={cx(
-          'flex-none transition-[width] duration-200 md:sticky md:top-0 md:z-30 md:block md:h-screen md:p-2.5 md:pr-0',
-          menuOpen ? 'fixed inset-y-0 left-0 z-40 block w-[308px] p-2' : 'hidden',
-          narrow ? 'md:w-[74px]' : 'md:w-[250px]',
-        )}
-      >
-        <div className="flex h-full flex-col rounded-float bg-sidebar shadow-float">
-          <div className={cx('flex items-center pt-3.5', narrow ? 'justify-center' : 'justify-between px-3 pl-4')}>
-            <Brand {...brand} text={narrow ? 'never' : 'always'} />
-            {!narrow && (
-              <button
-                type="button"
-                onClick={() => setCollapsed(true)}
-                title={`Collapse the menu (${shortcut('mod', 'b')})`}
-                aria-label="Collapse the menu"
-                className="hidden size-8 cursor-pointer place-items-center rounded-control text-icon transition-colors hover:bg-hover hover:text-ink md:grid"
-              >
-                <PanelLeftClose className="size-4" strokeWidth={1.6} aria-hidden />
-              </button>
-            )}
-          </div>
-
-          <div className={cx('flex flex-col items-center gap-1.5 pt-2.5', narrow ? 'px-2' : 'px-3')}>
-            {narrow && (
-              <RailTip label="Expand the menu" hint={shortcut('mod', 'b')} enabled>
-                <button
-                  type="button"
-                  onClick={() => setCollapsed(false)}
-                  aria-label="Expand the menu"
-                  className="grid size-9 cursor-pointer place-items-center rounded-control text-icon transition-colors hover:bg-hover hover:text-ink"
-                >
-                  <PanelLeftOpen className="size-4" strokeWidth={1.6} aria-hidden />
-                </button>
-              </RailTip>
-            )}
-            <SearchButton onClick={() => setPaletteOpen(true)} layout={narrow ? 'icon' : 'full'} />
-          </div>
-
-          <nav aria-label="Main" className={cx('fade-bottom mt-1.5 flex flex-1 flex-col gap-3.5 overflow-y-auto pb-4 pt-2', narrow ? 'px-2' : 'px-3')}>
-            {sections.map((section) => {
-              const visible = section.items.filter((item) => !item.hidden)
-              const open = !folded.includes(section.heading)
-              if (visible.length === 0) return null
-              return (
-                <div key={section.heading} className="flex flex-col gap-px">
-                  {narrow ? (
-                    <span className="mx-2 mb-1 border-t border-line-soft" />
-                  ) : (
-                    <button
-                      type="button"
-                      onClick={() => toggleSection(section.heading)}
-                      aria-expanded={open}
-                      className="group flex cursor-pointer items-center gap-1 rounded-control px-3 pb-1 text-left text-xs font-medium text-subtle transition-colors hover:text-ink"
-                    >
-                      {section.heading}
-                      <ChevronDown className={cx('size-3 opacity-50 transition-transform', !open && '-rotate-90')} aria-hidden />
-                    </button>
-                  )}
-                  <Collapse open={narrow || open}>
-                    <div className="flex flex-col gap-px">
-                      {visible.map((item) => (
-                        item.children ? (
-                          <NavGroup key={item.label} item={item} narrow={narrow} path={path} />
-                        ) : (
-                          <NavLeaf key={item.to} item={item} narrow={narrow} active={isActiveItem(item, path)} />
-                        )
-                      ))}
-                    </div>
-                  </Collapse>
-                </div>
-              )
-            })}
-          </nav>
-
-          {user && (
-            <div className="border-t border-line-soft p-2">
-              <AccountMenu user={user} items={accountItems} placement="sidebar" narrow={narrow} signOut={signOut} />
-            </div>
-          )}
-        </div>
-      </aside>
-      {menuOpen && <div className="fixed inset-0 z-30 bg-scrim/35 md:hidden" onClick={() => setMenuOpen(false)} aria-hidden />}
+      {menu}
+      {backdrop}
 
       <div className="flex min-w-0 flex-1 flex-col">
         {/* Floating bar for small screens, where the side menu is hidden */}
@@ -244,18 +242,146 @@ export default function AppShell({
               {brand.logo ?? <BrandMark name={brand.name} className="size-6" />}
               {brand.name}
             </span>
-            <button type="button" onClick={() => setPaletteOpen(true)} className="grid size-10 cursor-pointer place-items-center rounded-control text-subtle" aria-label="Search">
+            <button type="button" onClick={openPalette} className="grid size-10 cursor-pointer place-items-center rounded-control text-subtle" aria-label="Search">
               <Search className="size-5" strokeWidth={1.6} />
             </button>
           </div>
         </div>
         {/* --header-h: height of the sticky header above the page (the phone bar and its margins; none beside the side menu) */}
-        <main key={path.split('?')[0]} className="page-in flex w-full flex-col gap-6 px-4 pb-12 pt-5 [--header-h:3.75rem] md:px-8 md:pt-7 md:[--header-h:0px]">
+        <main key={pageKey} className="page-in flex w-full flex-col gap-6 px-4 pb-12 pt-5 [--header-h:3.75rem] md:px-8 md:pt-7 md:[--header-h:0px]">
           {children}
         </main>
       </div>
       {overlays}
     </div>
+  )
+}
+
+interface SideMenuProps {
+  /** `floating`: a card on the canvas. `docked`: on the window edge, full height. `under-header`: docked under a full header bar, without the brand. */
+  form: 'floating' | 'docked' | 'under-header'
+  brand: BrandProps
+  sections: readonly NavSection[]
+  path: string
+  /** The account menu at the foot; left out when the header has it. */
+  user?: AccountUser
+  accountItems?: readonly AccountItem[]
+  signOut?: string | (() => void)
+  narrow: boolean
+  /** Open as a drawer on a phone. */
+  drawer: boolean
+  folded: readonly string[]
+  onToggleSection: (heading: string) => void
+  onCollapse: (collapsed: boolean) => void
+  /** Opens the command palette; left out when the header has search. */
+  onSearch?: () => void
+}
+
+/** The side menu: the brand, search, the sections of pages and the account, in one of three forms. */
+function SideMenu({ form, brand, sections, path, user, accountItems, signOut, narrow, drawer, folded, onToggleSection, onCollapse, onSearch }: SideMenuProps) {
+  const floating = form === 'floating'
+  const underHeader = form === 'under-header'
+  const collapseButton = (
+    <button
+      type="button"
+      onClick={() => onCollapse(true)}
+      title={`Collapse the menu (${shortcut('mod', 'b')})`}
+      aria-label="Collapse the menu"
+      className="hidden size-8 cursor-pointer place-items-center rounded-control text-icon transition-colors hover:bg-hover hover:text-ink md:grid"
+    >
+      <PanelLeftClose className="size-4" strokeWidth={1.6} aria-hidden />
+    </button>
+  )
+  const expandButton = (
+    <RailTip label="Expand the menu" hint={shortcut('mod', 'b')} enabled>
+      <button
+        type="button"
+        onClick={() => onCollapse(false)}
+        aria-label="Expand the menu"
+        className="grid size-9 cursor-pointer place-items-center rounded-control text-icon transition-colors hover:bg-hover hover:text-ink"
+      >
+        <PanelLeftOpen className="size-4" strokeWidth={1.6} aria-hidden />
+      </button>
+    </RailTip>
+  )
+  return (
+    <aside
+      className={cx(
+        'flex-none transition-[width] duration-200 md:z-30 md:block',
+        // Under the header the menu starts below its 3.5rem and fills the rest of the window
+        underHeader ? 'md:sticky md:top-14 md:h-[calc(100vh-3.5rem)]' : 'md:sticky md:top-0 md:h-screen',
+        floating && 'md:p-2.5 md:pr-0',
+        drawer ? cx('fixed inset-y-0 left-0 z-40 block w-[308px]', floating && 'p-2') : 'hidden',
+        floating ? (narrow ? 'md:w-[74px]' : 'md:w-[250px]') : narrow ? 'md:w-16' : 'md:w-[240px]',
+      )}
+    >
+      {/* The floating menu is a card on the canvas; the docked menus sit on the edge with a line beside the page. A drawer on a phone is drawn the same way. */}
+      <div className={cx('flex h-full flex-col bg-sidebar', floating ? 'rounded-float shadow-float' : 'shadow-[1px_0_0_var(--color-line)]', drawer && !floating && 'shadow-float')}>
+        {/* Under a header the brand is in the header, but the drawer on a phone covers it, so the drawer shows it again */}
+        {(!underHeader || drawer) && (
+          <div className={cx('flex items-center pt-3.5', narrow ? 'justify-center' : 'justify-between px-3 pl-4')}>
+            <Brand {...brand} text={narrow ? 'never' : 'always'} />
+            {!narrow && !underHeader && collapseButton}
+          </div>
+        )}
+
+        {(onSearch || (narrow && !underHeader)) && (
+          <div className={cx('flex flex-col items-center gap-1.5 pt-2.5', narrow ? 'px-2' : 'px-3')}>
+            {narrow && !underHeader && expandButton}
+            {onSearch && <SearchButton onClick={onSearch} layout={narrow ? 'icon' : 'full'} />}
+          </div>
+        )}
+
+        <nav aria-label="Main" className={cx('fade-bottom flex flex-1 flex-col gap-3.5 overflow-y-auto pb-4', underHeader && !drawer ? 'pt-4' : 'mt-1.5 pt-2', narrow ? 'px-2' : 'px-3')}>
+          {sections.map((section) => {
+            const visible = section.items.filter((item) => !item.hidden)
+            const open = !folded.includes(section.heading)
+            if (visible.length === 0) return null
+            return (
+              <div key={section.heading} className="flex flex-col gap-px">
+                {narrow ? (
+                  <span className="mx-2 mb-1 border-t border-line-soft" />
+                ) : (
+                  <button
+                    type="button"
+                    onClick={() => onToggleSection(section.heading)}
+                    aria-expanded={open}
+                    className="group flex cursor-pointer items-center gap-1 rounded-control px-3 pb-1 text-left text-xs font-medium text-subtle transition-colors hover:text-ink"
+                  >
+                    {section.heading}
+                    <ChevronDown className={cx('size-3 opacity-50 transition-transform', !open && '-rotate-90')} aria-hidden />
+                  </button>
+                )}
+                <Collapse open={narrow || open}>
+                  <div className="flex flex-col gap-px">
+                    {visible.map((item) => (
+                      item.children ? (
+                        <NavGroup key={item.label} item={item} narrow={narrow} path={path} />
+                      ) : (
+                        <NavLeaf key={item.to} item={item} narrow={narrow} active={isActiveItem(item, path)} />
+                      )
+                    ))}
+                  </div>
+                </Collapse>
+              </div>
+            )
+          })}
+        </nav>
+
+        {/* Under a header, the folding button is at the foot of the menu: the header has the brand */}
+        {underHeader && (
+          <div className={cx('hidden border-t border-line-soft p-2 md:flex', narrow ? 'justify-center' : 'justify-end')}>
+            {narrow ? expandButton : collapseButton}
+          </div>
+        )}
+
+        {user && (
+          <div className="border-t border-line-soft p-2">
+            <AccountMenu user={user} items={accountItems} placement="sidebar" narrow={narrow} signOut={signOut} />
+          </div>
+        )}
+      </div>
+    </aside>
   )
 }
 
