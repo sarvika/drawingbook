@@ -1,4 +1,4 @@
-import { useEffect, useRef, useState, type ReactNode } from 'react'
+import { useCallback, useEffect, useId, useLayoutEffect, useRef, useState, type KeyboardEvent as ReactKeyboardEvent, type ReactNode } from 'react'
 import { createPortal } from 'react-dom'
 import { ChevronDown, ChevronsUpDown, LogOut, Search, type LucideIcon } from 'lucide-react'
 import { Avatar, Kbd, cx } from './ui'
@@ -146,15 +146,40 @@ export interface AccountMenuProps {
   signOut?: string | (() => void)
 }
 
-/** Who is signed in, with a menu: the given rows, the light and dark switch, and Sign out. */
+/** Where the account menu sits on the screen, from the edges of the window. */
+type MenuSpot = { top?: number; bottom?: number; left?: number; right?: number }
+
+/**
+ * Who is signed in, with a menu: the given rows, the light and dark switch, and Sign out. The menu is drawn on the page
+ * body, so a container that hides its overflow (the sidebar, a card) cannot clip it.
+ */
 export function AccountMenu({ user, items = [], placement, narrow = false, signOut }: AccountMenuProps) {
   const [open, setOpen] = useState(false)
+  const [spot, setSpot] = useState<MenuSpot | null>(null)
   const ref = useRef<HTMLDivElement>(null)
   const button = useRef<HTMLButtonElement>(null)
+  const menu = useRef<HTMLDivElement>(null)
+  const menuId = useId()
+  const sidebar = placement === 'sidebar'
+
+  // Below the button in the header bar, above it in the side menu, and to its right in the narrow side menu
+  const place = useCallback(() => {
+    const r = ref.current?.getBoundingClientRect()
+    if (!r) return
+    if (!sidebar) setSpot({ top: r.bottom + 8, right: window.innerWidth - r.right })
+    else if (narrow) setSpot({ bottom: window.innerHeight - r.bottom, left: r.right + 12 })
+    else setSpot({ bottom: window.innerHeight - r.top + 6, left: r.left })
+  }, [sidebar, narrow])
+
+  useLayoutEffect(() => {
+    if (open) place()
+  }, [open, place])
+
   useEffect(() => {
     if (!open) return
     const onDown = (e: MouseEvent) => {
-      if (ref.current && !ref.current.contains(e.target as Node)) setOpen(false)
+      const target = e.target as Node
+      if (!ref.current?.contains(target) && !menu.current?.contains(target)) setOpen(false)
     }
     const onKey = (e: KeyboardEvent) => {
       if (e.key !== 'Escape') return
@@ -163,14 +188,39 @@ export function AccountMenu({ user, items = [], placement, narrow = false, signO
     }
     document.addEventListener('mousedown', onDown)
     document.addEventListener('keydown', onKey)
+    window.addEventListener('scroll', place, true)
+    window.addEventListener('resize', place)
     return () => {
       document.removeEventListener('mousedown', onDown)
       document.removeEventListener('keydown', onKey)
+      window.removeEventListener('scroll', place, true)
+      window.removeEventListener('resize', place)
     }
-  }, [open])
+  }, [open, place])
   const { theme } = useTheme()
   const menuPresence = usePresence(open)
-  const sidebar = placement === 'sidebar'
+
+  // The menu is at the end of the body, so Tab is moved by hand: from the button into the menu, and from the menu's
+  // first row back to the button. Tab past its last row closes it and goes on to what follows the button.
+  const menuTargets = () => Array.from(menu.current?.querySelectorAll<HTMLElement>('a[href], button:not([disabled])') ?? [])
+  const onButtonKey = (e: ReactKeyboardEvent) => {
+    if (e.key !== 'Tab' || e.shiftKey || !open) return
+    const first = menuTargets()[0]
+    if (!first) return
+    e.preventDefault()
+    first.focus()
+  }
+  const onMenuKey = (e: ReactKeyboardEvent) => {
+    if (e.key !== 'Tab') return
+    const targets = menuTargets()
+    if (e.shiftKey && document.activeElement === targets[0]) {
+      e.preventDefault()
+      button.current?.focus()
+    } else if (!e.shiftKey && document.activeElement === targets[targets.length - 1]) {
+      setOpen(false)
+      button.current?.focus()
+    }
+  }
   const rowClass = 'flex h-8 w-full cursor-pointer items-center gap-2.5 rounded-control px-2.5 text-left text-base text-ink-2 no-underline transition-colors hover:bg-hover hover:text-ink'
   const row = (item: AccountItem) => {
     const body = (
@@ -194,8 +244,9 @@ export function AccountMenu({ user, items = [], placement, narrow = false, signO
         ref={button}
         type="button"
         onClick={() => setOpen((o) => !o)}
+        onKeyDown={onButtonKey}
         aria-expanded={open}
-        aria-controls="account-menu"
+        aria-controls={menuId}
         aria-label={`Account: ${user.name}`}
         title={sidebar && narrow ? user.name : undefined}
         className={
@@ -221,16 +272,14 @@ export function AccountMenu({ user, items = [], placement, narrow = false, signO
           </>
         )}
       </button>
-      {menuPresence.mounted && (
+      {menuPresence.mounted && createPortal(
         <div
-          id="account-menu"
+          ref={menu}
+          id={menuId}
           data-closing={menuPresence.closing || undefined}
-          className={cx(
-            'menu-in absolute z-30 w-64 overflow-hidden rounded-item bg-surface p-1.5 shadow-raised ring-1 ring-ink/10',
-            !sidebar && 'right-0 top-11',
-            sidebar && !narrow && 'bottom-full left-0 mb-1.5',
-            sidebar && narrow && 'bottom-0 left-full ml-3',
-          )}
+          onKeyDown={onMenuKey}
+          style={spot ?? { visibility: 'hidden' }}
+          className="menu-in fixed z-50 w-64 overflow-hidden rounded-item bg-surface p-1.5 shadow-raised ring-1 ring-ink/10"
         >
           <div className="flex items-center gap-2.5 border-b border-line-soft px-2.5 pb-2.5 pt-2">
             <Avatar name={user.name} size={40} src={user.photo} />
@@ -259,7 +308,8 @@ export function AccountMenu({ user, items = [], placement, narrow = false, signO
               </>
             )}
           </div>
-        </div>
+        </div>,
+        document.body,
       )}
     </div>
   )
