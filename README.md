@@ -7,9 +7,32 @@ Requires React 19. The rich text editor also needs Tiptap (`@tiptap/react`, `@ti
 
 ## Install
 
-```sh
-npm install drawingbook-react
+The package is published to GitHub Packages as `@sarvika/drawingbook-react`. Add an `.npmrc` to the app that points
+the `@sarvika` scope at that registry:
+
 ```
+@sarvika:registry=https://npm.pkg.github.com
+//npm.pkg.github.com/:_authToken=${GITHUB_TOKEN}
+```
+
+`GITHUB_TOKEN` must be a token with the `read:packages` scope. Then install it under the alias `drawingbook-react`, so
+imports stay `from "drawingbook-react"`:
+
+```sh
+npm install drawingbook-react@npm:@sarvika/drawingbook-react
+```
+
+## Release
+
+Pushing a version tag publishes the package. The tag must match the version in `package.json`:
+
+```sh
+npm version 0.1.1
+git push origin main --follow-tags
+```
+
+The `Publish package` workflow (`.github/workflows/publish.yml`) runs the type check, lint, tests and build, then
+publishes.
 
 ## Styles
 
