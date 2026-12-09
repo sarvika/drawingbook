@@ -685,6 +685,12 @@ describe('SectionHeading', () => {
     expect(screen.getByRole('heading', { level: 2, name: 'Recent invoices' })).toBeInTheDocument()
     expect(screen.getByRole('link', { name: 'All invoices' })).toHaveAttribute('href', '/invoices')
   })
+
+  it('puts its id on the heading', () => {
+    renderWithProviders(<SectionHeading id="recent" title="Recent invoices" />)
+
+    expect(screen.getByRole('heading', { level: 2, name: 'Recent invoices' })).toHaveAttribute('id', 'recent')
+  })
 })
 
 describe('LiveAnnouncer', () => {
@@ -1540,6 +1546,14 @@ describe('Table', () => {
     expect(screen.getByRole('columnheader', { name: 'Name' })).toHaveClass('sticky', 'top-[var(--header-h,0px)]')
     expect(screen.getByRole('columnheader', { name: 'Amount' })).toHaveClass('sticky', 'top-[var(--header-h,0px)]')
     expect(screen.getByRole('table').parentElement!.parentElement).toHaveClass('overflow-x-clip')
+  })
+
+  it('marks the row under the pointer unless highlight is off', () => {
+    const { container, rerender } = render(<Table columns={[{ label: 'Name' }]}>{rows(2)}</Table>)
+    expect(container.querySelector('.bg-accent-soft\\/50')).not.toBeNull()
+
+    rerender(<Table columns={[{ label: 'Name' }]} highlight={false}>{rows(2)}</Table>)
+    expect(container.querySelector('.bg-accent-soft\\/50')).toBeNull()
   })
 
   it('keeps its footer (the pages) at the bottom of the window while the table is in view', () => {

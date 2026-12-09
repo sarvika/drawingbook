@@ -1,3 +1,4 @@
+import type { ReactNode } from 'react'
 import { Menu } from 'lucide-react'
 import { cx } from './ui'
 import { isActiveItem, type NavItem } from './nav'
@@ -26,6 +27,8 @@ export interface TopNavProps {
   onMenu?: () => void
   /** The menu that `onMenu` opens is open. */
   menuOpen?: boolean
+  /** More controls before the account, such as a theme switch. */
+  actions?: ReactNode
 }
 
 /**
@@ -33,7 +36,7 @@ export interface TopNavProps {
  * width. Items marked `account` (pages used rarely) are in the account menu. The brand, search and account parts are
  * shared with the side menu. `variant`, `search` and `pagesBelow` give the forms of the bar.
  */
-export default function TopNav({ brand, items, path, user, accountItems = [], signOut, onSearch, variant = 'floating', search = 'button', pagesBelow = false, onMenu, menuOpen = false }: TopNavProps) {
+export default function TopNav({ brand, items, path, user, accountItems = [], signOut, onSearch, variant = 'floating', search = 'button', pagesBelow = false, onMenu, menuOpen = false, actions }: TopNavProps) {
   const main = items.filter((item) => !item.account)
   const account: AccountItem[] = [...accountItems, ...items.filter((item) => item.account).map((item) => ({ label: item.label, icon: item.icon, to: item.to }))]
   const full = variant === 'full'
@@ -74,6 +77,8 @@ export default function TopNav({ brand, items, path, user, accountItems = [], si
 
           {searchPart}
 
+          {actions && <div className="flex flex-none items-center gap-1">{actions}</div>}
+
           {user && <AccountMenu user={user} items={account} placement="bar" signOut={signOut} />}
         </div>
         {pagesBelow && main.length > 0 && <PageLinks items={main} path={path} row className={cx('h-11 border-t border-line-soft', full ? 'px-3 md:px-6' : 'px-2 md:px-4')} />}
@@ -100,7 +105,7 @@ function PageLinks({ items, path, row = false, className }: { items: readonly Na
               active ? 'text-accent-ink' : 'text-ink-2 hover:text-ink',
             )}
           >
-            <item.icon className={cx('hidden size-4 flex-none sm:block', active ? 'text-accent' : 'text-icon')} strokeWidth={1.6} aria-hidden />
+            {item.icon && <item.icon className={cx('hidden size-4 flex-none sm:block', active ? 'text-accent' : 'text-icon')} strokeWidth={1.6} aria-hidden />}
             <span className="sm:hidden">{item.shortLabel ?? item.label}</span>
             <span className="hidden sm:inline">{item.label}</span>
             {count > 0 && (

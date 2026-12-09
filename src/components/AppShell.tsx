@@ -1,5 +1,5 @@
 import { useEffect, useLayoutEffect, useMemo, useState, type ReactNode } from 'react'
-import { ChevronDown, Menu, PanelLeftClose, PanelLeftOpen, Search } from 'lucide-react'
+import { ChevronDown, Dot, Menu, PanelLeftClose, PanelLeftOpen, Search } from 'lucide-react'
 import { cx, Collapse } from './ui'
 import CommandPalette, { type CommandGroup } from './CommandPalette'
 import ShortcutsDialog, { EVERYWHERE, useGlobalShortcuts, type GoToTarget } from './ShortcutsDialog'
@@ -53,6 +53,8 @@ export interface AppShellProps {
   topNavMaxItems?: number
   /** Where the folded state of the menu and its sections is kept in localStorage. */
   storageKey?: string
+  /** More controls at the right end of the header bar, before the account, such as a theme switch. Header layouts only. */
+  actions?: ReactNode
   children: ReactNode
 }
 
@@ -97,6 +99,7 @@ export default function AppShell({
   background = 'glow',
   topNavMaxItems = 4,
   storageKey = 'drawingbook.shell',
+  actions,
   children,
 }: AppShellProps) {
   const [collapsed, setCollapsed] = useState(() => read(`${storageKey}.collapsed`, false, isBoolean))
@@ -147,7 +150,7 @@ export default function AppShell({
 
   const paletteGroups = useMemo<CommandGroup[]>(
     () => [
-      { heading: 'Pages', items: navPages(sections.flatMap((s) => s.items)).map((i) => ({ id: i.to, label: i.label, icon: i.icon, to: i.to })) },
+      { heading: 'Pages', items: navPages(sections.flatMap((s) => s.items)).map((i) => ({ id: i.to, label: i.label, icon: i.icon, keywords: i.keywords, to: i.to })) },
       ...commands,
     ],
     [sections, commands],
@@ -192,6 +195,7 @@ export default function AppShell({
           variant={full ? 'full' : 'floating'}
           search={layout === 'header-search' ? 'field' : 'button'}
           pagesBelow={layout === 'header-search'}
+          actions={actions}
         />
         <main key={pageKey} className={cx('page-in flex w-full flex-col gap-6 px-4 pb-12 md:px-8', full ? 'pt-6' : 'pt-5', offsets)}>
           {children}
@@ -234,6 +238,7 @@ export default function AppShell({
           onSearch={openPalette}
           variant="full"
           search="field"
+          actions={actions}
           onMenu={() => setMenuOpen(true)}
           menuOpen={menuOpen}
         />
@@ -422,6 +427,8 @@ interface NavLeafProps {
  */
 function NavLeaf({ item, narrow, active, nested }: NavLeafProps) {
   const count = item.badge?.count ?? 0
+  // The folded menu has icons only, so a page without one shows a dot
+  const Icon = item.icon ?? (narrow ? Dot : undefined)
   return (
     <RailTip label={item.label} enabled={narrow}>
       <Link
@@ -435,7 +442,7 @@ function NavLeaf({ item, narrow, active, nested }: NavLeafProps) {
         )}
       >
         {active && !narrow && !nested && <span className="absolute left-1.5 top-1/2 h-4 w-[3px] -translate-y-1/2 rounded-full bg-accent" aria-hidden />}
-        <item.icon className={cx('size-4 flex-none', active ? 'text-accent' : 'text-icon')} strokeWidth={1.6} aria-hidden />
+        {Icon && <Icon className={cx('size-4 flex-none', active ? 'text-accent' : 'text-icon')} strokeWidth={1.6} aria-hidden />}
         {!narrow && <span className="flex-1 leading-tight">{item.label}</span>}
         {count > 0 && (
           <span
@@ -480,7 +487,7 @@ function NavGroup({ item, narrow, path }: NavGroupProps) {
           active ? 'font-medium text-ink' : 'text-ink-2 hover:text-ink',
         )}
       >
-        <item.icon className={cx('size-4 flex-none', active ? 'text-accent' : 'text-icon')} strokeWidth={1.6} aria-hidden />
+        {item.icon && <item.icon className={cx('size-4 flex-none', active ? 'text-accent' : 'text-icon')} strokeWidth={1.6} aria-hidden />}
         <span className="flex-1 truncate text-left">{item.label}</span>
         <ChevronDown className={cx('size-3.5 flex-none text-icon transition-transform', !open && '-rotate-90')} aria-hidden />
       </button>
