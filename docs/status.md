@@ -34,7 +34,7 @@ A short label for a state or a role, with a dot or an icon of the tone. 20px hig
 | `gray` | gray | A plain fact: a role, "Inactive" |
 | `indigo` | accent | A category or highlight: "Owner" |
 | `green` | green | Done or healthy: "Paid" |
-| `amber` | dark amber | Needs attention: "Awaiting approval" |
+| `amber` | dark amber | Needs attention: "Due soon" |
 | `red` | red | A problem: "Overdue" |
 
 | Variant | Look | Use |
@@ -50,11 +50,32 @@ A short label for a state or a role, with a dot or an icon of the tone. 20px hig
 | `dot` | On by default; `dot={false}` shows the text alone |
 | `icon` | A Lucide icon in place of the dot (10, 12 or 14px by size) |
 
-- Keep it to a word or three. Nothing shows while the status is not known yet (no placeholder).
+- Nothing shows while the status is not known yet (no placeholder).
 - The dot fades to a new tone in 150ms. It does not flash, pulse or count.
 - The dot uses the dark amber (`warn`, 5:1 on white). A light amber would fail the 3:1 rule for non-text.
 - On a soft or solid badge the dot and icon take the text color.
 - A count on a menu item is a separate small amber pill with tabular figures. It has no live region of its own.
+
+### When to use
+
+- Use a badge to show the state of a record ("Paid", "Overdue") or a person's role in a table, list or header.
+- Use a [chip](#chip) instead when the label can be removed or toggled.
+- Use a tag instead when the label names a record with its own color, such as a team or a category.
+- Use a [notice](#notice) instead when the state needs a sentence or an action.
+
+### Do
+
+- Keep the label to one to three words.
+- Use `outline` in tables and lists, and `soft` where the state should read at a glance, such as in a header.
+- Pick the tone by meaning: `green` done, `amber` needs attention, `red` a problem, `gray` a plain fact, `indigo` a category or highlight.
+- Use `icon` in place of the dot only when the icon adds meaning, such as a star for "Owner".
+
+### Don't
+
+- Don't rely on the dot or icon color alone; the words carry the state.
+- Don't make a badge clickable; use a chip or a button.
+- Don't use `solid` for more than one badge on a page.
+- Don't flash, pulse or count a badge when its tone changes.
 
 ## Chip
 
@@ -81,6 +102,26 @@ Something to act on in a pill: a filter that is on, which the × takes off, or a
 - "Removed filter Status: Open" is announced once, politely.
 - Delete or Backspace on a focused chip removes it. The remove button is named "Remove" plus `label`, or plus the text when `label` is not given.
 - Keyboard focus on a button inside the chip outlines the whole chip, since the pill clips its contents.
+
+### When to use
+
+- Use a chip for a filter that is on, which the × takes off, or for a choice that a click switches on and off.
+- Use a [badge](#badge) instead for a state that cannot be acted on.
+- Use a [chip group](choices.md#chip-group) when several chips make up one choice.
+
+### Do
+
+- Pass `onRemove` for an active filter, and `onClick` with `selected` for a toggle.
+- Write a filter as "Field: value", such as "Status: Open".
+- Give `label` when the text alone does not say what the chip is, so the remove button reads "Remove filter Status: Open".
+- Use `leading` for a small avatar (20px in a `md` chip) or a color swatch.
+
+### Don't
+
+- Don't give a chip a status color; the selected state is its only color.
+- Don't pass both `leading` and `icon`; only `leading` shows.
+- Don't use a chip for a label that does nothing when clicked; use a badge or a tag.
+- Don't move focus yourself after a removal; the chip moves it to the next or previous chip.
 
 ## Notice
 
@@ -113,10 +154,30 @@ A white raised card with a tinted icon tile, a bold title, an optional line, an 
 | `onDismiss` (`dismissLabel`) | Shows a Dismiss button. It closes in 150ms and focus moves to the next control on the page |
 
 - Every variant works with `compact`, `action`, `onDismiss` and `alert`. On a solid notice the dismiss button takes the text color.
-- Use one variant per page area, so notices next to each other differ only by tone.
 - On a page's first render a notice is simply there: no animation, no announcement.
 - `ErrorText` is a compact `bad` notice with `alert`, so form errors are announced. It turns a bare HTTP status word from the server into a sentence.
+
+### When to use
+
 - Use a notice for something that stays true until it is dealt with: a document ready to download, warnings from an import, a period that is locked, a request that was refused.
+- Use a [toast](#toast) instead for the result of an action that needs no follow-up.
+- Use `ErrorText`, or `compact` with `alert`, for an error inside a form or dialog.
+- Use a [badge](#badge) instead for the state of one record in a row.
+
+### Do
+
+- Write the title as a sentence that says what is true ("3 invoices are past their due date"), and put the next step in `action`.
+- Use `card` on a page background and `outline` inside a card or panel.
+- Use one variant per page area, so notices next to each other differ only by tone.
+- Use `appear` with `announce` for a notice that shows after the page has loaded.
+- Use `alert` only for a blocking error.
+
+### Don't
+
+- Don't use `solid` for more than one notice on a page.
+- Don't set `appear` on a notice that is there when the page first renders.
+- Don't combine `alert` with another live region.
+- Don't use a notice for a passing confirmation such as "Saved"; use a toast.
 
 ## Toast
 
@@ -132,6 +193,26 @@ toast.error('Could not save the order')
 ```
 
 `toast` has the calls of Sonner (`toast()`, `success`, `warning`, `info`, `error`, `dismiss`); only `error` changes the timing. `Toaster` uses the `toast` and `toast-line` tokens, so it follows the theme. Sonner's own container is a polite live region that exists from the start. `LiveAnnouncer` (one polite region) says chip removals and appearing notices; `announce(text)` sends any other message to it.
+
+### When to use
+
+- Use a toast to confirm the result of an action that the page also shows, such as "Invoice sent".
+- Use a [notice](#notice) instead when the message stays true until someone acts on it.
+- Use `ErrorText` instead for an error that the person fixes in a form.
+
+### Do
+
+- Mount `Toaster` once, at the root of the app.
+- Keep the text to a short sentence that names what happened: "Invoice sent", "Could not save the order".
+- Use `toast.error` for failures, so the toast stays 10 seconds.
+- Show the result on the page as well, such as the updated row or status.
+
+### Don't
+
+- Don't make a toast the only place a result shows.
+- Don't put the only way to fix or undo something in a toast; it leaves after 4 seconds.
+- Don't send one toast per item of a bulk action; send one with the count.
+- Don't mount a second `Toaster` or add another live region for toast text.
 
 ## Motion
 

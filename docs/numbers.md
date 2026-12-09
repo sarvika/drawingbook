@@ -27,6 +27,26 @@ A number counts up to its value in 700ms the first time it shows and again when 
 
 Write a figure with a fixed number of decimals where values are compared ("17.0", "4.5"), so a column of them lines up.
 
+### When to use
+
+- Use `Figure` to write a number with its unit in a stat, a card or a header.
+- Use `size="hero"` for the one big number of a screen.
+- Use a [stat block](#stat-block) instead when the number needs a label and a note.
+
+### Do
+
+- Pass the unit in `unit`, not in `value`, so it is smaller and muted.
+- Pass `value` as formatted text ("$1,490.50", "1,204"); the count-up keeps the formatting.
+- Use a fixed number of decimals where values are compared ("17.0", "4.5").
+- Use `small` in compact stat blocks and `stat` elsewhere.
+
+### Don't
+
+- Don't use more than one `hero` figure on a screen.
+- Don't let the figure's color carry a status alone; say it in words beside it.
+- Don't write a long phrase as the unit; keep it to a symbol or a word ("%", "k", "people").
+- Don't add your own count-up or fade; `Figure` animates and honors reduced motion.
+
 ## Stat block
 
 ```tsx
@@ -49,6 +69,27 @@ Write a figure with a fixed number of decimals where values are compared ("17.0"
 - Every card lifts 2px on hover. With `to`, the whole card is one link and shows an arrow on hover; a press shrinks it a little. With `onClick`, it is a toggle button (`active` marks it, `aria-pressed`). With `onClick` and `opens`, the card opens a dialog: it shows the arrow like a link and is not a toggle.
 - `loading`: nothing for 300ms; then a gray figure and note of the same size, kept at least 400ms. The card keeps its height.
 - `compact`: a smaller card (a 20px figure, a 24px chip, no graphs), for a page that shows the figures beside something else.
+
+### When to use
+
+- Use a `Stat` card for one key figure with a label and a note, alone or in a row of cards on a dashboard.
+- Use `StatCells` ([cell strip](#cell-strip)) inside a `Card` for two to four related figures, instead of a row of separate cards.
+- Use a [summary bar](#summary-bar) instead when the figures filter the list below them.
+
+### Do
+
+- Write a note that explains the figure ("38 customers · 6 regions", "Not in the total").
+- Set `to` when the card leads to a page, and `onClick` with `active` when it filters the page.
+- Pair `tone` with words in the note, so a status does not depend on color.
+- Pass `loading` while the value is not known, so the card keeps its height.
+- Use `compact` when the figures share the page with something else.
+
+### Don't
+
+- Don't put more than one graph (`graph`, `side` or `bottom`) on a card.
+- Don't draw a graph from data the app does not have; never invent a history.
+- Don't color a trend by its direction when down is good; color it by good or bad.
+- Don't use `StatCells` outside a `Card`.
 
 ## Cell strip
 
@@ -76,6 +117,24 @@ Two, three or four columns (two on a phone). Space separates the cells. A cell w
 
 One bordered bar instead of separate cards, with hairline dividers drawn by the gaps. Each figure is a button that filters the list below (`aria-pressed`); the chosen one has a soft accent fill and a 2px accent line along its bottom. `tone` colors the number (`warn` amber, `good` green). Two columns on a phone, all in one row from the `lg` width. Use it when the figures filter the list; use `Stat` cards or `StatCells` when they only inform.
 
+### When to use
+
+- Use a summary bar for the three or four figures at the top of a list when each one filters it.
+- Use `Stat` cards or `StatCells` instead when the figures only inform.
+
+### Do
+
+- Give each item a `note` that says what it counts ("Waiting to ship", "This month").
+- Mark the chosen item with `active` and filter the list in `onClick`.
+- Set `label` to name the bar for screen readers ("Orders"); the default is "Summary".
+- Use `tone` (`warn`, `good`) only when the note says why.
+
+### Don't
+
+- Don't use a summary bar for figures that do not filter anything.
+- Don't give it fewer than three or more than four items.
+- Don't place it away from the list it filters.
+
 ## Progress bar
 
 - Track: pale accent (`track`, `#DDD6FF`). Height 8px by default (`height="h-2"`), fully rounded. Pass another height class for a thinner bar in a table row.
@@ -102,6 +161,26 @@ Contrast of the fill against the track: accent 4.6:1, red 4.9:1, green 4.2:1, am
 - The fill slides in once when the bar first shows, and glides when the value changes: 250ms, `cubic-bezier(0.4, 0, 0.6, 1)`, using a transform in a clipped track (no layout cost).
 - The color changes in the same transition.
 - Under reduced motion the bar jumps to its value.
+
+### When to use
+
+- Use a progress bar for how far one value is toward a target, such as orders shipped this week.
+- Add `marker` when there is an expected point, such as "expected by today".
+- Use a [bar list](data.md#bar-list) instead to compare several items, and a spinner or a skeleton for loading.
+
+### Do
+
+- Write the status next to the bar with `ProgressNote` ("Behind by 4", "Complete").
+- Give `label` and `valueText` ("17 of 40 orders; 20 expected by today").
+- Set `state` from the value against the tick: `warn` behind, `ok` complete, `bad` over target.
+- Pass a smaller height class for a bar in a table row.
+
+### Don't
+
+- Don't show the status by the fill color alone.
+- Don't put the value only in a tooltip.
+- Don't use `color` to show a status; use `state`.
+- Don't use a progress bar for a page or data that is loading.
 
 ## Dates and times
 

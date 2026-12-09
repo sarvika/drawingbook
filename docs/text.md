@@ -29,6 +29,26 @@ The text becomes React elements; nothing is written as HTML. It uses the app's t
 <Markdown highlight={(code, language) => <Highlighted code={code} language={language} />}>{text}</Markdown>
 ```
 
+### When to use
+
+- Use `Markdown` to show text that was written or stored as Markdown: help text, descriptions, release notes, imported content, an assistant's replies.
+- Use it for text from any source, including people and models; it renders no HTML.
+- Use plain text in a `p` instead when the text never has formatting, and `RichView` when the text was written in the rich text editor.
+
+### Do
+
+- Write headings in the text from `#`; they render from `h2` down, under the page or card title.
+- Pass `highlight` when the app already has a code highlighter.
+- Set `streaming` while the text is still arriving, and turn it off when it is complete.
+- Keep link text clear about where it goes, since a link that leaves the app opens in a new tab.
+
+### Don't
+
+- Don't convert the text to HTML and inject it; pass the Markdown string as the child.
+- Don't rely on images, footnotes, reference links or HTML blocks; they are not rendered.
+- Don't wrap `Markdown` in your own type styles; it uses the app's type and spacing.
+- Don't leave `streaming` on after the text is complete, or the caret keeps blinking and the block stays `aria-busy`.
+
 ## Safety
 
 - Raw HTML in the text is shown as text.
@@ -48,6 +68,48 @@ This makes it safe for text from anyone, including a model's reply. It does not 
 - Every update renders as far as the text goes. A fence that is not closed yet shows as a code block, an emphasis marker without its pair shows as the character, and a table shows once its divider row has arrived.
 - A 2px accent caret blinks after the last character, once a second. Under reduced motion it stays on.
 - The block is `aria-busy` while streaming, so a screen reader in a live region (`FollowScroll`) reads it once it is complete, not word by word.
+
+## Rich text
+
+`RichEditor` is a text box with a formatting toolbar: bold, italic, bulleted and numbered lists, and links (`http://` or `https://` only). `RichView` shows the result, read only. Both are in the separate entry `drawingbook-react/rich-text` (`src/rich-text.ts`, `src/components/RichText.tsx`), so only apps that use them need the Tiptap packages. The content is stored as JSON text: `toBody(editor)` reads it, and `isBlank(editor)` says whether it has no text.
+
+```tsx
+import { RichEditor, RichView, isBlank, toBody } from 'drawingbook-react/rich-text'
+
+import type { Editor } from '@tiptap/react'
+
+function NoteForm({ note, onSave }: { note: string | null; onSave: (body: string) => void }) {
+  const [editor, setEditor] = useState<Editor | null>(null)
+  return (
+    <>
+      <RichEditor label="Note" body={note} onReady={setEditor} />
+      <Button onClick={() => editor && !isBlank(editor) && onSave(toBody(editor))}>Save</Button>
+    </>
+  )
+}
+
+<RichView body={record.note} />
+```
+
+### When to use
+
+- Use `RichEditor` for a note or description where a person needs bold, italic, lists or links.
+- Use `RichView` to show what was written in the editor.
+- Use a `Textarea` instead for plain text, and `SubmitField` for a message that is sent on its own.
+- Use `Markdown` instead to show text that was written or stored as Markdown.
+
+### Do
+
+- Store the value from `toBody` as it is, and pass it back as `body` to edit or show it.
+- Check `isBlank` before saving, so a body with no text is not stored.
+- Name the box with `label` ("Note" by default).
+- Import from `drawingbook-react/rich-text`, not the main entry.
+
+### Don't
+
+- Don't expect headings, quotes, code or strikethrough; the editor offers only bold, italic, lists and links.
+- Don't store the editor's HTML; store the JSON from `toBody`, which a server can check against the allowed set.
+- Don't use the editor for a short single-line field such as a name or a title.
 
 ## Accessibility
 

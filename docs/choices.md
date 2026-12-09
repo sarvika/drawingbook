@@ -16,6 +16,25 @@ A row of pills to pick from: suggested questions, quick filters, saved searches.
 
 For one filter that is on and can be removed, use `Chip` ([status.md](status.md)).
 
+### When to use
+
+- Use a chip group for quick picks that act at once: suggested questions, quick filters, saved searches.
+- Pass `selected` when the chips switch filters on and off.
+- Use a `Chip` instead for one filter that is on and can be removed.
+- Use a [segmented switch](controls.md) or a select instead for a setting with one current value in a form.
+
+### Do
+
+- Keep chip labels to a few words.
+- Give the group a `label` that names the set ("Saved searches", "Suggested questions").
+- Use `layout="scroll"` where the row must stay on one line, such as above a list or under a text field.
+
+### Don't
+
+- Don't use a chip group for actions that change data; use buttons.
+- Don't use `layout="scroll"` when every chip must be seen; chips past the edge are easy to miss.
+- Don't pass `selected` for chips that run something once, such as suggested questions; they are not toggles.
+
 ## Option group
 
 A question with a few answers, each with a line that explains it.
@@ -38,6 +57,25 @@ A question with a few answers, each with a line that explains it.
 - `onSubmit` adds a submit button. Once submitted, the group shows the chosen answers with a check and can no longer change. Use it for a question asked once (in a form step, or by an assistant). Without it the group is an ordinary setting.
 - `readOnly` shows the answer only.
 
+### When to use
+
+- Use an option group for a question with a few answers that each need a line of explanation.
+- Use `onSubmit` for a question asked once, in a form step or by an assistant, where the answer starts something.
+- Use a select or a [segmented switch](controls.md) instead when the answers are clear without a description.
+
+### Do
+
+- Write the `label` as the question ("How should duplicates be handled?").
+- Give each option a `description` that says what happens if it is chosen.
+- Set `multiple` only when more than one answer can apply.
+- Use `note` when the answer may need a reason or a detail.
+
+### Don't
+
+- Don't use an option group for more than a handful of answers; use a select.
+- Don't repeat the label in the description.
+- Don't use `onSubmit` for an ordinary setting that can be changed later.
+
 ## Inline confirmation
 
 The same question as `confirmDialog`, in the page instead of a dialog.
@@ -51,6 +89,25 @@ The same question as `confirmDialog`, in the page instead of a dialog.
 - `children` sits under the message: what the action covers, such as a `FieldList` or a list of records.
 - `onConfirm` can return a promise; the button is busy until it settles.
 - Once answered it locks and says what was chosen ("Archive: confirmed" or "Canceled"). `answer` shows a known answer.
+
+### When to use
+
+- Use an inline confirmation for an action proposed in the page rather than started by a click: a suggested change in a panel, an action an assistant wants to take.
+- Use it where several confirmations can wait side by side.
+- Use `confirmDialog` ([containers.md](containers.md)) instead for an action the person just started.
+
+### Do
+
+- Ask the question in the `title` ("Archive 3 orders?") and say what happens in `message`.
+- Name the action in `confirmLabel` ("Archive"), not "OK" or "Yes".
+- Show what the action covers in `children`, such as a `FieldList` or a list of records.
+- Return a promise from `onConfirm`, so the button stays busy until the action finishes.
+
+### Don't
+
+- Don't use `tone="danger"` (the default) for an action that does not remove or stop anything; set `tone="default"`.
+- Don't remove the confirmation once answered; it locks and keeps a record of the answer.
+- Don't use an inline confirmation for an action the person just pressed a button to start.
 
 ## Keyboard
 

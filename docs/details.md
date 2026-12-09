@@ -22,6 +22,25 @@ The facts of one record as label and value pairs.
 
 Inside a `Card` it makes a record card; in a `SidePanel`, the details of the chosen row.
 
+### When to use
+
+- Use a field list for the facts of one record: in a record card, or in a side panel for the chosen row.
+- Use a table instead to compare the same facts across many records.
+- Use a form instead when the values can be edited in place.
+
+### Do
+
+- Keep labels short nouns ("Customer", "Total") and let the value carry the detail.
+- Mark long values, such as notes or an address, as `wide`, so they get the whole row.
+- Use `columns={1}` in a narrow container such as a side panel.
+- Pass formatted values (`$1,240.00`, `4 Nov 2026`), not raw data.
+
+### Don't
+
+- Don't fill an empty value with "N/A" or "None"; the list shows a dash.
+- Don't put actions on single fields in the list; put them in the card or panel `actions`.
+- Don't repeat the card title as a field, such as the order number in a card titled "Order 1042".
+
 ## Link list
 
 Links with where each one goes: related records, attachments, references, the sources of a summary.
@@ -34,6 +53,25 @@ Links with where each one goes: related records, attachments, references, the so
 - An address that starts with `/` goes through the app's router; others open in a new tab.
 - `numbered` puts a small number before each row, for sources cited by number in the text above ([1], [2]).
 
+### When to use
+
+- Use a link list for links that each need context: related records, attachments, references, the sources of a summary.
+- Use `numbered` when the text above cites the links by number ([1], [2]).
+- Use a `TextLink` instead for one link inside a sentence, and an `ArrowLink` for one link on its own line.
+
+### Do
+
+- Give the list a `label` ("Sources", "Attachments") so screen readers name it.
+- Use `meta` for a short fact about each link, such as a size or a date.
+- Use `snippet` for an excerpt that says what the page holds; it is cut at two lines.
+- Use addresses that start with `/` for pages of the app, so they go through the router.
+
+### Don't
+
+- Don't use full addresses as titles; the host is already shown under each title.
+- Don't number a list that the text above does not cite by number.
+- Don't use a link list for actions; use buttons or a menu button.
+
 ## Disclosure
 
 Content behind a toggle: advanced settings, the raw data of a record, the working behind an answer.
@@ -44,6 +82,25 @@ Content behind a toggle: advanced settings, the raw data of a record, the workin
 
 A quiet button (an optional `icon`, the `label`, `meta`, and a chevron that turns when open), then the content, which slides open under it (`Collapse`). `open` and `onOpenChange` keep the state outside; `defaultOpen` starts it open.
 
+### When to use
+
+- Use a disclosure for content most people do not need: advanced settings, the raw data of a record, the working behind an answer.
+- Use folding groups ([containers.md](containers.md)) instead for the groups of a long list or table.
+- Use a dialog or a side panel instead when the content is a task of its own.
+
+### Do
+
+- Write the `label` as the name of what is hidden ("Raw data", "Advanced settings").
+- Use `meta` to say how much is inside ("12 fields").
+- Use `defaultOpen` when the content is usually needed but can be put away.
+- Use `open` and `onOpenChange` when the state must survive a reload or be set from elsewhere.
+
+### Don't
+
+- Don't hide information that is needed to complete the task on the page.
+- Don't nest disclosures inside each other.
+- Don't put the only way to save or submit inside a closed disclosure.
+
 ## Copy button
 
 ```tsx
@@ -53,6 +110,24 @@ A quiet button (an optional `icon`, the `label`, `meta`, and a chevron that turn
 - A small ghost icon button; `showLabel` adds the text.
 - On click the value is copied, the icon turns into a green check for 1.6 seconds, and "Copied" is read out. If the browser refuses, "Couldn’t copy" is read out instead.
 - `value` can be a function, read at the time of the click.
+
+### When to use
+
+- Use a copy button beside a value people paste elsewhere: an id, an order number, a link, a code.
+- Use `showLabel` when the button stands alone, away from the value it copies.
+- Use a share or export action instead for a whole record or file.
+
+### Do
+
+- Set `label` to what is copied ("Copy order number"); it is the accessible name and the tooltip.
+- Place the button right after the value it copies.
+- Pass a function as `value` when the value must be read at the time of the click, such as a link built from the current filters.
+
+### Don't
+
+- Don't keep the default `label` "Copy" when more than one copy button is on screen.
+- Don't show a toast after copying; the button shows the result in place.
+- Don't show the copy button without the value; the person sees what they copy.
 
 ## Accessibility
 

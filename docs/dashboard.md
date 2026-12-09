@@ -2,19 +2,36 @@
 
 How a dashboard or home page is put together from the library's parts: `Card`, `Stat`, `StatCells`, `Figure`, `Progress`, `ProgressNote`, `BarList`, `Person` and `ArrowLink`. Drawing Book has no dashboard component of its own; this page is the pattern.
 
+## Usage
+
+A dashboard is the page a person opens first: it says what needs them, how the current period is going, and where to go next. It is a grid of cards, each with one job.
+
+### When to use
+
+- Use a dashboard for an app's home page or for the overview of a team or an account.
+- Use a list page ([page-layout.md](page-layout.md)) instead when the page's job is to work through records.
+- Use a report page instead for charts that lead to no action.
+
+### Do
+
+- Start with one card for the greeting and what needs the person, each row a link to where it is fixed.
+- Give each card one job and show each figure in one place only.
+- Use one title size on every card (`Card` `title`).
+- Make shares of a whole add up to 100%.
+- Write in plain words that say what happened and what to do.
+
+### Don't
+
+- Don't put a single card in a row; pair a narrow card with a wide one.
+- Don't stretch cards to equal heights; each column keeps its cards' natural height.
+- Don't use color for decoration; it carries meaning only (amber for a gap, accent for the person's own records, gray for information).
+- Don't use gradient text, small-caps labels or exclamation marks.
+
 ## Layout: a bento grid
 
 Cards of different sizes sit side by side, so no row holds a single card. The grid follows the width of its own area (container queries), not the screen, so it stays tidy next to the side menu.
 
-```
- (area 860 px and up)
- ┌──────── Greeting + what needs you, one card (12) ────────┐
- ├── Picker or overview 5 ───────────┬── Detail of what is picked 7 ──────────┤
- ├── Breakdown 5 ────────────────────┤   Progress this period 7               │
- ├── Organization figures 5 ─────────┤   Team 7                               │
- │                                   │   Ranked list 7                        │
- └───────────────────────────────────┴────────────────────────────────────────┘
-```
+From an area of 860px, the greeting and what needs the person span the full width (12 of 12). Under it, the narrow column (5 of 12) holds a picker or overview, the breakdown and the organization figures; the wide column (7 of 12) holds the detail of what is picked, progress this period, the team and a ranked list.
 
 - Two columns from an area of 860px: a narrow one (5 of 12) and a wide one (7 of 12). Below 860px the cards stack in one column, with the card the person acts on most first.
 - Each column flows with its own cards and keeps their natural height; nothing is stretched, so no card has empty padding to fill a gap.

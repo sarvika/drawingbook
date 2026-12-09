@@ -2,6 +2,37 @@
 
 What a screen shows when there is nothing to show, something failed, or it is still loading. Defined in `src/components/ui.tsx` (`Empty`, `ErrorState`, `Spinner`, `PageSkeleton`, `SkeletonShape`, `Skeleton`, `LoadingRegion`, `QueryBoundary`) and `src/components/ErrorBoundary.tsx`.
 
+## Usage
+
+Every place that shows fetched data has four states: loading, error, empty and the data. `QueryBoundary` picks one of them for a query; `Card` takes `loading` and `error` for a card body.
+
+```tsx
+<QueryBoundary query={orders} skeleton={<Spinner rows={6} />} errorTitle="Couldn’t load the orders" isEmpty={(d) => d.length === 0} empty={<Empty title="No orders yet" compact />}>
+  {(data) => <OrdersTable rows={data} />}
+</QueryBoundary>
+```
+
+### When to use
+
+- Use these states for every region that loads data: a card body, a table, a panel or a whole page.
+- Use `QueryBoundary` when a region shows the result of one query, so the order of the states is decided in one place.
+- Use `Refreshing` instead of a loading state when old data is already on screen and the next month, tab or filter is loading.
+- Use a `Notice` instead for a problem that does not stop the content from showing, such as being offline.
+
+### Do
+
+- Decide in the order loading, error, empty, data.
+- Size the placeholder, the error and the empty message to the region they replace, with `compact` inside a card, table or side panel.
+- Keep the rest of the page working when one card or table fails.
+- Give each failure and each empty case one clear next step: Try again, Clear filters, Add order.
+
+### Don't
+
+- Don't show "No results" while the data is still loading.
+- Don't replace the whole page with an error when only one card failed.
+- Don't show a loading placeholder on a refresh; keep the old data and show the card's top line.
+- Don't stack a placeholder, an empty message and an error in the same region.
+
 ## Order
 
 A screen decides in one order: **loading, then error, then empty, then the data.** "No results" is never shown while loading, and an error replaces the empty message. `QueryBoundary` decides this in one place for a query.
@@ -29,6 +60,26 @@ The picture is a tilted tinted card behind a white card with the icon (`Inbox` b
 - Copy: sentence case, no exclamation marks, no blame, specific over generic, the action starts with a verb.
 - In a table the toolbar and the header row stay and the message takes the body. The body keeps its minimum height, so the layout does not jump when data arrives. `DataTable` shows "No rows match" with Clear search when a search finds nothing, and `empty` when there are no rows.
 
+### When to use
+
+- Use `Empty` when a region loaded and has nothing to show: first use, a filter that matches nothing, nothing left to do, or no access.
+- Use `compact` inside a table, card or side panel, and the roomy default for a page body.
+- Use `ErrorState` instead when the data could not be loaded, and a loading placeholder while it is still loading.
+
+### Do
+
+- Write a title that names what is missing ("No orders yet"), and one line that says why or what to do next.
+- Pick the `tone` for the reason: `accent` for first use, `gray` for a filter or no access, `ok` for nothing left to do.
+- Pass `live` when the message appears after the person changed a filter or a search.
+- Start the `action` label with a verb, and keep it to one action and at most one `link`.
+
+### Don't
+
+- Don't blame the person or use exclamation marks.
+- Don't use a generic title such as "No data" when the reason is known.
+- Don't put more than one action in the message.
+- Don't hide the table toolbar or header row behind the message; the message takes the body only.
+
 ## Error
 
 `ErrorState` has the same shape as `Empty` with a red (or amber, `tone="warn"`) picture (`CloudOff` by default).
@@ -52,6 +103,26 @@ The picture is a tilted tinted card behind a white card with the icon (`Inbox` b
 - A small muted code (`code="404"`) may sit above the title on a whole page.
 - `onRetry` adds Try again (`retryLabel`); `actions` adds a second action, such as a way home.
 
+### When to use
+
+- Use `ErrorState` when a card, table or page could not load its data, with `compact` in a card or table and `page` for a whole page.
+- Use `page` with `code="404"` for a page that does not exist, and `ErrorBoundary` around a page for a crash.
+- Use a `Notice` instead for a problem that leaves the content usable, such as being offline, and field errors for a form.
+
+### Do
+
+- Say what failed in the title ("Couldn’t load the orders") and what to do in the line under it.
+- Pass `onRetry` when trying again can work.
+- Put an id or a status code in `details`, behind Details, for support.
+- Use `tone="warn"` for a partial or temporary problem, and the default `bad` for a failure.
+
+### Don't
+
+- Don't show the raw error message or a stack trace as the text.
+- Don't offer Try again when retrying cannot fix the error, such as no access or not found.
+- Don't let one failed card replace the whole page.
+- Don't show an error and an empty message for the same region.
+
 ## Loading
 
 ```tsx
@@ -68,6 +139,27 @@ The picture is a tilted tinted card behind a white card with the icon (`Inbox` b
 - **Motion:** the shimmer is 1.8 seconds, three sweeps, then still. It is a static gray under reduced motion.
 - **Refresh:** a refresh keeps the old data and shows the card's thin top line after 1 second (`Card fetching`). It is not a loading placeholder.
 - **Minimum time:** the "kept for at least 400ms" rule belongs to `Card loading` and `Stat loading` (which waits 300ms before it shows), which stay mounted while the data arrives. `Spinner` and `PageSkeleton` are removed the moment the data is there, so they have the wait only.
+
+### When to use
+
+- Use `Spinner` for a card body or a table, `PageSkeleton` for a whole page, and `LoadingRegion` around a custom skeleton.
+- Use `Card loading` and `Stat loading` for a card or figure that stays mounted while its data arrives.
+- Use `Refreshing` or `Card fetching` instead when old data is on screen and only a refresh is running.
+- Use `Button loading` or `SaveLine` instead for a save.
+
+### Do
+
+- Pick the `variant` that matches the content (`table`, `list`, `stats`, `chart`, `donut`, `calendar`, `text`), with `rows` and `cols` close to the real ones.
+- Pass `onRetry`, so the slow-load line can offer Try again.
+- Show the page header at once when its title does not depend on the server, and load only the body.
+- Give late sections their own placeholder.
+
+### Don't
+
+- Don't show a placeholder for a fast load; the 200ms wait handles this.
+- Don't use a centered spinning icon for a region that has a known shape.
+- Don't announce each block; one `label` for the region is enough.
+- Don't pass `title` to `PageSkeleton` under a real `PageHeader`.
 
 ## Accessibility
 
