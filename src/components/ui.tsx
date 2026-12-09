@@ -968,16 +968,18 @@ export function PageHeader({ eyebrow, title, count, description, filters, action
 /** Section heading inside a page, with an optional link on the right. */
 interface SectionHeadingProps {
   title: ReactNode
+  /** The heading's id, for links to it and a list of the page's sections. */
+  id?: string
   note?: ReactNode
   to?: string
   link?: ReactNode
 }
 
-export function SectionHeading({ title, note, to, link }: SectionHeadingProps) {
+export function SectionHeading({ title, note, to, link, id }: SectionHeadingProps) {
   return (
     <div className="fade-only flex flex-wrap items-end justify-between gap-2">
       <div className="flex flex-col">
-        <h2 className="text-lg font-semibold">{title}</h2>
+        <h2 id={id} className={cx('text-lg font-semibold', id && 'scroll-mt-24')}>{title}</h2>
         {note && <span className="text-xs text-subtle">{note}</span>}
       </div>
       {to && (
@@ -2794,7 +2796,7 @@ export function LazyFooter({ shown, total, step, more, sentinel }: { shown: numb
 /** A heading of a table on the page: it sticks to the top of the window, under the app's header. */
 const TABLE_HEAD = 'sticky top-[var(--header-h,0px)] z-20 bg-panel'
 
-export function Table({ columns, children, minWidth = 640, sort = null, onSort, lazy, fixed, footer }: {
+export function Table({ columns, children, minWidth = 640, sort = null, onSort, lazy, fixed, footer, highlight = true }: {
   columns: readonly TableColumn[]
   children?: ReactNode
   minWidth?: number
@@ -2804,6 +2806,8 @@ export function Table({ columns, children, minWidth = 640, sort = null, onSort, 
   fixed?: boolean
   /** What sticks to the bottom of the window under the table while it is in view: its Pagination. */
   footer?: ReactNode
+  /** Marks the row under the pointer. Turn it off for a table that is read, not acted on, such as a list of props. */
+  highlight?: boolean
 }) {
   // One highlight glides to the row under the pointer; it is laid behind the cells, so the rows need no hover color
   const hl = useRowHighlight('tbody > tr')
@@ -2812,8 +2816,8 @@ export function Table({ columns, children, minWidth = 640, sort = null, onSort, 
   const loader = useLazyRows(all?.length ?? 0, step, String(all?.length ?? 0))
   return (
     <>
-    <SideScrollArea footer={footer} contentRef={hl.wrap} contentProps={{ className: 'relative', onMouseOver: hl.over, onMouseLeave: hl.leave }}>
-      <span ref={hl.bar} aria-hidden className={cx(ROW_BAR, 'z-0 bg-accent-soft/50')}><span className="absolute inset-y-0 left-0 w-0.5 bg-accent" /></span>
+    <SideScrollArea footer={footer} contentRef={hl.wrap} contentProps={highlight ? { className: 'relative', onMouseOver: hl.over, onMouseLeave: hl.leave } : { className: 'relative' }}>
+      {highlight && <span ref={hl.bar} aria-hidden className={cx(ROW_BAR, 'z-0 bg-accent-soft/50')}><span className="absolute inset-y-0 left-0 w-0.5 bg-accent" /></span>}
       <table className={cx('relative z-10 w-full border-collapse', fixed && 'table-fixed')} style={{ minWidth }}>
         <thead>
           <tr className="bg-panel text-left text-xs text-muted">

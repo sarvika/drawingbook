@@ -27,6 +27,26 @@ A size that is not on the scale snaps to the nearest one.
 - **Screen readers:** beside a visible name the avatar is hidden from them. Alone, `alone` makes it read as the person's name.
 - **Status dot:** `status="online" | "away" | "offline"`. The dot is 30% of the size (at least 8px), bottom right, with a 2px ring in the surface color. It is read out with the name ("Priya Nair, Away") and never pulses.
 
+### When to use
+
+- Use an avatar to show who a person is beside their name, in rows, lists, headers and menus.
+- Use an avatar stack (`AvatarStack`) to show the members of a team or a record in little space, such as a table cell.
+- Use a [person row](#person-row) instead when the name and a second line show with the avatar, and `PersonTag` for a name inside a sentence.
+
+### Do
+
+- Pass `seed` (the person's id), so the color stays the same after a rename.
+- Use the size for the place: 24 in dense tables, 28 in rows and lists, 40 in headers and cards.
+- Set `alone` when the avatar shows without a visible name, so it is read as the name.
+- Set `max` on a stack to fit its space, and `label` when the count alone does not say who the group is.
+
+### Don't
+
+- Don't put the only copy of a name in a tooltip or `title`.
+- Don't set `alone` on an avatar beside a visible name; the name would be read twice.
+- Don't show a spinner or shimmer while a photo loads; the initials show until it does.
+- Don't make an avatar focusable unless it is a control.
+
 ## Avatar stack
 
 ```tsx
@@ -53,6 +73,26 @@ A size that is not on the scale snaps to the nearest one.
 | A list row with a figure | One link covers the row (stretched link). Buttons inside are raised above it. The figure uses tabular digits |
 
 `PersonTag` names a person inside a sentence, a change note or a list: a 20px avatar and the name on the line of text. `PersonList` shows several people as tags that wrap onto more lines, or `empty` ("—") when there is nobody.
+
+### When to use
+
+- Use `Person` for a person in a table cell, a list row, a pick list or a header: the avatar, the name and an optional second line.
+- Use `PersonTag` instead for a name inside a sentence or a change note, and `PersonList` for several people that wrap.
+- Use an [avatar stack](#avatar-stack) instead when the group matters more than each name.
+
+### Do
+
+- Put a job title or an email in `sub`, and a staff number in `code`.
+- In a table, make the name the link by passing it as `children`.
+- In a pick list, make the whole row the option, 44px high, with a check when selected.
+- Use tabular digits for a figure at the end of a list row.
+
+### Don't
+
+- Don't show a selected option by color alone; add the check.
+- Don't make the avatar a second link beside the name.
+- Don't put buttons in a row with a stretched link without raising them above it.
+- Don't animate rows entering or leaving the list on sort, filter or pagination.
 
 ## Motion
 

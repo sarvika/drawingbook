@@ -2,6 +2,30 @@
 
 How the library moves and what it shows while it waits. The motion values are in `src/styles/base.css` (`--dur-*`, `--ease-*`) and `src/lib/motion.ts` (`MOTION`). All movement stops under `prefers-reduced-motion`; skeletons then stay as still gray shapes.
 
+## Usage
+
+Motion in the library is short and tied to a change of state: something arrives, opens, closes or loads. Components carry their own motion; an app adds its own through the duration and curve tokens (`--dur-*`, `--ease-*`) and `MOTION`.
+
+### When to use
+
+- Use motion to show where something came from or went: a page change, a dialog opening, a row arriving, a figure changing value.
+- Use a skeleton for a wait of more than 200 ms, `Refreshing` when old data stays on screen, and `Button loading` or `SaveLine` for a save.
+- Use no motion for changes the person makes many times in a row, such as typing or a field growing with its text.
+
+### Do
+
+- Animate only `transform` and `opacity`.
+- Use the duration tokens: 120 ms for small things, 200 ms for most, 320 ms for large; nothing over 500 ms.
+- Make leaving faster than entering, and keep a closing element on screen with `usePresence` until its exit ends.
+- Check `useReducedMotion` in animation written in script, and make the change instant when it is on.
+
+### Don't
+
+- Don't animate `width`, `height`, `top` or other properties that make the page reflow.
+- Don't replay a chart or count-up animation on a refresh.
+- Don't loop an animation without end; the shimmer stops after three sweeps.
+- Don't add motion that delays the person from using the content.
+
 ## Principles
 
 | Rule | Value |

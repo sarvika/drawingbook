@@ -17,6 +17,27 @@ The steps of work that runs on its own, each with its status: an import, an expo
 
 Each item has a `key`, a `label`, a `status`, an optional `detail` (a short line under the label) and optional `content` (more, behind a toggle). `defaultOpen` starts the content shown.
 
+### When to use
+
+- Use a step list to show the progress of work that runs on its own: an import, an export, a setup checklist, a task an assistant carries out.
+- Use a `Stepper` instead for the steps a person goes through in a form or setup.
+- Use a `Progress` bar instead when the work is one measured quantity with no named steps.
+
+### Do
+
+- Label each step with a short verb phrase ("Match columns", "Save records").
+- Put a short result or count in `detail` ("1,204 rows"), and the reason in `detail` when a step fails.
+- Put longer evidence in `content`: the input and output of a step, a log, the records it touched.
+- Use `skipped` for a step that was not needed, so the list keeps the same length on every run.
+- Call `announce` when a step finishes or fails if the change should be read out.
+
+### Don't
+
+- Don't use it for steps a person clicks between; it has no current-step state or navigation.
+- Don't mark more than one step `running` unless the steps really run at once.
+- Don't put long text in `detail`; move it to `content`.
+- Don't remove a failed step from the list; show it as `error`.
+
 ## States
 
 | Status | Icon | Label |

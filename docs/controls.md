@@ -23,6 +23,28 @@ A short row of options where one is chosen. A near-black thumb (`selected`) sits
 | Unavailable | `disabled` dims the option to 45% and the arrow keys skip it |
 | Narrow screens | The control scrolls sideways inside its own box |
 
+### When to use
+
+- Use a segmented switch to filter or group one view by one of two to five short options, such as Status, Group by or Period.
+- Use [tabs](#tabs) instead when the choice changes which section of a page or card shows.
+- Use a [select](#select) instead when the options do not fit in one row or their labels are long.
+- Use a [switch](#switch) instead for one on/off setting.
+
+### Do
+
+- Give the control a name with `label` ("Group by").
+- Keep each label to one or two words; the options share the width evenly.
+- Use `count` for the number of records behind each option.
+- Mark an option that does not apply right now with `disabled` instead of removing it, so the others keep their places.
+- Use `size="sm"` in a card header or a dense toolbar.
+
+### Don't
+
+- Don't use it for actions: every option is a state, and one is always chosen.
+- Don't put more than five options in it; on a narrow screen the extra ones scroll out of sight.
+- Don't keep the default `activation="auto"` when choosing an option navigates or loads slowly; use `activation="manual"`.
+- Don't show the chosen option by color alone; the thumb and the heavier weight carry it.
+
 ## Two meanings, two roles
 
 | Use | Prop | Announced as |
@@ -31,6 +53,37 @@ A short row of options where one is chosen. A near-black thumb (`selected`) sits
 | Change which section of the page shows (the tabs of a page or a card) | `kind="tab"` or `<Tabs>` | A set of tabs; one is selected |
 
 `Tabs` is a `Segmented` with `kind="tab"`.
+
+## Tabs
+
+`Tabs` switches which section of a page or card shows. It is a `Segmented` with `kind="tab"`: the same look, size and keyboard, announced as a tab list (`role="tablist"`). The panel under it swaps at once.
+
+```tsx
+<Tabs label="Invoice" value={tab} onChange={setTab} options={[
+  { value: 'details', label: 'Details' },
+  { value: 'payments', label: 'Payments', count: 3 },
+  { value: 'activity', label: 'Activity' },
+]} />
+```
+
+### When to use
+
+- Use tabs to switch between sections of one page or card that hold different content, such as Details, Payments and Activity.
+- Use a [segmented switch](#segmented-switch) instead when the options filter or group the same view.
+- Use separate pages in the navigation instead when each section is a destination of its own.
+
+### Do
+
+- Name the tab list with `label`.
+- Name each tab with a short noun for its section.
+- Use `activation="manual"` when choosing a tab navigates to another page, loads slowly or asks to confirm leaving.
+- Keep the previous panel's figures on screen while the next one loads ([Loading after a switch](#loading-after-a-switch)).
+
+### Don't
+
+- Don't animate the panel under the tabs: it swaps at once, with no slide and no height change.
+- Don't use tabs to filter a list; a segmented switch is announced as a group of choices, which is what a filter is.
+- Don't put a second row of tabs inside a tab panel.
 
 ## Keyboard
 
@@ -58,12 +111,7 @@ Code: `MonthTabs` (the control for a screen that shows one month), `SlideText` (
 <MonthTabs value={month} onChange={setMonth} />   // month is yyyy-MM
 ```
 
-```
-( ‹ )   November  2026 ⌄   ( › )   ● This month
- one soft pill, 32px (44px on a phone)
-```
-
-- **One pill.** The previous arrow, the month and year, and the next arrow sit in one soft tonal pill, so they read as one control. The month is semibold and the year is lighter. The label has a fixed width, so the pill never changes size when the month changes.
+- **One pill.** The previous arrow, the month and year, and the next arrow sit in one soft tonal pill, 32px high (44px on a phone), so they read as one control. A This month chip follows the pill. The month is semibold and the year is lighter. The label has a fixed width, so the pill never changes size when the month changes.
 - **Arrows** are round chips inside the pill (28px, 40px on a phone). On hover a chip rises to a white raised surface and its chevron moves 2px in its direction; on press it shrinks to 0.94. The next arrow is dimmed and says "No later month yet" when the next month would be in the future.
 - **The label** opens the month grid; while it is open the label is raised and its chevron is turned.
 - **This month** is a chip with an accent dot. It slides open beside the pill when you are away from the current month and slides shut when you are back (it is in the page at all times, folded to nothing, and unreachable by keyboard while folded).
@@ -73,9 +121,73 @@ Code: `MonthTabs` (the control for a screen that shows one month), `SlideText` (
 - **Announced:** a change of month is announced once and politely ("Showing June 2026").
 - **Sources:** header as the switcher with arrows for stepping ([SAP Fiori](https://www.sap.com/design-system/fiori-design-web/v1-96/ui-elements/date-picker/usage), [Digital.gov Malaysia](https://design.digital.gov.my/en/docs/design/date-picker)); a quiet unavailable state ([Uxcel](https://uxcel.com/lessons/pickers-285)); press to about 0.97, UI motion under 300ms, ease-out ([Emil Kowalski](https://emilkowal.ski/ui/7-practical-animation-tips)); a changing value that animates instead of swapping ([NumberFlow](https://github.com/barvian/number-flow), idea only).
 
+### When to use
+
+- Use the month picker on a screen that shows one month of data at a time, such as a monthly report of orders or revenue.
+- Use a [date range](#date-range) instead when the period can be any span of days, a quarter or a year.
+- Use a [date field](#date-field) instead to pick one day in a form.
+
+### Do
+
+- Pass the month as a `yyyy-MM` string in `value`.
+- Add `useMonthKeys` so `[`, `]` and `.` step the month from anywhere on the screen.
+- Place it in the page header or toolbar of the screen it scopes.
+- Keep the previous month's figures on screen while the next month loads.
+
+### Don't
+
+- Don't put the month in the Filters menu; it is the scope of the page, not a filter.
+- Don't put two month pickers on one screen; the step keys move one month.
+- Don't announce the change yourself; the control announces the new month once.
+
+## Slide text
+
+`SlideText` is text that slides when its value changes: the old text leaves toward the side you came from and the new text arrives from the side you are going to (170ms). `order` puts the values in order (a month number, a year), so a higher value slides in from the right. The month picker and the calendars use it for their titles. With reduced motion the text changes at once, and screen readers get the current text only.
+
+```tsx
+<SlideText value={format(date, 'MMMM')} order={date.getFullYear() * 12 + date.getMonth()} />
+```
+
+### When to use
+
+- Use slide text for a label that steps through ordered values, such as a month, a year or a page number, so the direction of the step is visible.
+- Use plain text instead for values that have no order, such as a name or a status.
+- Use the [month picker](#month-picker) instead of building a month stepper from slide text.
+
+### Do
+
+- Give `order` a number that rises with the value, such as `year * 12 + month` for a month across years.
+- Give the parent a fixed width, so the box does not grow while the two texts cross.
+- Slide only the part that changed: the month picker slides the year only when the year changes.
+
+### Don't
+
+- Don't use it for text that changes without a step from the person, such as a live count.
+- Don't use it for long text; it does not wrap.
+- Don't add an announcement for each step on top of it; the control that owns it announces the change.
+
 ## Date field
 
 `DateInput`: a date field with the library's calendar instead of the browser's, with the same `value` (yyyy-MM-dd, or '') and `onChange` as `<input type="date">` (`e.target.value`). `min` and `max` limit the days, `placeholder` is shown while it is empty ("Pick a date"), and `displayFormat` is the date-fns pattern of the date on the field (default `EEE, d MMM yyyy`). The calendar shows a month, Monday first, weekends tinted, today marked. Arrow keys move by day and week, Page Up and Page Down by month, Enter picks, Escape closes; the month name switches to a month and year view.
+
+### When to use
+
+- Use a date field to pick one day in a form or a filter panel, such as a due date or an invoice date.
+- Use a [date range](#date-range) instead for a start and an end date.
+- Use the [month picker](#month-picker) instead when a screen shows one month.
+
+### Do
+
+- Wrap it in `Field` with a label.
+- Set `min` and `max` when only some days are valid.
+- Keep the value as `yyyy-MM-dd`, or '' for no date, and read it from `e.target.value`.
+- Change `placeholder` to say what the date is for when "Pick a date" is not enough.
+
+### Don't
+
+- Don't use the browser's `<input type="date">`; its calendar and keyboard differ in each browser.
+- Don't use two date fields for a start and an end date.
+- Don't change `displayFormat` for one field only; dates read the same across the app.
 
 ## Date range
 
@@ -92,18 +204,28 @@ const range = useDateRange({ defaultPreset: 'lastMonth', onChange: (preset, [fro
 - **The calendar** shows two months side by side (one on a phone), Monday first, today marked. Above the months, **Start** and **End** show both dates and which one a click sets; either can be chosen there. It opens on Start, or on End when the start is set and the end is empty or the start is locked. A click with Start chosen sets the start day and moves on to End, and clears the end when it falls before the new start. A click with End chosen sets the end day; a day before the start becomes the new start, with the end still to be picked. The start and end are filled circles and the days between a soft band, which follows the pointer while a day is being picked. Each month turns on its own and the right one always stays after the left; a month's name opens a year of months to jump to. The footer says the range and its number of days, with Cancel and Apply; nothing changes until Apply, and Escape or a click outside leaves the range as it was.
 - **Keys:** the focus moves to the start day when the calendar opens, so Escape closes the calendar and not a form around it; arrow keys move by day and week, Page Up / Page Down by month (with Shift by year), Home / End to the start and end of the week, and Enter or Space picks the day.
 
+### When to use
+
+- Use `DateRangeControl` for the period a page or panel shows when it is not always one calendar month, with presets such as Last quarter or This year.
+- Use `DateRangeField` for the start and end dates of a record in a form or a filter panel.
+- Use the [month picker](#month-picker) instead when the screen always shows one month, and a [date field](#date-field) for one day.
+
+### Do
+
+- Set `defaultPreset` to the period most people need, and `startMonth` when the year is a fiscal year.
+- Keep the choice through `onChange`, for example in the page address, so a reload shows the same period.
+- Add `useRangeKeys(range)` on a page whose content follows the range.
+- Use `endOptional` for a record that can have no end date, and `startLocked` for one that has already started.
+
+### Don't
+
+- Don't use two date fields for a start and an end date.
+- Don't put the page's period in the Filters menu; it is the scope of the page.
+- Don't repeat the dates in a label beside `DateRangeControl`; the button already says the preset and the dates.
+
 ## Dropdown (Select and MultiSelect)
 
 Code: `Select` in `ui.tsx` (a drop-in for a native select), `MultiSelect.tsx` (the same list with checkboxes) and the `.list-in` motion in `base.css`.
-
-```
- All regions                  ⌄      32px field, same box as a text field
-╭──────────────────────────────╮     soft ring and shadow, no hard outline
-│ ⌕ Search                     │     search as a soft field (long lists)
-│ ◉ All regions                │     selected: filled accent mark, the check draws in
-│ ▌○ North America       NA    │     one highlight bar slides to the option under the pointer
-╰──────────────────────────────╯
-```
 
 ```tsx
 <Select aria-label="Region" value={region} onChange={(e) => setRegion(e.target.value)}>
@@ -116,12 +238,90 @@ Code: `Select` in `ui.tsx` (a drop-in for a native select), `MultiSelect.tsx` (t
 ```
 
 - **Options.** `<option>` and `<optgroup>` children, as for a native select. On an option, `data-hint` adds a short muted code on the right (searched too), `data-placeholder` marks a "nothing chosen" option (shown muted), `data-person` shows an avatar (the value is the photo address, '' for none) and `title` is its hover text. On the field, `placeholder` shows while no option matches the value, `searchable` always shows the search box (lists of more than eight options get one anyway), `allowCustom` offers what was typed as a value of its own ("Use …"), `autoOpen` opens the list when the control appears and `onClose` is called when it closes.
-- **Field.** A soft filled field (no border at rest, the same fill as the month pill) with the value in medium weight and a small raised chip on the right that holds the chevron. On hover the fill deepens; when open or focused the field turns white with the accent ring, and the chip turns soft accent and its chevron turns over. A press shrinks the field very slightly (0.99). A short hint (10 characters or fewer) is a small raised chip on the field. Text fields, date fields and the multi-select use the same filled field, so they match when side by side. The title of a field sits above it (`Field`).
+- **Field.** A soft filled field, 32px high like a text field (no border at rest, the same fill as the month pill), with the value in medium weight and a small raised chip on the right that holds the chevron. On hover the fill deepens; when open or focused the field turns white with the accent ring, and the chip turns soft accent and its chevron turns over. A press shrinks the field very slightly (0.99). A short hint (10 characters or fewer) is a small raised chip on the field. Text fields, date fields and the multi-select use the same filled field, so they match when side by side. The title of a field sits above it (`Field`).
 - **List.** A 16px-corner panel with a soft ring and shadow, at least as wide as the field (180px, or 320px when options have hints or long names), up to 300px tall, a search field for long lists, group headings in sentence case, options 40px high (44px on a phone). It opens upward when there is little room below. Each option starts with a round mark: empty for the others, filled accent with a check that draws in for the chosen one, whose name is medium weight; a hint on the right is a small chip. The design was chosen by trying three (a raised field with a leading icon, this filled field, and a rich field with tiles) side by side.
 - **Motion.** The list opens from the edge of its field with a short scale (160ms, ease-out; from the bottom edge when it opens upward) and closes faster (110ms). One highlight bar slides (120ms) to the option under the pointer or the arrow keys; it is placed without a slide when the list opens. With reduced motion everything is instant.
 - **Keyboard.** Enter or Space opens a closed list; ↓ and ↑ do not, so in a panel they move on to the next control. Open: arrows move, Enter picks, Escape closes only the list, Tab closes it and moves on. In a list without a search field, Home and End jump to the first and last option and typing letters jumps to the option that starts with them (a pause starts over); on a closed field without a search box, typing a letter picks the next option starting with it, as a native select does. On a field with a search box, typing a letter opens the list with the letter in the box.
 - **MultiSelect** takes `label`, `allLabel` (what an empty choice is called, "All regions"), `options` (`{ id, label, code, person }`), `value`, `onChange`, `width` and `compact` (the label is not shown above the button but stays its name). An empty choice means all. Opening puts the focus in the search box; ↓ and ↑ move between the box and the options, Home and End go to the first and last option, Space or Enter ticks, a letter goes back to the box, Escape and Tab close it with the focus on the button, and Delete or Backspace on the button clears the choice.
 - **Why a custom list.** It has search, hints and groups that a native select cannot show; its keyboard behavior matches a native select ([Baymard](https://baymard.com/research-articles/custom-dropdowns-cause-issues), [a benchmark from Radix, WAI-ARIA and shadcn/ui](https://cdn.jsdelivr.net/npm/@hegemonart/get-design-done@1.60.4/reference/components/select-combobox.md)). A list grows from its field, not from its center ([Emil Kowalski](https://emilkowal.ski/ui/origin-aware-animations)); dropdowns take 150 to 250ms ([Kowalski](https://emilkowal.ski/ui/7-practical-animation-tips)). The sliding highlight is a design choice; no source was found for it.
+
+## Select
+
+`Select` picks one value from a list. It takes `<option>` and `<optgroup>` children and the same `value` and `onChange` as a native select; its field, list, keyboard and motion are described under [Dropdown](#dropdown-select-and-multiselect).
+
+### When to use
+
+- Use a select to pick one value from more options than fit in a row, such as a region, a customer or a status in a form or a filter panel.
+- Use a [segmented switch](#segmented-switch) instead for two to five short options that should all stay visible.
+- Use a [multi-select](#multi-select) instead when several values can be chosen.
+
+### Do
+
+- Give it a name: wrap it in `Field` with a label, or pass `aria-label`.
+- Start with an option for no choice ("All regions"), marked `data-placeholder` when it means nothing is chosen.
+- Group a long list with `<optgroup>`, and add `data-hint` for a short code people search by.
+- Use `allowCustom` only where a value outside the list is valid.
+
+### Don't
+
+- Don't use a native `<select>` beside it; the two look and behave differently.
+- Don't set `searchable` on a short list; a list of more than eight options gets a search box anyway.
+- Don't use it to run actions; a select holds a value.
+
+## Multi-select
+
+`MultiSelect` picks several values from a list with check boxes and a search box. An empty choice means all; the button says `allLabel` then. Its props and keyboard are described under [Dropdown](#dropdown-select-and-multiselect).
+
+```tsx
+<MultiSelect label="Teams" allLabel="All teams" options={teams} value={chosen} onChange={setChosen} />
+```
+
+### When to use
+
+- Use a multi-select to pick several values from a list, such as the teams or regions a report covers.
+- Use a [select](#select) instead when only one value can be chosen.
+- Use [checkboxes](#checkbox) instead for a few options that should all stay visible in a form.
+
+### Do
+
+- Name the empty choice with `allLabel` ("All teams"), since an empty choice means all.
+- Pass `compact` in a toolbar, where the label above the button would take too much room.
+- Give options a `code` when people know them by a short code, and `person` for a list of people.
+
+### Don't
+
+- Don't add an "All" option to `options`; clearing the choice already means all.
+- Don't use it for a list of two or three options; show checkboxes instead.
+- Don't hide the label: with `compact` it still names the button for screen readers, so keep it meaningful.
+
+## Search, filter and sort
+
+The toolbar of a list holds the controls that narrow and order it, always in the same places:
+
+1. The [search bar](#search-bar) at the left.
+2. At the right, [Filters](#filters) (`FiltersMenu`), then [Sort & group](#sort-and-group-panel) (`SortGroup`) where the list has an order and grouping, then Columns on a table.
+3. Under the toolbar, the filters that are on, as chips (`FilterChips`).
+
+Export is not in the toolbar; it is in the page header. Each button opens a [toolbar popover](#toolbar-popover) under itself. `/` focuses the search, F opens Filters, and Escape clears the filters when no panel is open.
+
+### When to use
+
+- Use this toolbar above every list or table that people search, filter or reorder.
+- Use the search bar alone when typing is the only way to narrow the list.
+- Use a [segmented switch](#segmented-switch) or the page's scope controls (month, date range) instead for a choice of view or period; those are not filters.
+
+### Do
+
+- Keep the order: search at the left, then Filters, Sort & group and Columns at the right.
+- Pass `count` to the search bar and `summary` to the filters, so people see how many records are left.
+- Show the filters that are on as chips under the toolbar, with Clear all.
+- Pass `isDefault` to `SortGroup`, so its button shows a dot while the view is not the default one.
+
+### Don't
+
+- Don't draw filter fields loose in the toolbar; give them to `FiltersMenu`.
+- Don't put Export, the month or the team in the toolbar's filters.
+- Don't open a toolbar panel as a dialog in the middle of the page or as a block that pushes the list down.
 
 ## Search bar
 
@@ -131,12 +331,7 @@ Code: `SearchInput` in `ui.tsx`, for every list that filters by typing. `DataTab
 <SearchInput value={q} onChange={setQ} searches={['people', 'teams', 'roles']} count={{ shown: 2, total: 9 }} />
 ```
 
-```
-rest:   ( ⌕ Search people      / )          a filled pill, 32px (44px on a phone)
-used:   ( ⌕ ri            2 of 9  ✕ )      grows to at least 18rem, white, accent ring
-```
-
-- **A pill that opens up.** At rest it is a filled pill (11rem, or the `w-*` class given) with a magnifier and a `/` hint. While it is used (focused, or holding text) it grows to at least 18rem, turns white and takes the accent ring, and the magnifier turns accent. The width grows over the neighbors (it is laid over them, not in the row), so nothing moves; `grow` says which side it grows toward (`left` for a field at the right end of a row). On a phone it is the full width.
+- **A pill that opens up.** At rest it is a filled pill, 32px high (44px on a phone), 11rem wide (or the `w-*` class given), with a magnifier and a `/` hint. While it is used (focused, or holding text) it grows to at least 18rem, turns white and takes the accent ring, and the magnifier turns accent. The width grows over the neighbors (it is laid over them, not in the row), so nothing moves; `grow` says which side it grows toward (`left` for a field at the right end of a row). On a phone it is the full width.
 - **Right side.** While empty: the `/` hint (it goes away on focus, and on a phone; `shortcut={false}` removes it and the key). With text: the number of matches (`2 of 9`, when the list passes `count`) and a clear button, both popping in.
 - **It says what it searches.** A field that searches several things (`searches`) reads "Search people" while idle and empty, with the word rising to the next one every 2.6 seconds; focused, it lists them all ("Search people, teams, roles"), and with more than three it grows to 22rem. The word stops changing while the field is focused, hovered or has text, and never changes with reduced motion (it then lists them all). The accessible name lists them too ("Search people, teams and roles", or `label`). The screen decides what is searched; the field only names it.
 - **Keys.** `/` focuses the field from anywhere on the page, unless another field or a dialog has the focus. Enter leaves the field with the text kept. Escape clears the text; a second Escape leaves the field. The list filters as you type, with no delay.
@@ -148,6 +343,25 @@ used:   ( ⌕ ri            2 of 9  ✕ )      grows to at least 18rem, white, a
   - The clear button's cross turns a quarter on hover and shrinks on press.
 - **Reduced motion:** the growth, the tilt, the shake and the pop-ins are all instant.
 - **Sources:** a magnifier, the text and a clear button ([Visa](https://design.visa.com/patterns/search)); a shortcut hint only while the field is empty and unfocused ([PostHog](https://posthog.com/components/ui/search-input)); a clear button only when there is text, instant filtering ([eBay](https://opensource.ebay.com/evo-web/components/filter-input/css)); a leading magnifier says what the field is ([Apple](https://developer.apple.com/design/human-interface-guidelines/search-fields.md)); the field should look like a real input ([Baymard](https://baymard.com/blog/search-bar-ui)). Chosen from three designs compared side by side.
+
+### When to use
+
+- Use the search bar at the left of the toolbar of any list that filters by typing.
+- Use `searches` when the field searches several things, so it says what it searches.
+- Use [Filters](#filters) instead to narrow a list by a field's value, such as a status or a region.
+
+### Do
+
+- Pass `count` so the field shows how many records match ("2 of 9").
+- Use `grow="left"` for a field at the right end of a row, so it grows over its neighbors toward the left.
+- Filter the list as the person types, with no delay and no search button.
+- Pass `label` when the generated name ("Search people, teams and roles") does not fit the screen.
+
+### Don't
+
+- Don't put more than one search bar on a page that keeps the `/` shortcut; pass `shortcut={false}` to the others.
+- Don't put a separate search button or label beside it; the magnifier says what the field is.
+- Don't use it for a value in a form; use a [text input](#text-input).
 
 ## Sort and group panel
 
@@ -167,15 +381,12 @@ Code: `SortGroup` in `SortGroup.tsx`.
 />
 ```
 
-```
-Sort                        [↓][↑]     direction, with the order in words below
-( Name ) ( Total ) ( Last order ) ...  sort chips
-A to Z
-Group by
-[ None ] [ Status ] [ Region ]         tiles with icons
-Fold all  Unfold all                   only while grouped
-Reset                         [ Done ]
-```
+The panel holds, from top to bottom:
+
+1. **Sort**, with the direction switch on its right, the sort chips, and the order in words under them ("A to Z").
+2. **Group by**, with a tile and an icon for each grouping.
+3. **Fold all** and **Unfold all**, only while grouped.
+4. **Reset** at the left and **Done** at the right.
 
 - **It stays open** while you change things and the list follows at once, so a change can be seen and undone without reopening a menu. Done, Escape (the focus goes back to the button) or a click outside closes it.
 - **The button** has the secondary look; it turns soft accent while open, and a small dot on its corner shows the view is not the default one (`isDefault`). Reset is off while it is.
@@ -191,6 +402,25 @@ Reset                         [ Done ]
   - With reduced motion all of it is instant.
 - **Drawn on the page body**, so a card that clips its content does not cut it; the width is 304px, or the screen width less a margin on a phone, where chips and tiles are taller.
 - **Why a panel, not a menu.** Sorting and grouping are three independent choices; a one-click menu closes after each and cannot show the direction. Chosen from three designs (a restyled menu, this panel, an always-visible bar) compared side by side.
+
+### When to use
+
+- Use the sort and group panel in the toolbar of a list that people reorder or split into groups.
+- Leave it out when the list has one fixed order and no grouping.
+- Use a [segmented switch](#segmented-switch) instead when grouping is the main choice of the view and should stay visible.
+
+### Do
+
+- Give each sort an `order` in words ("Largest first", "A to Z"), not "ascending" and "descending".
+- Pass `isDefault` and `onReset`, so the button shows when the view has changed and Reset puts it back.
+- Pass `sections` while grouped, so Fold all and Unfold all appear.
+- Give each group tile an `icon` that says what it groups by.
+
+### Don't
+
+- Don't close the panel after each change; it stays open so a change can be seen and undone.
+- Don't put filters in it; they belong in the Filters menu.
+- Don't offer a grouping that leaves every record in its own group.
 
 ## Filters
 
@@ -216,15 +446,7 @@ const fields: FilterField[] = [
 <FilterChips fields={fields} />
 ```
 
-```
-[ ⚟ Filters 2 ]                            the button: animated icon, count of filters on
-╭ Filters
-│ Status   ( All 42 ) ( Open 9 ) ( Paid 33 )     one soft shape slides to the chosen pill
-│ Customer [ All customers           ⌄ ]
-│ Region   [ All regions             ⌄ ]
-╰ Showing 9 of 42 invoices              Clear all  [ Done ]
-( Status: Open ✕ ) ( Customer: Northwind ✕ )   ↺ Clear all     shown under the toolbar
-```
+The parts are the Filters button with the count of filters on; the panel with a title, one labeled row per field and a footer with the summary ("Showing 9 of 42 invoices"), Clear all and Done; and, under the toolbar, a chip for each filter that is on ("Status: Open") with Clear all.
 
 - **The panel is a popover** under the button, the same `Popover` as Sort & group (see Toolbar popover below): a title, the labeled rows, the footer and Done. Its rows rise in one after another each time it opens. It is shut at first, also when filters are on; the chips say what is on. `open` and `onOpenChange` let the page open it (from a key).
 - **A fixed frame.** The panel has a fixed height (`height`, default 520px, less on a short screen) and width (`width`, default 400px), and never changes size when its content changes. The title is a fixed header, the fields scroll in the middle, and the footer (`summary`, Clear all and Done) is fixed at the bottom.
@@ -239,6 +461,27 @@ const fields: FilterField[] = [
 
 **Not filters, so not in the menu:** the scope of a page (month, team, account, year), a switch of view (Week, Month; Chart, Table), and the fields of a form or dialog. A search-only toolbar stays a search box.
 
+### When to use
+
+- Use filters to narrow a list by the values of its fields, such as status, customer or region.
+- Use the [search bar](#search-bar) instead to narrow it by typed text.
+- Use the page's scope controls (month, date range, team) or a [segmented switch](#segmented-switch) instead for the scope of a page or a switch of view.
+
+### Do
+
+- Give `FiltersMenu` the list of fields and let it draw the button, the panel and the footer.
+- Pass the same fields to `FilterChips`, so what is on shows under the toolbar.
+- Pick the field `kind` by the choice: `pills` for a few exclusive values with counts, `select` for a longer list, `multi` when several values can be on.
+- Pass `summary` with the number of records shown ("Showing 9 of 42 invoices").
+- Name the empty value with `any` ("All customers").
+
+### Don't
+
+- Don't draw filter fields loose in the toolbar.
+- Don't put the fields of a form or dialog in a filters panel.
+- Don't put the scope of the page (month, team, year) or a switch of view in the menu.
+- Don't open the panel on its own when filters are on; the chips say what is on.
+
 ## Toolbar popover
 
 Code: `Popover` in `Popover.tsx` (`open`, `onClose`, `anchor`, `label`, `width`, `padded`, `height`), used by Sort & group, Filters, the date range and the data table's Columns and Density panels (`PanelButton`).
@@ -251,11 +494,144 @@ Code: `Popover` in `Popover.tsx` (`open`, `onClose`, `anchor`, `label`, `width`,
 
 ## Form fields
 
-- **`Input` and `Textarea`:** the filled field (32px tall for `Input`), white with the accent ring on focus. `Textarea autosize` grows with its text from `rows` lines to `maxRows` (8), then scrolls. A number field under the mouse wheel lets the page scroll instead of changing its value; number fields have no spin arrows.
 - **`Field`:** `label`, the control, then either `error` (red, `role="alert"`, says how to fix it) or `hint`. `optional` adds "(optional)" after the label; required fields carry no marker.
-- **`FileInput`:** a drop area ("Choose a file or drag it here") with `accept`, `file`, `onChange` and `disabled`. Once a file is chosen it shows the name and size with Change and a remove button. A dropped file of another type is refused with a message.
-- **`ColorInput`:** `label`, `value` (#RRGGBB), `onChange` and `hint`: twelve preset swatches (`PRESET_COLORS`) and a hex field; a typed value is applied once it is a full #RRGGBB.
-- **Checkboxes and radio buttons:** native inputs are drawn 16px with a visible edge (`field-strong`) and the accent fill when checked (`base.css`). `CheckBox` is a three-state box (`indeterminate`) and `Switch` an on/off switch, both from the data table's parts.
+- **The controls:** [text input](#text-input) (`Input`, `Textarea`), [select](#select), [multi-select](#multi-select), [date field](#date-field), [date range](#date-range), [checkbox](#checkbox), [switch](#switch), [file input](#file-input) and [color input](#color-input). They share the filled field, so they match when side by side.
+
+## Text input
+
+`Input` and `Textarea` are the text fields of a form, with the same props as a native `<input>` and `<textarea>`. Both are the filled field (32px tall for `Input`), white with the accent ring on focus. `Textarea autosize` grows with its text from `rows` lines to `maxRows` (8), then scrolls. A number field under the mouse wheel lets the page scroll instead of changing its value; number fields have no spin arrows.
+
+```tsx
+<Field label="Order name" error={nameError}>
+  <Input value={name} onChange={(e) => setName(e.target.value)} />
+</Field>
+<Field label="Notes" optional>
+  <Textarea autosize rows={2} value={notes} onChange={(e) => setNotes(e.target.value)} />
+</Field>
+```
+
+### When to use
+
+- Use `Input` for a short value on one line, such as a name, an amount or an email address, and `Textarea` for text that can run to several lines.
+- Use a [select](#select) instead when the value comes from a known list.
+- Use the [search bar](#search-bar) instead to filter a list by typing, and a [date field](#date-field) for a date.
+
+### Do
+
+- Wrap each field in `Field` with a label; mark the fields that can be left empty with `optional`.
+- Say how to fix a wrong value in `error` ("Enter an amount above 0"), not only that it is wrong.
+- Use `autosize` on a `Textarea` whose length varies, and `maxRows` to cap it.
+- Set `type` (`number`, `email`) so phones show the matching keyboard.
+
+### Don't
+
+- Don't use the placeholder as the label; it disappears once the person types.
+- Don't mark required fields with an asterisk; required fields carry no marker.
+- Don't show `hint` and `error` together; the error replaces the hint.
+
+## Checkbox
+
+Native checkboxes and radio buttons are drawn 16px with a visible edge (`field-strong`) and the accent fill when checked (`base.css`). `CheckBox` (`checked`, `indeterminate`, `onChange`, `label`) is a three-state box from the data table's parts: the check draws in, and the box shrinks on press. `onChange` also says whether Shift was held, for selecting a run of rows.
+
+```tsx
+<CheckBox label="Select all orders" checked={all} indeterminate={some && !all} onChange={(next) => selectAll(next)} />
+```
+
+### When to use
+
+- Use a checkbox for a choice that is applied with the rest of a form, or to select rows in a list.
+- Use `CheckBox` with `indeterminate` for a box that stands for a group where only some items are selected.
+- Use a [switch](#switch) instead for a setting that takes effect at once, and a [segmented switch](#segmented-switch) or radio buttons for one choice of several.
+
+### Do
+
+- Give every box a name: a native box inside a `<label>` with its text, or `label` on `CheckBox`.
+- Word the label so ticked means yes ("Send a copy by email").
+- Use `indeterminate` on a select-all box while only some rows are selected.
+
+### Don't
+
+- Don't use a checkbox to run an action at once; use a switch or a button.
+- Don't use a single checkbox for two opposite labels; it reads as yes or no.
+- Don't draw your own box; use a native checkbox or `CheckBox`.
+
+## Switch
+
+`Switch` (`on`, `onChange`, `label`, `disabled`) is a small on/off switch from the data table's parts. Its knob slides with a small overshoot, and it is announced as a switch (`role="switch"`).
+
+```tsx
+<Switch label="Show archived records" on={archived} onChange={setArchived} />
+```
+
+### When to use
+
+- Use a switch for one setting that takes effect as soon as it is changed, such as showing archived records or a column.
+- Use a [checkbox](#checkbox) instead for a choice that is applied with a Save button.
+- Use a [segmented switch](#segmented-switch) instead when the two states have their own names, such as Chart and Table.
+
+### Do
+
+- Give it a `label` that names the setting, not the action ("Email reminders", not "Turn on email reminders").
+- Place the visible label beside the switch, at its left.
+- Apply the change at once, and show the result where the person can see it.
+- Use `disabled` when the setting does not apply, and say why nearby.
+
+### Don't
+
+- Don't use a switch inside a form that needs Save; use a checkbox.
+- Don't use a switch for a choice that needs confirming; changing it should not open a dialog.
+- Don't change the label with the state ("On", "Off"); the switch shows the state.
+
+## File input
+
+`FileInput` is a drop area ("Choose a file or drag it here") with `accept`, `file`, `onChange` and `disabled`. Once a file is chosen it shows the name and size with Change and a remove button. A dropped file of another type is refused with a message.
+
+```tsx
+<FileInput accept=".csv,.xlsx" file={file} onChange={setFile} />
+```
+
+### When to use
+
+- Use a file input to choose one file in a form, such as a spreadsheet of orders to import.
+- Use a button that opens the file chooser instead when the file is sent at once with no form around it.
+- Use a [text input](#text-input) instead when the content can be pasted as text.
+
+### Do
+
+- Set `accept` to the file types the next step can read (".csv,.xlsx").
+- Wrap it in `Field` with a label, and say the accepted types and size limit in `hint`.
+- Check the file's content after it is chosen and show a problem with `error` on the `Field`.
+
+### Don't
+
+- Don't leave `accept` empty when only some types work; a wrong file is then caught only later.
+- Don't start an upload or import the moment a file is chosen inside a form; wait for the form's button.
+- Don't use it for several files; it holds one file.
+
+## Color input
+
+`ColorInput` (`label`, `value` as #RRGGBB, `onChange`, `hint`) picks a color in the app's style instead of the browser's color picker: twelve preset swatches (`PRESET_COLORS`) and a hex field. A typed value is applied once it is a full #RRGGBB.
+
+```tsx
+<ColorInput label="Tag color" value={color} onChange={setColor} />
+```
+
+### When to use
+
+- Use a color input to choose the color of something people name themselves, such as a tag, a team or a project.
+- Use a [select](#select) or a [segmented switch](#segmented-switch) instead when the colors stand for fixed meanings, such as statuses.
+
+### Do
+
+- Start new items on one of the preset swatches, so most colors come from the same set.
+- Store the value as #RRGGBB, the format `value` and `onChange` use.
+- Use `hint` to say where the color shows ("Used for the tag and its dot").
+
+### Don't
+
+- Don't use the browser's `<input type="color">`; its picker differs in each browser.
+- Don't let a color carry meaning on its own; show the name beside it.
+- Don't offer a color input for status or chart colors; those come from the tokens.
 
 ## Loading after a switch
 

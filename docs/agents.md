@@ -2,6 +2,31 @@
 
 How an agent that speaks the AG-UI protocol is connected to the page, and how it shows Drawing Book components in its replies. Defined in the separate entry `drawingbook-react/ag-ui` (`src/ag-ui.ts`, with the parts in `src/ag-ui/`).
 
+## Usage
+
+`AgentChat` is a conversation with an AG-UI agent whose replies can include Drawing Book components: figures, tables, records, notices and questions. `useAgent` and the parts behind it build other layouts.
+
+### When to use
+
+- Use `AgentChat` when a person asks an agent about the app's data and the answers are best shown as figures, tables or records rather than text alone.
+- Use `useAgent` with `ToolCallView` instead when the conversation needs another layout, such as one answer in a card on a dashboard.
+- Use a `FollowScroll` of `Entry`s with a `SubmitField` ([feeds.md](feeds.md)) instead when the messages come from people or from a backend that does not speak AG-UI.
+
+### Do
+
+- Create one agent per conversation outside the component, so its messages survive renders and a closed panel.
+- Give `AgentChat` a height: `flex-1` in a flex column, or a fixed height such as `h-[36rem]`.
+- Offer two to four `suggestions` that match what the page shows, written as the person would ask them.
+- Pass `context` with what the person is looking at, such as the current page or the selected record.
+- Offer only the catalog tools the page needs.
+
+### Don't
+
+- Don't create a new agent on every render; each new agent starts an empty conversation.
+- Don't move the field above the conversation; keep it at the bottom with the newest content next to it.
+- Don't draw the agent's answers with your own markup when a catalog tool shows the same data.
+- Don't show two conversations side by side; key one `AgentChat` by the chosen conversation and switch with a list, `Tabs` or a `Select`.
+
 ## Setup
 
 AG-UI is an open protocol between an agent and the app a person uses: the agent sends a stream of events (text, tool calls, activities, state), and the app sends messages and the tools it offers. The entry takes an agent from `@ag-ui/client`; it needs nothing else from the AG-UI packages at run time.
@@ -122,6 +147,27 @@ export function Assistant() {
 
 `render` gets the arguments and a context: `partial` (arguments still arriving), `result` (the answer already sent, for a tool that asks), `respond` (sends the answer), `send` (sends a message as the person) and `stale` (the person has written since the call). Set `interactive: true` on a tool that asks. Write the description for the model: what the tool shows, when to use it and, for a tool that asks, what the result looks like.
 
+### When to use
+
+- Use a catalog tool when the agent should show data as a component, such as a table of orders or a revenue trend, or ask the person a question with fixed answers.
+- Use an activity instead for progress the person follows but the agent does not need back, such as a plan or a search.
+- Use plain text in the reply instead for an explanation or a short answer that needs no structure.
+
+### Do
+
+- Write each description for the model: what the tool shows, when to use it and, for a tool that asks, the shape of the result.
+- Set `interactive: true` on a tool that asks, and send the answer with `respond`.
+- Draw partial arguments: check each field before using it, and return `null` until the component has what it needs.
+- Give every entry an `example` that fits its schema, for galleries, docs and tests.
+- Lock a question once `result` is set, and show the answer in it.
+
+### Don't
+
+- Don't send the whole default catalog when the page needs a few tools; pass only those, such as `[showStats, showTable, askOptions]`.
+- Don't write loose schemas; strict parameters let `checkSchema` reject arguments that do not fit.
+- Don't give links that are not app paths (starting with `/`) or https addresses; they are not drawn.
+- Don't put more than one primary action in `show_actions`.
+
 ## Activities
 
 An activity is structured progress the agent sends for the person only; it is never sent back to the agent. The renderer is chosen by `activityType`:
@@ -132,6 +178,25 @@ An activity is structured progress the agent sends for the person only; it is ne
 | `SEARCH` | `{ query, status?, results?: [{ title, url, snippet? }] }` | One step, with the results in a `LinkList` under it |
 
 Another type is shown as its JSON. Add renderers with `activities={{ ...defaultActivities, IMPORT: (content) => <ImportProgress content={content} /> }}`.
+
+### When to use
+
+- Use an activity for progress the agent reports while it works, such as the steps of a plan or a search and its results.
+- Use a catalog tool instead when the agent needs a result back, or when the content is part of the answer.
+- Use `STATE_SNAPSHOT` and `STATE_DELTA` instead for data the app reads from `view.state` and does not draw.
+
+### Do
+
+- Send `ACTIVITY_DELTA` patches as steps change, so the same `StepList` updates in place.
+- Use the step statuses the renderers know: `pending`, `running`, `done`, `error` and `skipped`.
+- Spread `defaultActivities` when adding a renderer, so `PLAN` and `SEARCH` still draw.
+- Write a renderer that accepts partial content, since deltas can arrive before every field is set.
+
+### Don't
+
+- Don't expect the agent to see an activity; it is never sent back.
+- Don't send an `activityType` that has no renderer; it shows as raw JSON.
+- Don't use a plan to report what is already shown as a tool call step; each tool call has its own step.
 
 ## Building another layout
 
@@ -146,6 +211,25 @@ const { view, send, stop, retry, respond } = useAgent(agent, { catalog, context:
 - `ToolCallView` draws one tool call through the catalog.
 
 `agentReducer` is the pure function behind the hook: it turns AG-UI events into the view, so a recorded run or a test can be replayed without an agent.
+
+### When to use
+
+- Use `useAgent` and the parts when the conversation sits somewhere `AgentChat` does not fit, such as one answer in a dashboard card.
+- Use `AgentChat` instead for a full conversation, in the page, an inline `SidePanel` or a sheet ([Layouts](#layouts)).
+- Use `agentReducer` by itself to replay a recorded run in a test or a gallery, with no agent.
+
+### Do
+
+- Draw tool calls with `ToolCallView`, so they go through the catalog and its schema checks.
+- Disable sending while `view.running` is true, and offer a stop button that calls `stop`.
+- Show `view.error` with a way to call `retry`.
+- Keep the field at the bottom and the newest content next to it.
+
+### Don't
+
+- Don't parse AG-UI events yourself; read `view.items` and `view.steps`.
+- Don't leave out `send` and `stale` on `ToolCallView` when the catalog has suggested replies; without `send` the replies do nothing, and without `stale` they stay after the person writes.
+- Don't drop the conversation's `log` role and the authors' names when you draw the items yourself.
 
 ## Layouts
 

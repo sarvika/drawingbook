@@ -13,11 +13,26 @@ The steps of a multi-step flow, such as a form, a setup or a checkout: which are
 </Stepper>
 ```
 
-- Use it for 3 to 7 steps. With two steps a heading says enough; with more than seven, group related steps.
+### When to use
+
+- Use a stepper for a flow of 3 to 7 steps that a person goes through, such as a form, a setup or a checkout.
+- With two steps a heading says enough; with more than seven, group related steps.
+- Use a `StepList` instead for the steps of work that runs on its own, and `Tabs` for sections that can be visited in any order and do not depend on each other.
+
+### Do
+
 - Keep labels short: "Payment", not "Enter your payment details". A horizontal label stays on one line and is cut with an ellipsis when it does not fit.
-- Put longer descriptions, or the fields of each step, in a vertical stepper.
-- The stepper shows where the person is. The page still has its own Back and Continue buttons.
+- Put longer descriptions, or the fields of each step, in a vertical stepper (`orientation="vertical"`).
+- Keep the page's own Back and Continue buttons; the stepper shows where the person is.
 - Pass `onStepClick` when steps can be visited in any order, for example to go back and change an earlier step.
+- Give the stepper a `label` that names the flow ("New order").
+
+### Don't
+
+- Don't use `state` to mark steps as done; use it for a step that has a problem to fix.
+- Don't rely on the stepper as the only navigation of the flow.
+- Don't use `narrow="controls"` on a page that already has Back and Continue; use `label` or `none`.
+- Don't hide a step that is not available yet; mark it `disabled` so it can still be found and read.
 
 ## Parts
 

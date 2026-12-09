@@ -4,7 +4,10 @@ export interface NavItem {
   /** The address the item opens. */
   to: string
   label: string
-  icon: LucideIcon
+  /** Shown before the label. A page inside a group can do without one; the folded side menu then shows a dot. */
+  icon?: LucideIcon
+  /** More words the command palette matches, such as a description of the page. */
+  keywords?: string
   /** Active only on the exact path (otherwise also on sub-paths). */
   end?: boolean
   /** Label in the header navigation on phones, where the full label does not fit. */

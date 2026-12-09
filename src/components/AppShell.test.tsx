@@ -215,6 +215,29 @@ describe('AppShell with many pages', () => {
     expect(onSelect).toHaveBeenCalledOnce()
   })
 
+  it('matches the keywords of a page in the palette', () => {
+    const sections: NavSection[] = [{ heading: 'Work', items: [{ to: '/tasks', label: 'Tasks', icon: ListChecks, keywords: 'assignments due' }] }]
+    renderShell('/', { sections, layout: 'side' })
+
+    fireEvent.keyDown(window, { key: 'k', ctrlKey: true })
+    fireEvent.change(screen.getByRole('combobox'), { target: { value: 'assignments' } })
+
+    expect(screen.getByRole('option', { name: 'Tasks' })).toBeInTheDocument()
+  })
+
+  it('draws the controls of actions in the header bar', () => {
+    renderShell('/', { layout: 'header-side', actions: <button type="button">Theme</button> })
+
+    expect(within(screen.getAllByRole('banner')[0] as HTMLElement).getByRole('button', { name: 'Theme' })).toBeInTheDocument()
+  })
+
+  it('lists a page of a group without an icon', () => {
+    const sections: NavSection[] = [{ heading: 'Orders', items: [{ to: '/orders', label: 'Orders', icon: ShoppingCart, children: [{ to: '/orders', label: 'All orders', end: true }] }] }]
+    renderShell('/orders', { sections, layout: 'side' })
+
+    expect(within(screen.getByRole('navigation', { name: 'Main' })).getByRole('link', { name: 'All orders' })).toHaveAttribute('aria-current', 'page')
+  })
+
   it('opens the menu drawer on a phone, showing the brand in the bar', () => {
     renderShell()
     const open = screen.getByRole('button', { name: 'Open menu' })

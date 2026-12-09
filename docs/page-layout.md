@@ -2,19 +2,33 @@
 
 Every list page puts the same controls in the same three zones. A person who has used one list page finds everything on the next.
 
-```
-┌ Page header ───────────────────────────────────────────────────────────┐
-│ Title                                           [ Chart ] [ Export ]   │   zone 2
-│ description                                                            │
-│ [ ‹ November 2026 › ] [ All regions ⌄ ]                                │   zone 1
-└────────────────────────────────────────────────────────────────────────┘
-  (figures, if the page has them)
-┌ Card ──────────────────────────────────────────────────────────────────┐
-│ [ Search ]                     [ Filters ] [ Sort & group ] [ Columns ] │   zone 3
-│ ( Status: Open ✕ )                                                     │   chips
-│ rows …                                                                 │
-└────────────────────────────────────────────────────────────────────────┘
-```
+## Usage
+
+A list page has, from top to bottom:
+
+1. The page header: the title and description at the left, the page actions at the right (zone 2, such as Chart and Export), and the scope controls under the title (zone 1, such as the month and the region).
+2. The figures, if the page has them.
+3. The card: the toolbar (zone 3: Search at the left; Filters, Sort & group and Columns at the right), the filter chips under it, then the rows.
+
+### When to use
+
+- Use this layout for every page whose main content is a list or table of records.
+- Use the [dashboard](dashboard.md) pattern instead for a home page made of several cards with different jobs.
+- Use [List with a details pane](#list-with-a-details-pane) when people work through the items one at a time.
+
+### Do
+
+- Put controls that change the whole page (the month, the team, the region) in `PageHeader` `filters`.
+- Put actions on the whole page, every export included, in `PageHeader` `actions`.
+- Keep the toolbar order: Search at the left, then Filters, Sort & group and Columns at the right.
+- Show active filters as chips under the toolbar (`FilterChips`).
+
+### Don't
+
+- Don't put a dropdown or switch for filtering in the toolbar; it goes in Filters.
+- Don't put Export inside the table card.
+- Don't put the page's scope controls (the month, the team) in the card; they change more than the rows.
+- Don't move a control to another zone on one page; the exceptions below are the only ones.
 
 ## Zone 1: what the page is about (header, under the title, left)
 
@@ -48,15 +62,7 @@ A toolbar never holds a dropdown or a switch of its own for filtering; those go 
 
 ## List with a details pane
 
-A list where a person works through items one at a time (people, orders, requests) opens an item's details beside the list instead of on another page.
-
-```
-[‹ Nov 2026 ›] [All teams ⌄]                     [Search people] [Filters 1] [Sort & group]
-Person          Open items   Progress          Last updated
-Ada Lovelace   ● Overdue +2  ▬▬ 5 of 17 left   Yesterday, 3:02 PM
-...
-J K move  Esc close  ? shortcuts                                   ● High ◆ Medium ○ Low
-```
+A list where a person works through items one at a time (people, orders, requests) opens an item's details beside the list instead of on another page. The list card has the scope controls and the toolbar at the top, the table in the middle, and a hint bar at the foot with the keys at the left ("J K move", "Esc close", "? shortcuts") and the legend of the priority marks at the right.
 
 - **Cards.** With nothing open, the toolbar and the table are one card. With an item open, the list and the details are two cards, with space between them and no lines inside a card to split areas.
 - **Wide screens (1280px and up).** The table turns into a list of names about 18rem wide (the status dot, the avatar, the name and a second line; sections stay when the list is grouped), and the details take the rest of the row as a card of their own: `SidePanel` `mode="inline"`, which stays in view while the page scrolls. Escape, the close button or a click on the selected name brings the table back.

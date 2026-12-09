@@ -30,18 +30,16 @@ A table reads as dated when it has: a full grid of borders, zebra stripes on a s
 
 ## Anatomy of a list table
 
-```
-Customer · 9      Status            Paid               Last updated        (header: quiet, sentence case)
------------------------------------------------------------------------
-[avatar] Ada Lovelace   ● Overdue 2     ▬▬▬▬ 3 of 5 paid   Yesterday, 3:02 PM   →
-         Northwind Ltd
------------------------------------------------------------------------   (hairline)
-```
+A list table has a quiet sentence-case header, then rows separated by hairlines. A typical row, left to right: the name (an avatar, the name and a muted second line), the status (a dot with words and a count), a thin bar with its words ("3 of 5 paid"), the last change ("Yesterday, 3:02 PM") and the row action (an arrow button).
 
 - The first column is the row's name. It is the button or link that opens the record; the whole row may also open it (`onRowClick`).
 - The status dot takes the color of the most urgent state; the words say what it is.
 - Small marks (a check, a dot) come with words, not pills.
 - Columns that can go are the ones a person needs least; the name, the main figure and the action stay.
+
+## Table
+
+`Table` draws a plain list whose rows the page writes as `Tr` rows of `Td` cells. It has the hairline rows, the sticky headings, the sliding row highlight, sortable headings and lazy loading; search, column settings and selection are in `DataTable`.
 
 ```tsx
 <Table
@@ -60,7 +58,28 @@ Customer · 9      Status            Paid               Last updated        (hea
 </Table>
 ```
 
-`Table` props: `columns` (`label`, `align`, `className` for widths, `sortKey`), `sort` and `onSort` (the headings with a `sortKey` become `SortableTh` buttons), `lazy` (rows drawn at a time, with `LazyFooter`), `fixed` (column widths from the headings, not the content), `footer` (sticks to the bottom of the window under the table, such as `Pagination`) and `minWidth` (640 by default).
+`Table` props: `columns` (`label`, `align`, `className` for widths, `sortKey`), `sort` and `onSort` (the headings with a `sortKey` become `SortableTh` buttons), `lazy` (rows drawn at a time, with `LazyFooter`), `fixed` (column widths from the headings, not the content), `footer` (sticks to the bottom of the window under the table, such as `Pagination`) `minWidth` (640 by default) and `highlight` (on by default; `false` for a table that is read, not acted on, such as a list of props).
+
+### When to use
+
+- Use `Table` for a list of one kind of record that the page sorts itself and that needs no search, column settings or selection.
+- Use `DataTable` instead when the list needs search, hidden or reordered columns, ticked rows, sections, rows under a row or totals.
+- Use a list of `Person` rows or a `BarList` instead for a few items in a card, where column headings add nothing.
+
+### Do
+
+- Put the row's name in the first column, as the link or button that opens the record.
+- Set `align: 'right'` on columns of numbers, and `className="text-right"` on their `Td`; `Td` already sets tabular figures.
+- Give the row action an `aria-label` that names its row ("Open invoice INV-2041").
+- Pass `lazy` for a long list, so rows are drawn as the end comes near.
+- Use `fixed` with widths in `className` when a long value should not widen its column.
+
+### Don't
+
+- Don't center text or numbers.
+- Don't add borders between columns, zebra stripes or a hover color on `Tr`; the table draws the hairlines and the highlight.
+- Don't put a pill on every row; use a `Dot` with words for status.
+- Don't hide the row action until hover; it is faint at rest and always there.
 
 ## Narrowing and arranging
 
@@ -81,17 +100,34 @@ Two controls sit beside the search, because they do different jobs: **Filters** 
 - The current page is a soft accent button with `aria-current="page"`; the count is a polite live region.
 - Use paging when the server pages its list. Use loading more (`lazy`, `infinite`, `onLoadMore`) when people scan a list from the top.
 
+### When to use
+
+- Use `Pagination` when the server returns the list a page at a time and people jump to a part of it.
+- Use loading more instead (`Table` `lazy`, `DataTable` `infinite` or `onLoadMore`) when people scan the list from the top.
+- Use neither for a list short enough to show in full.
+
+### Do
+
+- Pass it as the table's `footer`, so it sticks to the bottom of the window while the table is in view.
+- Set `noun` to what the rows are ("orders", "people").
+- Offer `sizes` with `onPageSize` when people need more rows at once, such as 25, 50 and 100.
+- Go back to page 1 when a search, a filter or the sort changes.
+
+### Don't
+
+- Don't use `Pagination` and `lazy` or `infinite` on the same table.
+- Don't count pages from 0; `page` counts from 1.
+- Don't hide `Pagination` yourself for a short list; it shows nothing when the list fits on the smallest page size.
+
 ## The data table kit
 
-```
-[ ⌕ Search people ]  [ Filters ]                         [ Columns 1 ▾ ]
-☐  Name ↓           Code     Role         Team          ...   Orders   |        (sticky heading)
-☐  ▌ Aarav Mehta    P-0100   Admin        Sales         ...       96      Edit
-...                                                                        (infinite loading)
-   320 people                                                   41,810             (totals)
-Showing 40 of 320                                            ↓ Load 40 more
-2 selected  [Export] [Deactivate]  Select all 320  Cancel       ← replaces the toolbar when rows are ticked
-```
+With every part on, a `DataTable` has, from top to bottom:
+
+1. The toolbar: the search and Filters at the left, Columns at the right. When rows are ticked, the batch bar replaces it ("2 selected", the actions, Select all 320, Cancel).
+2. The column headings, which stick to the top of the window, with a check box column first.
+3. The rows, which load more as the end comes near.
+4. The totals row ("320 people", the sum of each column with a total).
+5. The status line ("Showing 40 of 320") with a "Load 40 more" button.
 
 ```tsx
 <DataTable
@@ -153,6 +189,27 @@ Tab to the table, then ↑ and ↓ move between rows (a long list loads more as 
 ### Why
 
 Toolbar above the table with a batch bar that replaces it, and a three-state header check box ([Carbon](https://carbondesignsystem.com/components/data-table/usage/)); row heights the user can change ([SAP Fiori](https://www.sap.com/design-system/btp/dna-design/floorplans/table/usage), [Dynatrace](https://developer.dynatrace.com/design/components/tables/DataTable/usage/), [Mirakl](https://design.mirakl.com/components/datatable)); at most three row actions and a menu for the rest ([SBB](https://digital.sbb.ch/en/design-system/lean/components/table)); more rows as you scroll for a long list, with a button as well ([NN/g](https://www.nngroup.com/articles/alternatives-pagination-listing-pages/), [Baymard](https://baymard.com/blog/external-load-more-vs-pagination-vs-infinite-scrolling)). No source was found for hiding columns; it is common practice. `infinite` and `lazy` load more in the browser over rows already received; a list of thousands of rows needs `onLoadMore` or `Pagination` with paging on the server.
+
+### When to use
+
+- Use `DataTable` for a list that needs one or more of its parts: search, column settings, density, selection with batch actions, sections, rows under a row, totals or loading more.
+- Use `Table` instead for a short plain list that needs none of them.
+- Use `onLoadMore` or `Pagination` instead of `infinite` when the list has thousands of rows and the server pages it.
+
+### Do
+
+- Turn on only the parts the screen needs; each one is a prop.
+- Give the table a `label`; it names the grid for screen readers.
+- Mark the columns a person can do without `main: false`, so the Columns menu can hide them; keep the name, the main figure and the action main.
+- Give each table its own `storageKey`, so hidden columns, order, widths and density are kept per table.
+- Sort the rows by section first when using `group`; the table keeps the caller's order.
+
+### Don't
+
+- Don't put a dropdown or switch for filtering in `toolbar`; filters go in a Filters button, with the chips in `chips`.
+- Don't turn on `selectable` without `bulkActions`; ticked rows need something to act on.
+- Don't add buttons of your own to the cells of a row; use `rowActions`, which shows one action and puts the rest in a menu.
+- Don't set `maxHeight` unless the table must scroll in its own area; without it the page scrolls and the toolbar and headings stick.
 
 ## Accessibility
 

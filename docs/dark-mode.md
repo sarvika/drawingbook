@@ -2,6 +2,30 @@
 
 Drawing Book has two color themes, Light and Dark. A person switches between them with the **Appearance** switch in the account menu (the row is titled **Appearance**, with a line under it that says Light or Dark), or with a `ThemeSwitch` placed anywhere else. Nothing saved means Light.
 
+## Usage
+
+Components never check the theme: they use color tokens, and each token has a light and a dark value. An app calls `initTheme()` once at startup and adds the short script below to the page, so the theme is set before the first paint.
+
+### When to use
+
+- Use the color tokens (`ink`, `muted`, `surface`, `canvas`, `accent`, `ok`, `warn`, `bad` and the rest) for every color in the app, so both themes work.
+- Use the tokens for the special cases (`on-primary`, `on-accent`, `on-fixed`, `inverse`, `console`) where a plain token would break in one theme.
+- Use a fixed color only for colors that come from data, such as a series or record color chosen by a person.
+
+### Do
+
+- Check every new screen in both themes.
+- Mix text in a data color toward the page text with `--data-ink-mix`, and use `text-on-fixed` for text on a data color.
+- Give every raised surface a visible edge as well as a shadow.
+- Pair status colors with an icon or words.
+
+### Don't
+
+- Don't write raw hex values or Tailwind palette colors such as `bg-white` or `text-gray-500` in a component.
+- Don't check the theme in a component to pick a color; add or use a token.
+- Don't use the primary fill for a selected tab or segment; use `selected` and `on-selected`.
+- Don't use `text-faint` for text that has to be read.
+
 ## How it works
 
 - The theme is the `data-theme` attribute on `<html>`: `light` or `dark`.
@@ -33,6 +57,24 @@ Drawing Book has two color themes, Light and Dark. A person switches between the
 ## The switch control
 
 `ThemeSwitch` (`src/components/ThemeSwitch.tsx`), styled by `.theme-switch` in `base.css`. A pill (48 by 26 px, a `role="switch"` button named "Appearance: dark mode") with a 20 px thumb. In Light the thumb is a sun with eight rays over a pale sky with clouds. Pressing it slides the thumb across with a small overshoot, folds the rays away, shows craters to make a moon, drops the clouds and brings in a night sky with twinkling stars. Pressing it also plays the page reveal from the thumb (below). The artwork keeps fixed colors so it reads the same in both themes. Space or Enter switches it, it has a visible focus ring, and under reduced motion every change is instant and the stars hold still.
+
+### When to use
+
+- Use `ThemeSwitch` where a person changes the theme: the account menu already has it in its **Appearance** row.
+- Place another `ThemeSwitch` only on a page without the account menu, such as a sign-in page or a settings page.
+- Use `setTheme` from `useTheme()` instead when the theme is changed by another control, such as a settings form.
+
+### Do
+
+- Put it next to a visible label, such as **Appearance**, with a line that says Light or Dark.
+- Call `initTheme()` once at startup, so the switch follows a change made in another tab.
+- Keep its fixed artwork colors; they read the same in both themes.
+
+### Don't
+
+- Don't show more than one theme switch on the same screen.
+- Don't restyle the switch with token colors; the sun and moon artwork uses fixed colors on purpose.
+- Don't add a System option next to it; the choice is Light or Dark.
 
 ## The switch
 

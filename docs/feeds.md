@@ -2,6 +2,31 @@
 
 Entries in time order with a field to add to them: a comment thread, a record's history, a job log, a conversation. Defined in `src/components/Feed.tsx` (`FollowScroll`, `Entry`, `Dots`) and `src/components/SubmitField.tsx` (`SubmitField`), with the motion in `src/styles/base.css` (`.entry-in`, `.dots`).
 
+## Feed
+
+A feed is a `FollowScroll` that holds `Entry` items in time order, with `Dots` for something still being written. The sections below describe each part.
+
+### When to use
+
+- Use a feed for entries that are added over time and read in order: comments on a record, a record's history, a job log.
+- Use `Dots` inline for a reply or entry that is being written; use `Spinner` or a skeleton instead for a region that is loading.
+- Use a table instead when the entries are records to sort, filter or compare, and a `StepList` for the steps of a running job.
+
+### Do
+
+- Give `FollowScroll` a height (`h-96`, or `flex-1` in a column) and a `label`.
+- Keep the default `role="log"` when new entries should be read out as they arrive.
+- Pass `appear` only to entries added after the feed first shows.
+- Use `continued` for consecutive entries by the same author, and `seed` so an author keeps the same avatar color.
+- Show `status="pending"` while an entry is sending, and `status="failed"` with `onRetry` when it did not send.
+
+### Don't
+
+- Don't scroll the feed to the end yourself while the person has scrolled up to read; `FollowScroll` handles it.
+- Don't put a feed in a region without a height, or it grows with its content and never scrolls.
+- Don't put an action the person needs to see at once in `actions`; that row stays hidden until hover or focus on a pointer screen.
+- Don't use `Dots` as the only loading state for a whole region.
+
 ## Follow scroll
 
 A scroll area that keeps its end in view while content is added or grows.
@@ -56,6 +81,26 @@ A text field with a send button.
 
 `Textarea` also takes `autosize` and `maxRows` on its own, for a form field that grows.
 
+### When to use
+
+- Use `SubmitField` under a feed or conversation, where the text is sent on its own rather than as part of a form.
+- Use `submitOn="mod-enter"` for longer text where line breaks are common, such as notes.
+- Use a `Textarea` with `autosize` instead for a field that is part of a form with its own Save button.
+
+### Do
+
+- Give it a `label`, even when the `placeholder` says what to write.
+- Clear `value` in `onSubmit` once the text has been taken, and keep it when the send fails.
+- Set `busy` while the sent text is being worked on, and pass `onStop` when that work can be stopped.
+- Put attach or picker controls in `before`, and a key hint or a count in `hint`.
+
+### Don't
+
+- Don't clear the field before the send succeeds.
+- Don't disable the field while `busy`; the person can keep writing the next message.
+- Don't use `placeholder` as the only name of the field.
+- Don't raise `maxRows` so far that the field pushes the feed off screen.
+
 ## Dots
 
 Three dots that rise in turn: something is being written or worked on, inline with text.
@@ -93,6 +138,27 @@ The same parts make a conversation:
 ```
 
 To connect a conversation to an agent, see [agents.md](agents.md).
+
+### When to use
+
+- Use this layout for a conversation between a person and an assistant, or between two people, in a panel or a page.
+- Use a plain feed instead for comments or history, where every entry has an author line and none is aligned to the end.
+- Use the AG-UI layout in [agents.md](agents.md) when the replies come from an agent.
+
+### Do
+
+- Mark the person's own entries with `align="end" tone="accent"`, and leave the other side's entries plain and full width.
+- Render the other side's text with `Markdown`, and set `streaming` while it is still arriving.
+- Show `Dots` until a reply starts, then replace them with the reply.
+- Set `busy` and `onStop` on the `SubmitField` while a reply is being written.
+- Put suggested questions in a `ChipGroup` above the field.
+
+### Don't
+
+- Don't put the other side's replies in boxes; tables and cards in them need the full width.
+- Don't move the reader to the end while they are reading an earlier reply.
+- Don't show both `Dots` and a streaming reply for the same message.
+- Don't pass `appear` to the entries that are there when the conversation opens.
 
 ## Motion
 

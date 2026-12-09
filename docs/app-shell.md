@@ -57,18 +57,41 @@ const sections: NavSection[] = [
 | `goTo` | Pages that G and a letter opens, by letter |
 | `topNavMaxItems` | With this many pages or fewer the pages sit in the header bar (`TopNav`) instead of the side menu. Default 4; 0 always uses the side menu |
 | `storageKey` | Where the folded state of the menu and its sections is kept in `localStorage` (default `drawingbook.shell`) |
+| `actions` | More controls at the right end of the header bar, before the account, such as a `ThemeSwitch`. Header layouts only |
 
-A `NavItem` has `to`, `label`, `icon` (a lucide icon) and optionally:
+A `NavItem` has `to`, `label`, usually `icon` (a lucide icon) and optionally:
 
 | Field | Use |
 |---|---|
 | `badge` | `{ count, label }`: a count next to the label; `label` says what it counts, for screen readers and the tooltip |
-| `children` | Makes the item a collapsible group of pages |
+| `children` | Makes the item a collapsible group of pages. A page inside a group can leave out `icon`; the folded menu then shows a dot |
+| `keywords` | More words the command palette matches, such as a description of the page |
 | `hidden` | Left out of the menu but still listed in the command palette |
 | `account` | In the header bar, listed in the account menu instead of the bar (pages used rarely) |
 | `end` | Current only on the exact path, not on sub-paths |
 | `match` | A rule of its own for when the item is current; it gets the path with its query |
 | `shortLabel` | The label in the header bar on phones, where the full label does not fit |
+
+### When to use
+
+- Use `AppShell` once, at the root of a signed-in app, around every page.
+- Use `TopNav` on its own only for a frame that `AppShell`'s layouts do not cover; it is the bar `AppShell` draws for the header layouts.
+- Use a plain page without the shell for sign-in, error and print pages, which have no menu.
+
+### Do
+
+- Pass `path` with its query (`location.pathname + location.search`), so the current page is marked and its section unfolds.
+- Leave out of `sections` the pages a person may not open; there is no disabled item.
+- Give every `badge` a `label` that says what it counts ("3 orders waiting for review").
+- Give each app its own `storageKey` when several apps share one origin.
+- Pass in `goTo` only pages the person can open.
+
+### Don't
+
+- Don't nest an `AppShell` inside a page; the shell sets the background on `<html>` and the sticky offsets for the whole window.
+- Don't put rarely used pages in the bar of a header layout; mark them `account` so they move to the account menu.
+- Don't add a menu item that runs an action; menu items are pages. Put actions in `commands` or in the page header.
+- Don't use `hidden` to hide a page from a person who may not open it; hidden pages are still listed in the command palette.
 
 ## Layout
 
@@ -85,23 +108,6 @@ The menu is a white rounded card floating on a tinted background. The page conte
 | `header-side` | A side menu under a full-width bar | In the bar, with a search field in the middle | Many pages, with search as the main way to move around |
 | `header-search` | A row under a full-width bar | In the bar, with a wide search field in the middle | Up to about eight pages, with search as the main way to move around |
 
-```
-side                            header
-┌──────┐                        ╭──────────────────────────╮
-│ menu │  page                  │ brand  pages    ⌕    ◯   │
-│      │                        ╰──────────────────────────╯
-│      │                          page
-└──────┘
-
-header-side                     header-search
-┌──────────────────────────┐    ┌──────────────────────────┐
-│ brand  [ ⌕ search  ]  ◯  │    │ brand  [ ⌕ search  ]  ◯  │
-├──────┬───────────────────┤    │ pages  ─────             │
-│ menu │  page             │    ├──────────────────────────┤
-│      │                   │    │  page                    │
-└──────┴───────────────────┘    └──────────────────────────┘
-```
-
 | Part | Desktop (from 768px) | Phone |
 |---|---|---|
 | Side menu (`side`) | A card, 240px wide (64px collapsed), 10px from the window edge | A drawer card, 292px wide, over a dimmed page |
@@ -109,6 +115,25 @@ header-side                     header-search
 | Phone bar (`side`, `side-docked`) | None beside the menu | A floating bar, 48px tall, with the menu button, the brand and search |
 | Header bar (`TopNav`) | Floating: 52px tall with a margin. Full width: 56px on the top edge. The row of pages under it: 44px | The same bar, with `shortLabel`s and no icons; pages that do not fit scroll sideways. Under `header-side`, a menu button opens the side menu as a drawer |
 | Background | `canvas`, with the `background` option over it (see Background) | The same |
+
+### When to use
+
+- Use `auto` (the default) unless the app has a reason to fix the frame; it picks the header bar for four pages or fewer and the side menu otherwise.
+- Use `side-docked` or `header-full` when the pages fill the window edge to edge, such as a board or an editor.
+- Use `header-side` or `header-search` when search is the main way to move around the app.
+
+### Do
+
+- Count pages the way `auto` does (groups replaced by their pages, hidden items left out) before choosing a header layout.
+- Use `topNavMaxItems` to move the point where `auto` switches, rather than fixing `layout` for one page count.
+- Offset sticky parts of a page with `--header-h` and `--sticky-top`, so they sit under the bar in every layout.
+- Set `shortLabel` on items whose label does not fit the header bar on a phone.
+
+### Don't
+
+- Don't use `header` for more pages than fit beside the brand; use `header-search`, which puts them on a row of their own.
+- Don't hard-code the height of the bar in a page; it differs between layouts.
+- Don't switch layouts from page to page in one app; the frame stays the same while a person moves around.
 
 ## Background
 
@@ -127,6 +152,48 @@ The glow colors are `--glow-a` and `--glow-b` (see Themes). The option is set as
 ```html
 <html lang="en" data-background="dots">
 ```
+
+### When to use
+
+- Use `glow`, the default, for most apps.
+- Use `plain` for dense pages or for an app whose brand color would clash with the glow.
+- Use `dots` or `grid` for editors, boards and other canvas-like pages.
+
+### Do
+
+- Set `data-background` in the page's HTML as well when the option is not `glow`, so the first paint has it.
+- Change the glow through `--glow-a` and `--glow-b` rather than drawing a background of your own.
+- Check gray text on the background in both themes after changing the glow colors.
+
+### Don't
+
+- Don't put an image or a strong gradient behind the frame; the background stays faint so the cards and their text win.
+- Don't set a different background on each page; the option belongs to the shell and applies to the whole app.
+- Don't use `dots` or `grid` on list and table pages, where the pattern competes with the rows.
+
+## Side menu
+
+The side menu holds the brand, search, the pages in sections and the account. `AppShell` draws it for the `side`, `side-docked` and `header-side` layouts from `sections`. Its parts are listed in [Side menu anatomy](#side-menu-anatomy), its looks in [Item states](#item-states), the icon-only form in [Collapsed menu](#collapsed-menu) and the drawer in [Phone](#phone).
+
+### When to use
+
+- Use the side menu for an app with more than four pages or with sections of pages.
+- Use a group (`children`) for a page with a few sub-pages of the same kind.
+- Use the header bar instead for an app with four pages or fewer.
+
+### Do
+
+- Name sections in sentence case with one word where it fits ("Work", "Admin").
+- Keep groups one level deep; a group's pages have no children of their own.
+- Give each item a different icon, so the collapsed menu, which shows icons only, tells them apart.
+- Use `badge` for a count the person should act on, and nothing else.
+
+### Don't
+
+- Don't show a disabled item; leave out the pages a person may not open.
+- Don't use a count badge for totals that are only information.
+- Don't give the menu a dark or colored fill; it stays the `sidebar` color so the content wins.
+- Don't rely on the tooltip of the collapsed menu as the only name of an item; give every item a `label`.
 
 ## Side menu anatomy
 
@@ -156,13 +223,85 @@ In the header bar the selected page has accent text and icon and a 2px accent li
 
 64px wide, icons only, sections separated by thin lines. The expand button sits under the logo. Hovering or focusing an icon shows a tooltip with the name (`RailTip`, drawn on the page body so the scrolling list cannot clip it). Groups list their pages as icons. The choice is remembered. ⌘B (Ctrl+B elsewhere) toggles it, except while typing in a field.
 
+## Header navigation
+
+`TopNav` is the bar at the top of the window: the brand, the pages, search and the account. `AppShell` draws it for the `header`, `header-full`, `header-side` and `header-search` layouts; see [Layout](#layout) for the sizes. Its props give the forms of the bar: `variant` (`floating`, a rounded bar with a margin, or `full`, across the whole width on the top edge), `search` (`button`, a small button that widens from the lg breakpoint, or `field`, a wide field in the middle) and `pagesBelow` (the pages on a second row). Without `items` the bar holds the brand, search and account only, as in `header-side`. The selected page has accent text and icon and a 2px accent line under it. On a phone the bar shows each item's `shortLabel` without icons, and pages that do not fit scroll sideways.
+
+```tsx
+<TopNav
+  brand={{ name: 'Acme' }}
+  items={pages}
+  path={location.pathname}
+  user={user}
+  onSearch={() => setPaletteOpen(true)}
+  variant="full"
+/>
+```
+
+### When to use
+
+- Use the header bar for an app with four pages or fewer, so the content gets the full width.
+- Use `pagesBelow` (the `header-search` layout) for up to about eight pages with search as the main way to move around.
+- Use the side menu instead when the app has sections of pages or more pages than fit in the bar.
+
+### Do
+
+- Keep labels to one or two words and set a `shortLabel` for any that do not fit on a phone.
+- Mark pages used rarely, such as Settings, with `account`, so they sit in the account menu instead of the bar.
+- Pass `onSearch` so the bar shows search; without it the search button is left out.
+- Use `variant="full"` when the pages fill the window edge to edge.
+
+### Don't
+
+- Don't pass a group (an item with `children`) to `TopNav`; it draws plain links only. `AppShell` passes the group's pages in its place.
+- Don't add buttons that run actions to the bar; actions belong in the page header.
+- Don't let the bar wrap onto two lines; move pages to `account` or switch to `pagesBelow` or the side menu.
+
 ## Account menu
 
 `AccountMenu`: the avatar, name, email and detail line, then `accountItems` (and, in the header bar, items marked `account`), then the **Appearance** row with the light and dark switch ([dark-mode.md](dark-mode.md)), then Sign out. Escape closes it and returns focus to its button; a click outside or choosing a row closes it. In the side menu it opens above the footer (to the side when the menu is collapsed); in the header bar it opens below the bar. The menu is drawn on the page body, so the sidebar or a card that hides its overflow cannot clip it; Tab moves from the button into the menu, and past its last row closes it.
 
+### When to use
+
+- Use the account menu for what belongs to the signed-in person: their profile, their preferences, the theme and Sign out.
+- Use it in the header bar for pages used rarely (`account` on the item).
+- Use the side menu or the header bar instead for pages people work in every day.
+
+### Do
+
+- Pass `user` with a `detail` line that says the person's role or organization.
+- Keep `accountItems` short: two or three rows such as Profile and Preferences.
+- Give each row an `icon`, matching the other rows.
+- Pass `signOut` as an address or an action, so the menu ends with Sign out.
+
+### Don't
+
+- Don't put work pages or actions on records in the account menu.
+- Don't add a theme switch of your own; the Appearance row is already there.
+- Don't leave out `user` in an app with sign-in; without it there is no account menu.
+
 ## Command palette
 
 `CommandPalette` takes `groups` of `{ heading, items, searchOnly }`. AppShell puts a **Pages** group first (every page of `sections`, hidden ones included), then `commands`. An item has `id`, `label`, and `to` or `onSelect`; optionally `icon`, `render` (an avatar with a name, for example; `label` is still what is searched), `keywords` and `hint` (a note at the right). A group with `searchOnly` (people, records) is listed only once something is typed, so long lists do not bury the pages. ⌘K (Ctrl+K) opens and closes it, Enter opens the chosen row, Escape or a click outside closes it.
+
+### When to use
+
+- Use the command palette to reach any page or record by name from anywhere in the app.
+- Use `commands` for actions a person runs often and wants to reach without finding the page, such as New order.
+- Use the page's own search instead to narrow a list on that page.
+
+### Do
+
+- Add `keywords` with other words people use for an item ("billing" for Invoices).
+- Mark long groups such as people or records `searchOnly`, so the pages stay at the top.
+- Use `render` for an item that is easier to recognize with an avatar, and keep `label` as the text that is searched.
+- Use `hint` for a short note at the right, such as the key that does the same.
+
+### Don't
+
+- Don't list actions a person may not run; leave them out of `commands`.
+- Don't draw a second `CommandPalette` beside the one `AppShell` draws; add groups through `commands`.
+- Don't repeat the pages in `commands`; `AppShell` already lists every page, hidden ones included, in the Pages group.
 
 ## Phone
 

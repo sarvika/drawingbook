@@ -31,6 +31,26 @@ A hand-built panel uses the same look with `rounded-float bg-surface shadow-card
 
 The card is marked `aria-busy` while loading.
 
+### When to use
+
+- Use a card to group the content of one topic on a page: a table, a chart, the facts of a record.
+- Use a [side panel](#side-panel) instead for the details of a row chosen in a list.
+- Use a [dialog](#dialog) instead for a short task that must be finished or canceled before the page is used again.
+
+### Do
+
+- Give the card a `title`, and put the actions that work on its content in `actions`.
+- Use `flush` for a table that runs edge to edge.
+- Use `loading` with a `skeleton` shaped like the content on the first load, and `fetching` for a refresh.
+- Pass `error` with `onRetry`, so a failed load can be tried again in place.
+
+### Don't
+
+- Don't add a border line around a card; the shadow is its edge.
+- Don't wrap a card that holds buttons in a link. A clickable card has one link, and its buttons stay separate.
+- Don't dim the data or bring back the skeleton on a refresh; `fetching` keeps the data on screen.
+- Don't use `overflow-hidden` on a hand-built panel that holds sticky headings; use `overflow-clip`.
+
 ## Page header
 
 `PageHeader`: the title is 24px semibold (`h1`). `count` adds a small accent pill beside the title. The line above the title (`eyebrow`) holds a section name, or on a page reached from another one a **back button and the trail** (`Breadcrumbs`): a back arrow (class `back-btn`) that leads to the nearest parent ("Back to Orders") with the path beside it. Detail pages (a person, an order, an invoice) and pages without a menu entry of their own have it. A sentence under the title (`description`) holds one line of context. `actions` sit on the right and stay together. `filters` (the scope of the page, such as `MonthTabs`) get a row of their own under the title, with the actions at its right; see [page-layout.md](page-layout.md).
@@ -44,11 +64,55 @@ The card is marked `aria-busy` while loading.
 />
 ```
 
+### When to use
+
+- Use a page header once at the top of every page, for its title and the actions and scope of the whole page.
+- Use a [section heading](#section-heading) instead to title a part of the page.
+- Use a card `title` instead to name the content of one card.
+
+### Do
+
+- Keep the title short: the name of the page or of the record it shows.
+- Use `eyebrow` for a section name, or for `Breadcrumbs` on a detail page.
+- Keep `description` to one line of context.
+- Put the scope of the page (a month, a date range) in `filters`, so it gets a row of its own.
+
+### Don't
+
+- Don't use more than one `PageHeader` on a page; its title is the page's only `h1`.
+- Don't put more than one primary button in `actions`.
+- Don't put actions that work on a single card in the page header; they go in that card's `actions`.
+
+## Breadcrumbs
+
+`Breadcrumbs`: the way back and the path to the current page, used as the `eyebrow` of a `PageHeader`. A round back button (class `back-btn`) leads to the nearest parent ("Back to Orders"); the trail beside it shows the whole path, with the parents as links.
+
+```tsx
+<Breadcrumbs items={[{ label: 'Teams', to: '/teams' }, { label: 'Sales', to: '/teams/sales' }, { label: 'Dana Ruiz' }]} />
+```
+
 A `Crumb` is `{ label, to }`, or `{ label, onSelect }` for a page that is a state of the current one (a person opened in a list). The last crumb is the current page and is not a link.
+
+### When to use
+
+- Use breadcrumbs on a detail page (a person, an order, an invoice) and on any page without a menu entry of its own.
+- Use a plain section name in the `eyebrow` instead on a page that the side menu leads to.
+
+### Do
+
+- Start the trail at the page the person came from in the menu ("Orders"), and end it with the current page.
+- Leave `to` and `onSelect` off the last crumb, so it reads as the current page.
+- Use `onSelect` for a parent that is a state of the current page, such as a list with a person opened.
+
+### Don't
+
+- Don't add a separate back button next to the breadcrumbs; the back button is part of them.
+- Don't use breadcrumbs as the main navigation between sections.
+- Don't place breadcrumbs outside the `PageHeader` eyebrow; every page shows its way back in the same place.
 
 ## Section heading
 
-`SectionHeading`: 16px semibold, a 12px `subtle` note under it, and an arrow link on the right (`to` and `link`, drawn as `ArrowLink`, see [buttons.md](buttons.md)).
+`SectionHeading`: 16px semibold, a 12px `subtle` note under it, and an arrow link on the right (`to` and `link`, drawn as `ArrowLink`, see [buttons.md](buttons.md)). `id` goes on the heading, for links to it and a list of the page's sections.
 
 ## Folding groups and rows
 
@@ -65,11 +129,75 @@ In a long list, the column headings stick to the top of the window (under `--hea
 
 A chevron at the right end of a control means it opens a menu or picker, and turns 180 degrees (see [buttons.md](buttons.md)).
 
+### When to use
+
+- Use `Collapse` with a chevron heading for groups in a long list or table that the person opens one at a time.
+- Use a [disclosure](details.md) instead for one block of extra content behind a toggle, such as advanced settings.
+- Use [tabs](controls.md) instead when the parts are alternatives and only one is shown at a time.
+
+### Do
+
+- Put the chevron at the left edge, before the icon, dot or name.
+- Make the whole heading the button, with `aria-expanded`.
+- Let the column headings and group headings stick in a long list, inside a container that clips with `overflow-clip`.
+
+### Don't
+
+- Don't put a folding chevron at the right end; there it means a menu or picker.
+- Don't unmount folded content; `Collapse` keeps it mounted and `inert`.
+- Don't make only the chevron clickable.
+
 ## Dialog
 
 `Modal`: `open`, `title`, `onClose`, `children`, `footer` (buttons, right-aligned on a `panel` band) and `width` (default 520px). It is drawn on the page body over a dimmed, slightly blurred backdrop, with 8px corners and `shadow-dialog`. Escape and a click on the backdrop close it unless `dismissable` is false. An Escape that a list or picker inside used to close itself does not also close the dialog.
 
-For a yes-or-no question use `confirmDialog(options)` (a promise of true or false) or `confirmThen(options, action)` with `ConfirmHost` mounted once. Options are `title`, `message`, `confirmLabel` and `tone` (`danger`, the default, adds a warning icon and a red confirm button; `default` uses the primary). For a destructive action the focus starts on Cancel, so a held Enter cannot delete. Escape and a click outside cancel; focus returns to the element that opened it.
+### When to use
+
+- Use a dialog for a short task that blocks the page until it is done or canceled: a small form, a choice before an export.
+- Use a [confirm dialog](#confirm-dialog) instead for a yes-or-no question before an action.
+- Use a [side panel](#side-panel) instead to show the details of an item while the list stays usable.
+- Use a page instead for a long form or content the person needs to link to.
+
+### Do
+
+- Give it a `title` that names the task, and put the buttons in `footer`, with the main action last.
+- Keep the default `width` (520px) unless the content needs more.
+- Set `dismissable` to false only when the person must answer before going on, such as accepting new terms.
+
+### Don't
+
+- Don't open a dialog from another dialog.
+- Don't put a long scrolling page of content in a dialog.
+- Don't use a dialog for a message that needs no answer; use a toast or a notice.
+
+## Confirm dialog
+
+A yes-or-no question before an action: `confirmDialog(options)` returns a promise of true or false, and `confirmThen(options, action)` runs `action` only when the person confirms. Both need `ConfirmHost` mounted once at the root of the app.
+
+```tsx
+<Button variant="danger" onClick={() => confirmThen({ title: 'Delete order 1042?', message: 'The order and its invoices are removed.', confirmLabel: 'Delete' }, remove)}>Delete</Button>
+```
+
+Options are `title`, `message`, `confirmLabel` and `tone` (`danger`, the default, adds a warning icon and a red confirm button; `default` uses the primary). For a destructive action the focus starts on Cancel, so a held Enter cannot delete. Escape and a click outside cancel; focus returns to the element that opened it. One confirmation is open at a time: a newer one cancels the one still open.
+
+### When to use
+
+- Use a confirm dialog before an action the person just started that cannot be undone: a delete, stopping a sync.
+- Use Undo instead when the action can be reversed.
+- Use an [inline confirmation](choices.md) instead for an action proposed in the page, or when several can wait side by side.
+
+### Do
+
+- Ask the question in the `title` ("Delete order 1042?") and say what happens in `message`.
+- Name the action in `confirmLabel` ("Delete", "Archive"), not "OK" or "Yes".
+- Use `tone="default"` for an action that does not remove or stop anything.
+- Mount `ConfirmHost` once, at the root of the app.
+
+### Don't
+
+- Don't call `confirmDialog` without `ConfirmHost` mounted; the promise resolves to false and nothing is asked.
+- Don't confirm actions that can be undone.
+- Don't build a confirmation from `Modal` by hand; the confirm dialog sets the focus, the keys and the `alertdialog` role.
 
 ## Side panel
 
@@ -87,6 +215,26 @@ For a yes-or-no question use `confirmDialog(options)` (a promise of true or fals
 | `flush` | Inline only: no border, shadow or rounding, and no height of its own |
 
 Escape closes it, but not while another dialog is open over it, and inline not while the person types in a field. The line under the header shows only once the content has scrolled under it. Every way of closing plays the exit first (180ms slide or fade), then calls `onClose`. See [page-layout.md](page-layout.md) for the list-with-details pattern.
+
+### When to use
+
+- Use a side panel for the details of an item chosen in a list, so the person can move between items without leaving the list.
+- Use `mode="inline"` on a wide screen and `mode="sheet"` on a narrow one.
+- Use a full page instead when the item needs more room than the panel; link to it with `expandTo`.
+- Use a [dialog](#dialog) instead for a task that must be finished before the page is used again.
+
+### Do
+
+- Name the panel with `label` and the items with `unit` ("Previous order", "Next order").
+- Pass `onPrev` and `onNext` so the arrows step through the list.
+- Put actions on the item in `actions`, and lasting buttons such as Save in `footer`.
+- Show the facts of the item with a `FieldList`.
+
+### Don't
+
+- Don't use `mode="sheet"` on a wide screen; it covers the list the person is working through.
+- Don't use `flush` on a sheet; it applies to inline panels only.
+- Don't open a side panel from another side panel.
 
 ## Motion
 

@@ -2,6 +2,31 @@
 
 Every screen built with the library works from the keyboard. This document is the baseline a new page or component follows. The helpers live in `src/lib/keys.ts` (`isMod`, `isMac`, `shortcut`, `keyLabels`, `spokenShortcut`), `src/lib/shortcutHelp.ts` (`useShortcutGroup`, `useFoldAll`, `useEscapeClears`, `useLetterKey`, `inField`, `pressShortcut`, `stepPageTab`, `setShortcutsOpen`, `toggleShortcuts`) and `src/lib/monthKeys.ts` (`useMonthKeys`, `useRangeKeys`, `useStepKeys`). The app-wide keys are in `src/components/ShortcutsDialog.tsx` (`useGlobalShortcuts`, `ShortcutsDialog`); `AppShell` turns them on.
 
+## Usage
+
+Keys work in three layers: the app-wide keys that every page shares, the keys of a page or component that it lists while it is shown, and the keys inside a control (a table, a menu, a picker). Each layer follows the rules below, so the same key does the same thing everywhere.
+
+### When to use
+
+- Use the app-wide keys as they are; a page takes part by marking its buttons (`data-shortcut`) and listing its own keys.
+- Add a page key for an action people repeat many times in a row, such as moving to the next record.
+- Use a button or a menu item instead for an action done once in a while; a key is a shortcut to a visible control, not the only way to reach it.
+
+### Do
+
+- Check `inField(e.target)` in every letter-key handler, so typing in a field comes first.
+- Use `isMod(e)` for ⌘ on a Mac and Ctrl elsewhere, and write the key with `shortcut()` so it reads right on each platform.
+- List every key of a page with `useShortcutGroup` while it applies.
+- Set `aria-keyshortcuts` on a control that has a key.
+- Test each key for its action, the cases it leaves alone and its line in the shortcuts list.
+
+### Don't
+
+- Don't reuse an app-wide key (Shift+K, `?`, G, F, S, C, `/`, `[`, `]`, `.`, Esc) for something else on a page.
+- Don't fire a plain-letter key while Ctrl, ⌘ or Alt is held.
+- Don't act on a page key while a modal dialog is open.
+- Don't toggle on a repeated key event (`e.repeat`).
+
 ## App-wide keys
 
 | Keys | Action | How a page takes part |
@@ -31,6 +56,64 @@ Do not reuse these keys for something else on a page. A page that handles its ow
 ## Listing a page's keys
 
 A page or component with its own keys lists them with `useShortcutGroup({ title, rows })` while it is shown, or passes `null` while the keys do not apply. The shortcuts dialog shows the page's groups above the app-wide ones and closes when the page changes.
+
+```tsx
+useShortcutGroup(open ? {
+  title: 'Order details',
+  rows: [
+    { keys: ['J'], what: 'Next order' },
+    { keys: ['K'], what: 'Previous order' },
+    { keys: ['Esc'], what: 'Close the details' },
+  ],
+} : null)
+```
+
+`AppShell` draws the dialog (`ShortcutsDialog`) with the app-wide keys and the `goTo` pages. An app without the shell draws `ShortcutsDialog` itself, with `resetKey` set to the current path, and calls `useGlobalShortcuts`.
+
+### When to use
+
+- Use the shortcuts dialog to list every key that works on the current page, grouped by what it acts on.
+- Use a hint bar or a `Kbd` next to a control instead to show one or two keys where they are used.
+
+### Do
+
+- Title each group by the part of the page it acts on ("Order details", "Table").
+- Write `what` as a short sentence-case phrase that starts with a verb ("Open the filters").
+- Build `keys` with `keyLabels()` so modifiers show as ⌘ on a Mac and Ctrl elsewhere.
+- Pass `null` while the keys do not apply, such as when the panel they act on is closed.
+
+### Don't
+
+- Don't list app-wide keys again in a page group; the dialog shows them below the page's groups.
+- Don't list a key the page does not handle, or leave out one it does.
+- Don't give two groups on one page the same title; the dialog keys its sections by title.
+
+## Key hints
+
+`Kbd` draws one key as a small cap: a hairline border on the surface color, 12px text in `subtle`. The shortcuts dialog, the search button (⌘K) and hint bars use it. It takes the key's text as its children.
+
+```tsx
+<Kbd>{shortcut('mod', 'k')}</Kbd>
+{keyLabels('shift', 'K').map((k) => <Kbd key={k}>{k}</Kbd>)}
+```
+
+### When to use
+
+- Use `Kbd` to show a key next to the control or text it belongs to, such as on a search button or in a hint bar.
+- Use one `Kbd` per key in a combination when the keys are pressed together and listed apart (`keyLabels()`), or one `Kbd` with `shortcut()` for a compact label.
+- Use plain text instead in a sentence that explains a key at length, such as this document.
+
+### Do
+
+- Write the key with `shortcut()` or `keyLabels()`, so it reads "⌘K" on a Mac and "Ctrl+K" elsewhere.
+- Set `aria-keyshortcuts` on the control the key belongs to; the cap is a visual hint.
+- Show only keys that work in the current state.
+
+### Don't
+
+- Don't use `Kbd` for anything that is not a key, such as a count or a code.
+- Don't hard-code "⌘" or "Ctrl" in the text.
+- Don't show a hint for a key that the shortcuts dialog does not list.
 
 ## Sections and trees
 

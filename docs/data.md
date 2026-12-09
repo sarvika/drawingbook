@@ -2,6 +2,32 @@
 
 How data is drawn. The library has the chart colors (`chart-1` to `chart-6`, `chart-axis`, `chart-label`, `chart-neutral` in `src/styles/tokens.css`), `BarList`, `Progress`, `Tag` and `Dot` in `src/components/ui.tsx`, and chart motion in `src/styles/base.css`. It has no chart components: charts an app draws itself (with Recharts or SVG) follow the rules below and use the tokens.
 
+## Usage
+
+The library gives the chart colors, `BarList`, `Progress`, `Tag` and `Dot`. Donuts and bar charts are drawn by the app, with Recharts or SVG, following the rules on this page.
+
+### When to use
+
+- Use a donut for shares of one whole with up to six parts, a bar chart for values over time, and a bar list to rank items by one value.
+- Use a progress bar instead for one value against a target, and a figure or a stat for a single number.
+- Use a table instead when people read or compare exact values across many items, or there are more than six categories.
+
+### Do
+
+- Assign `chart-1` to `chart-6` in order, and fold a seventh category into "Other" (`chart-neutral`).
+- Write every value as text: in the legend, the labels or a list.
+- Write labels and legends in ink, with a small swatch of the color beside them.
+- Put a chart in a `Card` and use the card's loading, empty and error states.
+- Make a chart one Tab stop, with the arrow keys moving inside it.
+
+### Don't
+
+- Don't let color alone carry a value; aqua, yellow and magenta are under 3:1 on white.
+- Don't cycle the six colors, or give a color two meanings in one chart.
+- Don't color text with a data color.
+- Don't replay chart motion on refresh, another period or a resize.
+- Don't put information only in a tooltip.
+
 ## Colors
 
 Six categorical colors, assigned in this order and never cycled. A seventh category folds into "Other" (`chart-neutral`).
@@ -52,6 +78,26 @@ For shares of a whole: the total in the middle, the shares as a ring about 20px 
 
 The name (with a swatch when the item has a `color`, and a short `code` after it), the value and its share on one line, then an 8px bar on the pale track. The bar is as long as the value is against the largest, and never under 2%. The share is of `total`. `format` writes a value (default `toLocaleString`); `unit` names it for screen readers ("1,200 dollars"). Each bar is a progress bar with a name and a text value.
 
+### When to use
+
+- Use a bar list to rank items by one value, such as sales by region, with each value and its share written out.
+- Use a [donut](#donut) instead for shares of a whole with up to six parts, and [bars](#bars) for values over time.
+- Use a progress bar instead for one value against a target.
+
+### Do
+
+- Sort the items by value, largest first; the list keeps the order it is given.
+- Pass `total` so each share is of the whole.
+- Pass `format` to write the value with its unit ("$1,200") and `unit` to name it for screen readers ("dollars").
+- Give an item a `color` only when it is the record's own color.
+
+### Don't
+
+- Don't use a bar list for values over time; use a bar chart.
+- Don't give every item a data color only to tell rows apart; the names do that.
+- Don't move the value or the share into a tooltip; they are written on the row.
+- Don't use long names that push out the value; use a short `code` after the name for the detail.
+
 ## Tags and dots
 
 - **`Tag`:** a named record (a team, a category) with its own color mark. It is plain text, never a pill, never a status and not clickable by itself; see "Badge, chip or tag" in [status.md](status.md). Props: `name`, `code` (in the code face), `color` (`chart-neutral` without one) and `detail` (after the code: "· Northwind"). By default the code sits under the name and both share one left edge.
@@ -67,6 +113,25 @@ The name (with a swatch when the item has a `color`, and a short `code` after it
   | `layout` | `stacked` (the default): the code under the name. `inline`: name and code on one line, for a table cell or a sentence |
   | `mark` | `dot` (the default) or `square`, for records that sit next to people's avatars and should not read as a status dot |
 - **`Dot`:** a color mark (`color`, `size`, default 8px, `shape` `circle` or `square`), for a legend or a list row.
+
+### When to use
+
+- Use a `Tag` to name a record with its own color, such as a team or a category, in a row, a cell or a title.
+- Use a badge instead for a state or a role, and a chip for a label that can be removed or toggled (see [status.md](status.md)).
+- Use `Dot` alone for a legend key or a color mark in a list row.
+
+### Do
+
+- Pass the record's own `color`; without one the mark is `chart-neutral`.
+- Use `size="sm"` with `layout="inline"` in dense table cells, and `size="lg"` in a page title.
+- Use `mark="square"` when the tag sits next to avatars, so it does not read as a status dot.
+- Put a short code in `code` and context, such as the client name, in `detail`.
+
+### Don't
+
+- Don't draw a tag as a pill or give it a status color.
+- Don't make a tag a control by itself; wrap it in a link when it opens the record.
+- Don't color the name with the record's color; the color is only the mark.
 
 ## Tooltip
 
