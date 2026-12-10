@@ -1,4 +1,4 @@
-# drawingbook-react
+# @sarvika/drawingbook
 
 React components, design tokens and styles of the Drawing Book design system. The design guidance for each component
 is in `docs/`; the demo site (`drawingbook-demo`) shows every component with its code, props and tokens.
@@ -7,24 +7,15 @@ Requires React 19. The rich text editor also needs Tiptap (`@tiptap/react`, `@ti
 
 ## Install
 
-The package is published to GitHub Packages as `@sarvika/drawingbook-react`. Add an `.npmrc` to the app that points
-the `@sarvika` scope at that registry:
-
-```
-@sarvika:registry=https://npm.pkg.github.com
-//npm.pkg.github.com/:_authToken=${GITHUB_TOKEN}
-```
-
-`GITHUB_TOKEN` must be a token with the `read:packages` scope. Then install it under the alias `drawingbook-react`, so
-imports stay `from "drawingbook-react"`:
+The package is published to npm as `@sarvika/drawingbook`:
 
 ```sh
-npm install drawingbook-react@npm:@sarvika/drawingbook-react
+npm install @sarvika/drawingbook
 ```
 
 ## Release
 
-Pushing a version tag publishes the package. The tag must match the version in `package.json`:
+Pushing a version tag publishes the package to npm. The tag must match the version in `package.json`:
 
 ```sh
 npm version 0.1.1
@@ -32,7 +23,12 @@ git push origin main --follow-tags
 ```
 
 The `Publish package` workflow (`.github/workflows/publish.yml`) runs the type check, lint, tests and build, then
-publishes.
+publishes. A prerelease version such as `0.2.0-beta.1` is published under the `next` dist-tag; other versions under
+`latest`.
+
+The workflow authenticates with npm trusted publishing, so the repository holds no npm token. The package settings on
+npmjs.com (Settings, Trusted publishing) list GitHub Actions, the repository `sarvika/drawingbook` and the workflow
+file `publish.yml`.
 
 ## Styles
 
@@ -41,7 +37,7 @@ Import one of the two stylesheets once, at the entry of the app.
 **Without Tailwind.** A compiled stylesheet with the tokens, base styles and every class the components use:
 
 ```ts
-import 'drawingbook-react/styles.css'
+import '@sarvika/drawingbook/styles.css'
 ```
 
 **With Tailwind v4.** Import the source stylesheet after Tailwind. The app's own markup can then use the same token
@@ -50,7 +46,7 @@ use:
 
 ```css
 @import "tailwindcss";
-@import "drawingbook-react/tailwind.css" theme(static);
+@import "@sarvika/drawingbook/tailwind.css" theme(static);
 ```
 
 `theme(static)` writes every token as a CSS variable, including those no class uses, so `var(--color-…)` works in
@@ -84,7 +80,7 @@ component and navigate function:
 
 ```tsx
 import { Link as RouterLink, useNavigate } from 'react-router'
-import { RoutingProvider } from 'drawingbook-react'
+import { RoutingProvider } from '@sarvika/drawingbook'
 
 function Root({ children }: { children: React.ReactNode }) {
   const navigate = useNavigate()
@@ -101,7 +97,7 @@ function Root({ children }: { children: React.ReactNode }) {
 Some components show messages and dialogs through a host rendered once near the root:
 
 ```tsx
-import { ConfirmHost, LiveAnnouncer, Toaster } from 'drawingbook-react'
+import { ConfirmHost, LiveAnnouncer, Toaster } from '@sarvika/drawingbook'
 
 <>
   <App />
@@ -114,8 +110,8 @@ import { ConfirmHost, LiveAnnouncer, Toaster } from 'drawingbook-react'
 ## Usage
 
 ```tsx
-import { Button, Badge, AppShell } from 'drawingbook-react'
-import { RichEditor, RichView } from 'drawingbook-react/rich-text'
+import { Button, Badge, AppShell } from '@sarvika/drawingbook'
+import { RichEditor, RichView } from '@sarvika/drawingbook/rich-text'
 ```
 
 The rich text editor has its own entry, so apps that do not use it do not need Tiptap.
