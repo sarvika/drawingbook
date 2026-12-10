@@ -81,6 +81,46 @@ A list table has a quiet sentence-case header, then rows separated by hairlines.
 - Don't put a pill on every row; use a `Dot` with words for status.
 - Don't hide the row action until hover; it is faint at rest and always there.
 
+## Hand-built sticky tables
+
+A grid that `Table` and `DataTable` cannot draw, such as an editable sheet, a monthly grid with a day per column or a tree with totals, is written by hand inside `SideScrollArea` and uses the same sticky parts:
+
+| Part | What it is |
+|---|---|
+| `SideScrollArea` | The area of the table. The page is the only scroll area; the table moves sideways in this area, and its bottom (the sideways scrollbar and `footer`) sticks to the bottom of the window |
+| `STICKY_HEAD_CELLS` | Classes for a `thead`: its heading cells stick to the top of the window, under the app's header (`--header-h`). Add a background (`[&>tr>th]:bg-panel`) |
+| `STICKY_FOOT_CELLS` | Classes for a `tfoot`: its cells stick above the area's sticky bottom (`--table-foot`). Add a background |
+| `PINNED`, `PINNED_CLASS` | The style or class of a cell that stays at the left while the table moves sideways. Give the cell a background, and an edge once the table has moved (`group-data-[scrolled]/side:shadow-[inset_-1px_0_0_var(--color-line)]`) |
+| `useHeightVar(onto, part, name)` | Keeps the height of `part` (a sticky toolbar) in the CSS variable `name` on `onto`, so the headings can stick under it: `top-[calc(var(--header-h,0px)+var(--grid-tools,0px))]` |
+| `useSideScroll`, `SideScrollBar` | The sideways scrolling and its scrollbar, for an area that `SideScrollArea` does not fit |
+| `useRowHighlight`, `ROW_BAR` | The highlight that slides from row to row, for rows built from a grid of `div`s |
+| `useLazyRows`, `LazyFooter` | Rows drawn in steps as the end of the list comes near, with the "Showing 50 of 120" line |
+| `usePageWheel(ref)` | For a sheet with its own scroll area: the wheel over the margins beside it scrolls the sheet |
+
+```tsx
+<SideScrollArea footer={<LazyFooter shown={shown} total={rows.length} step={50} more={more} sentinel={sentinel} />}>
+  <table className="w-full min-w-[960px] border-collapse">
+    <thead className={cx(STICKY_HEAD_CELLS, '[&>tr>th]:bg-panel')}>…</thead>
+    <tbody>…</tbody>
+    <tfoot className={cx(STICKY_FOOT_CELLS, '[&>tr>td]:bg-panel')}>…</tfoot>
+  </table>
+</SideScrollArea>
+```
+
+### When to use
+
+- Use these parts for a grid whose cells are edited in place, whose columns are days or bands, or whose rows nest with totals.
+- Use `Table` or `DataTable` instead for a list of records.
+
+### Do
+
+- Give every sticky cell an opaque background; a see-through cell shows the rows that scroll under it.
+- Draw the line under the headings as an inset shadow, as `STICKY_HEAD_CELLS` does; a row's border does not stick with its cells.
+
+### Don't
+
+- Don't give the table its own vertical scroll area unless it is a sheet that must fit the window; the page scrolls and the headings stick.
+
 ## Narrowing and arranging
 
 Two controls sit beside the search, because they do different jobs: **Filters** narrows what is in the list (the status, the owner, the dates) and counts what is active on its button; **Sort & group** arranges what is already there (the order, and one list or sections by a key). Sort & group is a panel of checked choices, so the current order is always visible and nothing is counted as a filter. The column headings also sort. See [controls.md](controls.md#sort-and-group-panel) and [page-layout.md](page-layout.md).
