@@ -71,10 +71,10 @@ This makes it safe for text from anyone, including a model's reply. It does not 
 
 ## Rich text
 
-`RichEditor` is a text box with a formatting toolbar: bold, italic, bulleted and numbered lists, and links (`http://` or `https://` only). `RichView` shows the result, read only. Both are in the separate entry `drawingbook-react/rich-text` (`src/rich-text.ts`, `src/components/RichText.tsx`), so only apps that use them need the Tiptap packages. The content is stored as JSON text: `toBody(editor)` reads it, and `isBlank(editor)` says whether it has no text.
+`RichEditor` is a text box with a formatting toolbar: bold, italic, bulleted and numbered lists, and links (`http://` or `https://` only). `RichView` shows the result, read only. Both are in the separate entry `@sarvika/drawingbook/rich-text` (`src/rich-text.ts`, `src/components/RichText.tsx`), so only apps that use them need the Tiptap packages. The content is stored as JSON text: `toBody(editor)` reads it, and `isBlank(editor)` says whether it has no text.
 
 ```tsx
-import { RichEditor, RichView, isBlank, toBody } from 'drawingbook-react/rich-text'
+import { RichEditor, RichView, isBlank, toBody } from '@sarvika/drawingbook/rich-text'
 
 import type { Editor } from '@tiptap/react'
 
@@ -103,7 +103,7 @@ function NoteForm({ note, onSave }: { note: string | null; onSave: (body: string
 - Store the value from `toBody` as it is, and pass it back as `body` to edit or show it.
 - Check `isBlank` before saving, so a body with no text is not stored.
 - Name the box with `label` ("Note" by default).
-- Import from `drawingbook-react/rich-text`, not the main entry.
+- Import from `@sarvika/drawingbook/rich-text`, not the main entry.
 
 ### Don't
 

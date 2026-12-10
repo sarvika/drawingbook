@@ -1,6 +1,10 @@
-# Publishes the package to GitHub Packages when a version tag (v0.1.0, v1.2.3-beta.1, ...) is pushed.
-# GitHub Packages requires a scope that matches the repository owner, so the package is published as
-# @<owner>/drawingbook-react. The tag must match the version in package.json.
+# Publishes @sarvika/drawingbook to npmjs.com when a version tag (v0.1.0, v1.2.3-beta.1, ...) is pushed. The tag must
+# match the version in package.json. A prerelease version (one with a "-") is published under the "next" dist-tag, so
+# "latest" keeps pointing at the last stable release.
+#
+# Authentication uses npm trusted publishing (OIDC): no npm token is stored in the repository. The package's settings
+# on npmjs.com must list this repository (sarvika/drawingbook) and this workflow file (publish.yml) as a trusted
+# publisher.
 name: Publish package
 
 on:
@@ -11,7 +15,7 @@ on:
 
 permissions:
   contents: read
-  packages: write
+  id-token: write
 
 jobs:
   publish:
@@ -23,8 +27,10 @@ jobs:
         with:
           node-version: 24
           cache: npm
-          registry-url: https://npm.pkg.github.com
-          scope: "@${{ github.repository_owner }}"
+          registry-url: https://registry.npmjs.org
+
+      # Trusted publishing needs npm 11.5.1 or later.
+      - run: npm install -g npm@11
 
       - name: Check that the tag matches package.json
         if: github.ref_type == 'tag'
@@ -41,10 +47,11 @@ jobs:
       - run: npm test
       - run: npm run build
 
-      - name: Set the scoped package name
-        run: npm pkg set name="@${GITHUB_REPOSITORY_OWNER,,}/drawingbook-react"
-
       - name: Publish
-        run: npm publish
-        env:
-          NODE_AUTH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          version="$(node -p "require('./package.json').version")"
+          if [[ "${version}" == *-* ]]; then
+            npm publish --tag next
+          else
+            npm publish
+          fi

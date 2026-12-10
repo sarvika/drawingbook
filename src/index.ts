@@ -1,6 +1,6 @@
-// Drawing Book: the components, hooks and helpers. The styles are in drawingbook-react/styles.css (ready to use) or
-// drawingbook-react/tailwind.css (for an app that builds with Tailwind CSS); the rich text editor is in
-// drawingbook-react/rich-text and the AG-UI adapter in drawingbook-react/ag-ui.
+// Drawing Book: the components, hooks and helpers. The styles are in @sarvika/drawingbook/styles.css (ready to use) or
+// @sarvika/drawingbook/tailwind.css (for an app that builds with Tailwind CSS); the rich text editor is in
+// @sarvika/drawingbook/rich-text and the AG-UI adapter in @sarvika/drawingbook/ag-ui.
 
 export * from './components/ui'
 export { default as AppShell, SHELL_WIDTHS, type AppShellProps, type ShellBackground, type ShellLayout, type ShellWidth } from './components/AppShell'

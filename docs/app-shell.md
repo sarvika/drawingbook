@@ -5,7 +5,7 @@ The frame around every page: the side menu or the header bar, the background, th
 ## Usage
 
 ```tsx
-import { AppShell, type NavSection } from 'drawingbook-react'
+import { AppShell, type NavSection } from '@sarvika/drawingbook'
 import { ChartBar, FileText, LayoutDashboard, Package, Settings, User, Users } from 'lucide-react'
 
 const sections: NavSection[] = [

@@ -184,7 +184,7 @@ A white raised card with a tinted icon tile, a bold title, an optional line, an 
 Bottom right, white raised card, 16px corners, a colored icon, a close button, three at most. Success, warning and info leave after 4 seconds; errors after 10 seconds. The timer waits while the pointer is on the toast or the tab is hidden. Toasts are never the only place a result shows.
 
 ```tsx
-import { Toaster, toast } from 'drawingbook-react'
+import { Toaster, toast } from '@sarvika/drawingbook'
 
 <Toaster />                     // once, at the root of the app
 

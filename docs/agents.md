@@ -1,6 +1,6 @@
 # Agents: AG-UI
 
-How an agent that speaks the AG-UI protocol is connected to the page, and how it shows Drawing Book components in its replies. Defined in the separate entry `drawingbook-react/ag-ui` (`src/ag-ui.ts`, with the parts in `src/ag-ui/`).
+How an agent that speaks the AG-UI protocol is connected to the page, and how it shows Drawing Book components in its replies. Defined in the separate entry `@sarvika/drawingbook/ag-ui` (`src/ag-ui.ts`, with the parts in `src/ag-ui/`).
 
 ## Usage
 
@@ -37,7 +37,7 @@ npm install @ag-ui/client
 
 ```tsx
 import { HttpAgent } from '@ag-ui/client'
-import { AgentChat } from 'drawingbook-react/ag-ui'
+import { AgentChat } from '@sarvika/drawingbook/ag-ui'
 
 // One agent for the page; it keeps the conversation between renders
 const agent = new HttpAgent({ url: '/api/agent' })
@@ -130,7 +130,7 @@ Each tool is also exported by itself (`showTrend`, `askForm` and so on), so an a
 An app adds its own tools with `defineTool`:
 
 ```tsx
-import { AgentChat, defaultCatalog, defineTool } from 'drawingbook-react/ag-ui'
+import { AgentChat, defaultCatalog, defineTool } from '@sarvika/drawingbook/ag-ui'
 
 const showOrder = defineTool<{ id: string }>({
   name: 'show_order',

@@ -1,29 +1,29 @@
 # Drawing Book
 
-Drawing Book (`drawingbook-react`) is a React component library for work apps: an app shell, buttons, containers, figures, controls, tables, status messages and loading states, with design tokens for a light and a dark theme. Each topic below has a page with what a part is, how it is built, its states, how it behaves from the keyboard and the sources behind the choices.
+Drawing Book (`@sarvika/drawingbook`) is a React component library for work apps: an app shell, buttons, containers, figures, controls, tables, status messages and loading states, with design tokens for a light and a dark theme. Each topic below has a page with what a part is, how it is built, its states, how it behaves from the keyboard and the sources behind the choices.
 
 ## Install and set up
 
 ```sh
-npm install drawingbook-react
+npm install @sarvika/drawingbook
 ```
 
-React 19 is a peer dependency. The rich text editor (`drawingbook-react/rich-text`) also needs `@tiptap/react`, `@tiptap/pm` and `@tiptap/starter-kit`; apps that do not use it can leave them out. The AG-UI adapter (`drawingbook-react/ag-ui`) takes an agent from `@ag-ui/client` ([agents.md](agents.md)).
+React 19 is a peer dependency. The rich text editor (`@sarvika/drawingbook/rich-text`) also needs `@tiptap/react`, `@tiptap/pm` and `@tiptap/starter-kit`; apps that do not use it can leave them out. The AG-UI adapter (`@sarvika/drawingbook/ag-ui`) takes an agent from `@ag-ui/client` ([agents.md](agents.md)).
 
 Styles come in two forms:
 
 | Import | For |
 |---|---|
-| `drawingbook-react/styles.css` | An app without Tailwind. Prebuilt: Tailwind's reset, the utilities the components use, the tokens and the base styles |
-| `drawingbook-react/tailwind.css` | An app that builds with Tailwind CSS v4. Import it after Tailwind (`@import "tailwindcss"; @import "drawingbook-react/tailwind.css";`). The tokens become Tailwind theme values (`bg-surface`, `text-muted`, `rounded-control`) for the app's own markup too |
+| `@sarvika/drawingbook/styles.css` | An app without Tailwind. Prebuilt: Tailwind's reset, the utilities the components use, the tokens and the base styles |
+| `@sarvika/drawingbook/tailwind.css` | An app that builds with Tailwind CSS v4. Import it after Tailwind (`@import "tailwindcss"; @import "@sarvika/drawingbook/tailwind.css";`). The tokens become Tailwind theme values (`bg-surface`, `text-muted`, `rounded-control`) for the app's own markup too |
 
 The tokens name the fonts Geist and Geist Mono. The package does not include the font files; the app loads them.
 
 Mount the shared hosts once, near the root, and start the theme:
 
 ```tsx
-import 'drawingbook-react/styles.css'
-import { ConfirmHost, LiveAnnouncer, RoutingProvider, Toaster, initTheme } from 'drawingbook-react'
+import '@sarvika/drawingbook/styles.css'
+import { ConfirmHost, LiveAnnouncer, RoutingProvider, Toaster, initTheme } from '@sarvika/drawingbook'
 
 initTheme()
 
@@ -63,7 +63,7 @@ root.render(
 | Drag and drop | `useSortable`, `useTileGrid`, `DragHandle`, `ResizeHandle`; lists, boards and tile grids | [drag-drop.md](drag-drop.md) |
 | Choices | `ChipGroup`, `OptionGroup`, `ConfirmInline` | [choices.md](choices.md) |
 | Details | `FieldList`, `LinkList`, `Disclosure`, `CopyButton` | [details.md](details.md) |
-| Agents | `AgentChat`, `useAgent`, the component catalog for AG-UI (`drawingbook-react/ag-ui`) | [agents.md](agents.md) |
+| Agents | `AgentChat`, `useAgent`, the component catalog for AG-UI (`@sarvika/drawingbook/ag-ui`) | [agents.md](agents.md) |
 | States | `Empty`, `ErrorState`, `ErrorBoundary`, `Spinner`, `PageSkeleton`, `QueryBoundary` | [states.md](states.md) |
 | Dark mode | Themes, `ThemeSwitch`, tokens for both themes | [dark-mode.md](dark-mode.md) |
 | Motion and loading | Durations, skeletons, page change, dialogs, saving | [motion-loading.md](motion-loading.md) |
