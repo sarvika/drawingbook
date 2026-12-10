@@ -174,6 +174,36 @@ The glow colors are `--glow-a` and `--glow-b` (see Themes). The option is set as
 - Don't set a different background on each page; the option belongs to the shell and applies to the whole app.
 - Don't use `dots` or `grid` on list and table pages, where the pattern competes with the rows.
 
+## Page width
+
+`AppShell`'s `width` sets how wide the page is inside the frame. The frame's padding (16px a side, 32px from the `md` breakpoint) is outside this width. Inside it, text, tables, code blocks and cards take the full width, so they line up at both edges.
+
+| `width` | Page width | Use it for |
+|---|---|---|
+| `fluid` | Fills the space beside the menu or under the header bar. The default | Lists, tables and dashboards that use every column they get |
+| `fixed` | At most 1280px, centered | Pages that mix text, tables and code, such as documentation and record details |
+| `narrow` | At most 960px, centered | Reading, settings and forms |
+
+The values are in `SHELL_WIDTHS`. A page that needs one block at another width, such as a wide table on a `narrow` page, scrolls that block sideways rather than widening the page.
+
+### When to use
+
+- Use `fluid`, the default, for apps whose pages are mostly lists, tables and dashboards.
+- Use `fixed` for documentation and other pages where text sits between tables and code.
+- Use `narrow` for an app of settings, forms or long text.
+
+### Do
+
+- Let text, tables and code blocks take the page's full width, so their edges line up.
+- Choose one width for the whole app; the option belongs to the shell.
+- Check the longest table at the chosen width; it scrolls sideways when it does not fit.
+
+### Don't
+
+- Don't cap text, tables or code blocks at widths of their own inside the page; choose a narrower `width` instead.
+- Don't wrap the page in a container with its own `max-width`.
+- Don't use `narrow` for pages with wide tables.
+
 ## Side menu
 
 The side menu holds the brand, search, the pages in sections and the account. `AppShell` draws it for the `side`, `side-docked` and `header-side` layouts from `sections`. Its parts are listed in [Side menu anatomy](#side-menu-anatomy), its looks in [Item states](#item-states), the icon-only form in [Collapsed menu](#collapsed-menu) and the drawer in [Phone](#phone).

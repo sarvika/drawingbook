@@ -31,6 +31,23 @@ export type ShellLayout = 'auto' | 'side' | 'side-docked' | 'header' | 'header-f
  */
 export type ShellBackground = 'glow' | 'plain' | 'wash' | 'dots' | 'grid'
 
+/**
+ * How wide the page is, inside the frame:
+ * - `fluid`: the page fills the space beside the menu or under the header bar.
+ * - `fixed`: at most 1280px, centered. For pages that mix text, tables and code.
+ * - `narrow`: at most 960px, centered. For reading, settings and forms.
+ */
+export type ShellWidth = 'fluid' | 'fixed' | 'narrow'
+
+/** The page's maximum width for each width mode, not counting the frame's padding (16px a side, 32px from md). */
+export const SHELL_WIDTHS: Record<ShellWidth, number | null> = { fluid: null, fixed: 1280, narrow: 960 }
+
+const widthClass: Record<ShellWidth, string> = {
+  fluid: '',
+  fixed: 'mx-auto max-w-[calc(1280px+2rem)] md:max-w-[calc(1280px+4rem)]',
+  narrow: 'mx-auto max-w-[calc(960px+2rem)] md:max-w-[calc(960px+4rem)]',
+}
+
 export interface AppShellProps {
   brand: BrandProps
   sections: readonly NavSection[]
@@ -55,6 +72,8 @@ export interface AppShellProps {
   layout?: ShellLayout
   /** The page background behind the frame. See ShellBackground. */
   background?: ShellBackground
+  /** How wide the page is. Default `fluid`. See ShellWidth. */
+  width?: ShellWidth
   /** With `layout` auto: with this many pages or fewer the pages sit in a header bar instead of a side menu. 0 always uses the side menu. */
   topNavMaxItems?: number
   /** Where the folded state of the menu and its sections is kept in localStorage. */
@@ -106,6 +125,7 @@ export default function AppShell({
   goTo,
   layout: layoutProp = 'auto',
   background = 'glow',
+  width = 'fluid',
   topNavMaxItems = 4,
   storageKey = 'drawingbook.shell',
   actions,
@@ -221,7 +241,7 @@ export default function AppShell({
           pagesBelow={layout === 'header-search'}
           actions={actions}
         />
-        <main key={pageKey} className={cx('page-in flex w-full flex-col gap-6 px-4 pb-12 md:px-8', full ? 'pt-6' : 'pt-5', offsets)}>
+        <main key={pageKey} className={cx('page-in flex w-full flex-col gap-6 px-4 pb-12 md:px-8', full ? 'pt-6' : 'pt-5', offsets, widthClass[width])}>
           {children}
         </main>
         {overlays}
@@ -269,7 +289,7 @@ export default function AppShell({
         <div className="flex flex-1">
           {menu}
           {backdrop}
-          <main key={pageKey} className="page-in flex w-full min-w-0 flex-1 flex-col gap-6 px-4 pb-12 pt-6 [--header-h:3.5rem] [--sticky-top:4.5rem] md:px-8">
+          <main key={pageKey} className={cx('page-in flex w-full min-w-0 flex-1 flex-col gap-6 px-4 pb-12 pt-6 [--header-h:3.5rem] [--sticky-top:4.5rem] md:px-8', widthClass[width])}>
             {children}
           </main>
         </div>
@@ -300,7 +320,7 @@ export default function AppShell({
           </div>
         </div>
         {/* --header-h: height of the sticky header above the page (the phone bar and its margins; none beside the side menu) */}
-        <main key={pageKey} className="page-in flex w-full flex-col gap-6 px-4 pb-12 pt-5 [--header-h:3.75rem] md:px-8 md:pt-7 md:[--header-h:0px]">
+        <main key={pageKey} className={cx('page-in flex w-full flex-col gap-6 px-4 pb-12 pt-5 [--header-h:3.75rem] md:px-8 md:pt-7 md:[--header-h:0px]', widthClass[width])}>
           {children}
         </main>
       </div>

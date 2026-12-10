@@ -83,6 +83,14 @@ describe('AppShell with a few pages', () => {
     expect(screen.queryByRole('button', { name: 'Collapse the menu' })).not.toBeInTheDocument()
   })
 
+  it('fills the width by default and caps it in the fixed and narrow modes', () => {
+    const { unmount } = renderShell('/', { sections: few })
+    expect(screen.getByRole('main').className).not.toMatch(/max-w/)
+    unmount()
+    renderShell('/', { sections: few, width: 'narrow' })
+    expect(screen.getByRole('main')).toHaveClass('mx-auto', 'max-w-[calc(960px+2rem)]')
+  })
+
   it('uses the side menu when topNavMaxItems is 0', () => {
     renderShell('/', { sections: few, topNavMaxItems: 0 })
     expect(screen.getByRole('button', { name: 'Collapse the menu' })).toBeInTheDocument()
