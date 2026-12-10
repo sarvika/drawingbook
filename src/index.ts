@@ -3,7 +3,7 @@
 // drawingbook-react/rich-text and the AG-UI adapter in drawingbook-react/ag-ui.
 
 export * from './components/ui'
-export { default as AppShell, type AppShellProps, type ShellBackground, type ShellLayout } from './components/AppShell'
+export { default as AppShell, SHELL_WIDTHS, type AppShellProps, type ShellBackground, type ShellLayout, type ShellWidth } from './components/AppShell'
 export { default as Breadcrumbs, type Crumb } from './components/Breadcrumbs'
 export { default as CommandPalette, useCommandSearch, type CommandGroup, type CommandItem, type CommandPaletteProps, type CommandSearch, type CommandSearchOptions } from './components/CommandPalette'
 export { ChipGroup, OptionGroup, type ChipGroupItem, type OptionGroupAnswer, type OptionGroupItem } from './components/Choices'
@@ -11,6 +11,7 @@ export { ConfirmHost, ConfirmInline, confirmDialog, confirmThen, type ConfirmOpt
 export { default as DataTable, type DataColumn, type DataTableProps, type Density } from './components/data-table/DataTable'
 export { CheckBox, PanelButton, Switch } from './components/data-table/parts'
 export { DateInput, MonthPicker } from './components/DatePicker'
+export { DragHandle, ResizeHandle } from './components/DragHandle'
 export { CopyButton, Disclosure, FieldList, LinkList, type FieldListItem, type LinkListItem } from './components/Details'
 export { default as DateRangeControl, DateRangeField, rangeText, useDateRange, type DateRangeState } from './components/DateRangeControl'
 export { default as ErrorBoundary } from './components/ErrorBoundary'
@@ -46,6 +47,8 @@ export { Link, RoutingProvider, useRouting, type LinkComponent, type LinkProps, 
 export * from './lib/shortcutHelp'
 export { THEME_COLOR, THEME_KEY, initTheme, setTheme, storedTheme, useTheme, type Theme } from './lib/theme'
 export { toast } from './lib/toast'
+export { DRAG_THRESHOLD, LIST, SCROLL_EDGE, SORTABLE_GROUP, SORTABLE_ITEM, applyMove, findPlace, moveItem, useSortable, type Sortable, type SortableGroups, type SortableMove, type SortableOptions, type SortablePlace } from './lib/sortable'
+export { TILE, TILE_PLACEHOLDER, compactTiles, fitTile, overlaps, placeTile, tileOrder, useTileGrid, type Tile, type TileGrid, type TileGridOptions } from './lib/tileGrid'
 export { useMediaQuery } from './lib/useMediaQuery'
 export { useLazyRows } from './lib/useLazyRows'
 export { usePageWheel } from './lib/usePageWheel'

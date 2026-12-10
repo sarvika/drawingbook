@@ -950,7 +950,7 @@ export function PageHeader({ eyebrow, title, count, description, filters, action
               <span className="tabular rounded-chip bg-accent-soft px-2 py-0.5 text-sm font-medium text-accent-ink">{count}</span>
             )}
           </div>
-          {description && <p className="max-w-3xl text-sm text-subtle">{description}</p>}
+          {description && <p className="text-sm text-subtle">{description}</p>}
         </div>
         {!filters && actionBar}
       </div>

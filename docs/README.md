@@ -60,6 +60,7 @@ root.render(
 | Text | `Markdown` | [text.md](text.md) |
 | Feeds | `FollowScroll`, `Entry`, `SubmitField`, `Dots`; a conversation | [feeds.md](feeds.md) |
 | Step list | `StepList` | [step-list.md](step-list.md) |
+| Drag and drop | `useSortable`, `useTileGrid`, `DragHandle`, `ResizeHandle`; lists, boards and tile grids | [drag-drop.md](drag-drop.md) |
 | Choices | `ChipGroup`, `OptionGroup`, `ConfirmInline` | [choices.md](choices.md) |
 | Details | `FieldList`, `LinkList`, `Disclosure`, `CopyButton` | [details.md](details.md) |
 | Agents | `AgentChat`, `useAgent`, the component catalog for AG-UI (`drawingbook-react/ag-ui`) | [agents.md](agents.md) |

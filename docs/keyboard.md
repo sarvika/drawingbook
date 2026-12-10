@@ -139,6 +139,8 @@ Keys pressed on a control inside the table (an input, button, link, checkbox, sw
 
 A plain table whose rows open to details under them puts the keys on each row's details button: ↓, ↑, Home and End move between rows, → shows the details and ← hides them, and Shift+↓ and Shift+↑ open and close every row (`useFoldAll`).
 
+Items that people reorder or move between groups take the keys on their drag handle: Space or Enter picks the item up, the arrow keys move it, Space or Enter drops it and Esc puts it back. While an item is picked up these keys come before the page's and the app's (see [drag-drop.md](drag-drop.md#keyboard)).
+
 Lists that open one item at a time in a side panel use J and K (and ↓, ↑ once an item is open) for next and previous, and Esc to close it (see [page-layout.md](page-layout.md#list-with-a-details-pane)).
 
 ## Grids
