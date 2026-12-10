@@ -5,7 +5,7 @@
 export * from './components/ui'
 export { default as AppShell, type AppShellProps, type ShellBackground, type ShellLayout } from './components/AppShell'
 export { default as Breadcrumbs, type Crumb } from './components/Breadcrumbs'
-export { default as CommandPalette, type CommandGroup, type CommandItem, type CommandPaletteProps } from './components/CommandPalette'
+export { default as CommandPalette, useCommandSearch, type CommandGroup, type CommandItem, type CommandPaletteProps, type CommandSearch, type CommandSearchOptions } from './components/CommandPalette'
 export { ChipGroup, OptionGroup, type ChipGroupItem, type OptionGroupAnswer, type OptionGroupItem } from './components/Choices'
 export { ConfirmHost, ConfirmInline, confirmDialog, confirmThen, type ConfirmOptions } from './components/Confirm'
 export { default as DataTable, type DataColumn, type DataTableProps, type Density } from './components/data-table/DataTable'
