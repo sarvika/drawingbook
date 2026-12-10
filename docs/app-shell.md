@@ -54,6 +54,9 @@ const sections: NavSection[] = [
 | `user`, `accountItems`, `signOut` | The account menu: `{ name, email, detail, photo }`, extra rows (`{ label, icon, to }` or `{ label, icon, onSelect }`), and Sign out as an address or an action. Without `signOut` the row is left out; without `user` there is no account menu |
 | `commands` | More groups for the command palette, after the pages |
 | `searchPlaceholder` | The palette's placeholder ("Search pages…") |
+| `onSearchOpenChange` | Called when the palette opens or closes, such as to load its groups on first open |
+| `onSearchChange` | Called on every change of the text typed in the palette |
+| `searchLoading` | The palette is loading results: it shows Searching in place of No results |
 | `goTo` | Pages that G and a letter opens, by letter |
 | `topNavMaxItems` | With this many pages or fewer the pages sit in the header bar (`TopNav`) instead of the side menu. Default 4; 0 always uses the side menu |
 | `storageKey` | Where the folded state of the menu and its sections is kept in `localStorage` (default `drawingbook.shell`) |
@@ -284,6 +287,27 @@ In the header bar the selected page has accent text and icon and a 2px accent li
 
 `CommandPalette` takes `groups` of `{ heading, items, searchOnly }`. AppShell puts a **Pages** group first (every page of `sections`, hidden ones included), then `commands`. An item has `id`, `label`, and `to` or `onSelect`; optionally `icon`, `render` (an avatar with a name, for example; `label` is still what is searched), `keywords` and `hint` (a note at the right). A group with `searchOnly` (people, records) is listed only once something is typed, so long lists do not bury the pages. ⌘K (Ctrl+K) opens and closes it, Enter opens the chosen row, Escape or a click outside closes it.
 
+### Loading results
+
+The palette filters its groups by the typed text itself. For records that are too many to send to the browser, the app loads them instead:
+
+- `onOpenChange` (`onSearchOpenChange` on `AppShell`) tells the app the palette opened, so it can load groups it does not have yet.
+- `onSearchChange` reports every change of the typed text, and an empty text when the palette closes itself. The text is cleared on every close.
+- `loading` shows a Searching row, and hides No results until the load ends.
+- A group with `filter: false` holds items that already match the text, such as a server's results. The palette shows them as given, after the groups it filtered.
+
+`useCommandSearch(load, { delay, minLength })` does the loading part. It calls `load(text, signal)` after a pause in typing (200 ms), aborts the signal when the text changes, and drops answers for older text, so results never belong to text that is no longer typed. It returns `onSearchChange`, `loading` and `groups` (marked `filter: false`) to pass to the palette, and `error` from the last load.
+
+```tsx
+const search = useCommandSearch(async (text, signal) => {
+  const res = await fetch(`/api/search?q=${encodeURIComponent(text)}`, { signal })
+  const orders: Order[] = await res.json()
+  return [{ heading: 'Orders', items: orders.map((o) => ({ id: o.id, label: o.number, hint: o.customer, to: `/orders/${o.id}` })) }]
+})
+
+<AppShell commands={[...actions, ...search.groups]} onSearchChange={search.onSearchChange} searchLoading={search.loading}>
+```
+
 ### When to use
 
 - Use the command palette to reach any page or record by name from anywhere in the app.
@@ -296,11 +320,13 @@ In the header bar the selected page has accent text and icon and a 2px accent li
 - Mark long groups such as people or records `searchOnly`, so the pages stay at the top.
 - Use `render` for an item that is easier to recognize with an avatar, and keep `label` as the text that is searched.
 - Use `hint` for a short note at the right, such as the key that does the same.
+- Load records from the server with `useCommandSearch` once they are more than a few hundred.
 
 ### Don't
 
 - Don't list actions a person may not run; leave them out of `commands`.
 - Don't draw a second `CommandPalette` beside the one `AppShell` draws; add groups through `commands`.
+- Don't filter loaded results in the browser again; mark them `filter: false` so the server's matches all show.
 - Don't repeat the pages in `commands`; `AppShell` already lists every page, hidden ones included, in the Pages group.
 
 ## Phone

@@ -1,4 +1,4 @@
-import { useEffect, useLayoutEffect, useMemo, useState, type ReactNode } from 'react'
+import { useCallback, useEffect, useLayoutEffect, useMemo, useState, type ReactNode } from 'react'
 import { ChevronDown, Dot, Menu, PanelLeftClose, PanelLeftOpen, Search } from 'lucide-react'
 import { cx, Collapse } from './ui'
 import CommandPalette, { type CommandGroup } from './CommandPalette'
@@ -43,6 +43,12 @@ export interface AppShellProps {
   commands?: readonly CommandGroup[]
   /** The palette's placeholder. */
   searchPlaceholder?: string
+  /** Called when the palette opens or closes, such as to load its groups on first open. */
+  onSearchOpenChange?: (open: boolean) => void
+  /** Called on every change of the text typed in the palette. See CommandPalette. */
+  onSearchChange?: (search: string) => void
+  /** The palette is loading results. */
+  searchLoading?: boolean
   /** Pages that G and a letter opens, by letter. */
   goTo?: Readonly<Record<string, GoToTarget>>
   /** The frame: a side menu, a header bar, or both. See ShellLayout. */
@@ -94,6 +100,9 @@ export default function AppShell({
   signOut,
   commands = [],
   searchPlaceholder = 'Search pages…',
+  onSearchOpenChange,
+  onSearchChange,
+  searchLoading,
   goTo,
   layout: layoutProp = 'auto',
   background = 'glow',
@@ -104,7 +113,14 @@ export default function AppShell({
 }: AppShellProps) {
   const [collapsed, setCollapsed] = useState(() => read(`${storageKey}.collapsed`, false, isBoolean))
   const [folded, setFolded] = useState(() => read(`${storageKey}.folded`, [] as string[], isStrings))
-  const [paletteOpen, setPaletteOpen] = useState(false)
+  const [paletteOpen, setPaletteOpenState] = useState(false)
+  const setPaletteOpen = useCallback(
+    (open: boolean) => {
+      setPaletteOpenState(open)
+      onSearchOpenChange?.(open)
+    },
+    [onSearchOpenChange],
+  )
   const [menuOpen, setMenuOpen] = useState(false) // navigation drawer on small screens
   useGlobalShortcuts(goTo)
   const narrow = collapsed && !menuOpen
@@ -169,7 +185,15 @@ export default function AppShell({
   )
   const overlays = (
     <>
-      <CommandPalette open={paletteOpen} onOpenChange={setPaletteOpen} groups={paletteGroups} placeholder={searchPlaceholder} label={`Search ${brand.name}`} />
+      <CommandPalette
+        open={paletteOpen}
+        onOpenChange={setPaletteOpen}
+        groups={paletteGroups}
+        placeholder={searchPlaceholder}
+        label={`Search ${brand.name}`}
+        onSearchChange={onSearchChange}
+        loading={searchLoading}
+      />
       <ShortcutsDialog groups={[keys]} resetKey={path} />
     </>
   )

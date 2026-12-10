@@ -189,7 +189,14 @@ export default function DataTable<T>({
   const [order, setOrder] = useState<string[]>(() => {
     const keys = columns.map((c) => c.key)
     const kept = (saved.order ?? []).filter((k) => keys.includes(k))
-    return [...kept, ...keys.filter((k) => !kept.includes(k))]
+    // A column the saved order does not know (added since) goes after the column before it by default, or first
+    const result = [...kept]
+    keys.forEach((k, i) => {
+      if (kept.includes(k)) return
+      const before = i > 0 ? result.indexOf(keys[i - 1]!) : -1
+      result.splice(before + 1, 0, k)
+    })
+    return result
   })
   const [hidden, setHidden] = useState<ReadonlySet<string>>(() => new Set(saved.hidden ?? defaults.hidden))
   const [widths, setWidths] = useState<Record<string, number>>(saved.widths ?? {})

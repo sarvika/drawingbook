@@ -495,6 +495,12 @@ describe('DataTable', () => {
       renderTable({ storageKey: 'old' })
       expect(headers()).toEqual(['Score', 'Name', 'Code'])
     })
+
+    it('puts a column added since the settings were saved after the column before it', () => {
+      localStorage.setItem('drawingbook.table.added', JSON.stringify({ order: ['name', 'score'] }))
+      renderTable({ storageKey: 'added' })
+      expect(headers()).toEqual(['Name', 'Code', 'Score'])
+    })
   })
 
   describe('density', () => {
