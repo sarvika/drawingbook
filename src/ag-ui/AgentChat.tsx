@@ -2,7 +2,8 @@ import { Component, useState, type ReactNode } from 'react'
 import { Brain, RotateCcw, Sparkles } from 'lucide-react'
 import { Button, Notice, Skeleton } from '../components/ui'
 import { ChipGroup } from '../components/Choices'
-import { CodeBlock, CopyButton, Disclosure } from '../components/Details'
+import { CodeBlock } from '../components/CodeBlock'
+import { CopyButton, Disclosure } from '../components/Details'
 import { Dots, Entry, FollowScroll } from '../components/Feed'
 import { Markdown } from '../components/Markdown'
 import { StepList, type StepStatus } from '../components/StepList'
@@ -182,8 +183,8 @@ export function AgentChat({ agent, catalog = defaultCatalog, activities = defaul
       it.kind === 'text' ? <Markdown streaming={it.streaming} highlight={highlight}>{it.text}</Markdown>
       : it.kind === 'reasoning' ? <ReasoningView text={it.text} streaming={it.streaming} />
       : it.kind === 'tool' ? <ToolCallView item={it} catalog={catalog} respond={respond} send={submit} stale={stale.has(it.id)} />
-      : activities[it.activityType] ? <DrawBoundary fallback={() => <CodeBlock>{JSON.stringify(it.content, null, 2)}</CodeBlock>}>{activities[it.activityType]!(it.content)}</DrawBoundary>
-      : <CodeBlock>{JSON.stringify(it.content, null, 2)}</CodeBlock>
+      : activities[it.activityType] ? <DrawBoundary fallback={() => <CodeBlock language="json">{JSON.stringify(it.content, null, 2)}</CodeBlock>}>{activities[it.activityType]!(it.content)}</DrawBoundary>
+      : <CodeBlock language="json">{JSON.stringify(it.content, null, 2)}</CodeBlock>
     rows.push(
       <Entry
         key={`${it.kind}-${it.id}`}

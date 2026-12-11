@@ -192,20 +192,6 @@ export function CopyButton({ value, label = 'Copy', showLabel = false, size = 's
   )
 }
 
-/* ---------- CodeBlock ---------- */
-
-/**
- * Code or data shown as written, in Geist Mono on a tint: a JSON payload, a tool call's arguments, a command. Long lines
- * scroll sideways. It shows text only; to highlight a language, use `Markdown` with a `highlight` function.
- */
-export function CodeBlock({ children, label }: { children: string; /** The block's name for screen readers, such as "Response". */ label?: string }) {
-  return (
-    <pre aria-label={label} className="overflow-x-auto rounded-control bg-ink/[0.045] px-3 py-2 font-mono text-xs leading-relaxed text-ink-2">
-      {children}
-    </pre>
-  )
-}
-
 /* ---------- ListButton ---------- */
 
 /**

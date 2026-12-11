@@ -1,6 +1,6 @@
 import { act, fireEvent, render, screen } from '@testing-library/react'
 import { afterEach, describe, expect, it, vi } from 'vitest'
-import { CodeBlock, CopyButton, Disclosure, FieldList, LinkList, ListButton } from './Details'
+import { CopyButton, Disclosure, FieldList, LinkList, ListButton } from './Details'
 
 afterEach(() => vi.unstubAllGlobals())
 
@@ -39,15 +39,6 @@ describe('CopyButton', () => {
     await act(async () => fireEvent.click(screen.getByRole('button', { name: /Copy order number/ })))
     expect(writeText).toHaveBeenCalledWith('ORD-1042')
     expect(screen.getByRole('button', { name: /Copied/ })).toBeInTheDocument()
-  })
-})
-
-describe('CodeBlock', () => {
-  it('shows the text as written, with a name', () => {
-    render(<CodeBlock label="Response">{'{\n  "id": 1042\n}'}</CodeBlock>)
-    const pre = screen.getByLabelText('Response')
-    expect(pre.tagName).toBe('PRE')
-    expect(pre.textContent).toBe('{\n  "id": 1042\n}')
   })
 })
 

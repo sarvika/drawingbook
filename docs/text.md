@@ -19,11 +19,11 @@ The text becomes React elements; nothing is written as HTML. It uses the app's t
 | `[text](url)`, a bare `https://` address | The text link style. A link that leaves the app opens in a new tab |
 | `-`, `*`, `1.` lists | Bullets and numbers in `subtle`; an item indented under another is a nested list. `- [x]` is a checked box |
 | `>` | A block quote: muted text with a 2px line on the left |
-| Fenced code | A gray box with Geist Mono 13px; it scrolls sideways when a line is long |
+| Fenced code | A `CodeBlock`: highlighted when the language after the fence is one it knows, with a copy button; it scrolls sideways when a line is long |
 | A table (a row of bars, then `---`) | The table heading style, rows with a light line between them; `---:` aligns right. It scrolls sideways in a narrow column |
 | `---` | A light rule |
 
-`highlight` styles fenced code. It is given the code and the language after the fence and returns what to draw, so an app can use the highlighter it already has:
+`highlight` replaces the `CodeBlock` of fenced code with the app's own highlighter. It is given the code and the language after the fence and returns what to draw, so an app can use the highlighter it already has:
 
 ```tsx
 <Markdown highlight={(code, language) => <Highlighted code={code} language={language} />}>{text}</Markdown>

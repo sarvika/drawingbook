@@ -50,6 +50,7 @@
     "cmdk": "^1.1.1",
     "date-fns": "^4.4.0",
     "lucide-react": "^1.87.0",
+    "prism-react-renderer": "^2.4.1",
     "sonner": "^2.0.8"
   },
   "peerDependenciesMeta": {

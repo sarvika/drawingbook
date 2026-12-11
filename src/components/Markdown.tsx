@@ -1,4 +1,5 @@
 import { Fragment, type ReactNode } from 'react'
+import { CodeBlock } from './CodeBlock'
 import { cx } from './ui'
 
 /*
@@ -335,11 +336,15 @@ function renderBlocks(blocks: Block[], opts: RenderOptions, tail: ReactNode, key
       case 'hr':
         return <hr key={k} className="border-line-soft" />
       case 'code':
-        return (
-          <pre key={k} data-language={b.lang} className="overflow-x-auto rounded-control bg-ink/[0.045] px-3.5 py-3 font-mono text-[0.8125rem] leading-relaxed text-ink">
-            <code>{opts.highlight ? opts.highlight(b.text, b.lang) : b.text}{end}</code>
-          </pre>
-        )
+        // The app's own highlighter, when given; otherwise a CodeBlock, which highlights the languages it knows
+        if (opts.highlight) {
+          return (
+            <pre key={k} data-language={b.lang} className="overflow-x-auto rounded-control bg-ink/[0.045] px-3.5 py-3 font-mono text-[0.8125rem] leading-relaxed text-ink">
+              <code>{opts.highlight(b.text, b.lang)}{end}</code>
+            </pre>
+          )
+        }
+        return <Fragment key={k}><CodeBlock language={b.lang}>{b.text}</CodeBlock>{end}</Fragment>
       case 'quote':
         return <blockquote key={k} className="flex flex-col gap-2 border-l-2 border-line pl-3 text-muted">{renderBlocks(b.blocks, opts, end, k)}</blockquote>
       case 'list': {
@@ -387,14 +392,14 @@ export interface MarkdownProps {
   children: string
   /** The text is still arriving: a caret shows after the last character. */
   streaming?: boolean
-  /** Styles the code of a fenced block, given its text and the language named after the fence. Plain text otherwise. */
+  /** Styles the code of a fenced block, given its text and the language named after the fence, in place of `CodeBlock`. */
   highlight?: (code: string, language: string | undefined) => ReactNode
   className?: string
 }
 
 /**
- * Text written in Markdown, shown in the app's type: 14px body, semibold headings one step above it, lists, code in
- * Geist Mono on a light gray box and tables with the table heading style. Headings start at `h2`, as the text sits
+ * Text written in Markdown, shown in the app's type: 14px body, semibold headings one step above it, lists, fenced code in
+ * a `CodeBlock` and tables with the table heading style. Headings start at `h2`, as the text sits
  * under a page or card title. Links that leave the app open in a new tab.
  */
 export function Markdown({ children, streaming = false, highlight, className }: MarkdownProps) {
