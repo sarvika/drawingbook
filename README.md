@@ -1,7 +1,8 @@
 # @sarvika/drawingbook
 
 React components, design tokens and styles of the Drawing Book design system. The design guidance for each component
-is in `docs/`; the demo site (`drawingbook-demo`) shows every component with its code, props and tokens.
+is in `docs/`; the demo site, [sarvika.github.io/drawingbook-demo](https://sarvika.github.io/drawingbook-demo/), shows
+every component with its code, props and tokens.
 
 Requires React 19. The rich text editor also needs Tiptap (`@tiptap/react`, `@tiptap/pm`, `@tiptap/starter-kit`).
 
