@@ -116,7 +116,7 @@ Code: `MonthTabs` (the control for a screen that shows one month), `SlideText` (
 - **The label** opens the month grid; while it is open the label is raised and its chevron is turned.
 - **This month** is a chip with an accent dot. It slides open beside the pill when you are away from the current month and slides shut when you are back (it is in the page at all times, folded to nothing, and unreachable by keyboard while folded).
 - **Stepping** slides the month: the old month leaves toward the side you came from and the new one arrives from the side you are going to (170ms, ease-out). The year slides only when it changes. Left and Right step the month while the pill has focus; `[` and `]` step it and `.` goes to the current month from anywhere on the screen (`useMonthKeys`).
-- **The month grid** (`MonthPicker`, with `min` and `max`) opens with a short scale from its top edge (160ms): a year with arrows over January to December in a 3 by 4 grid. Months outside `min`–`max` cannot be picked.
+- **The month grid** (`MonthPicker`, with `min` and `max`) opens with a short scale from its top edge (160ms): a year with arrows over January to December in a 3 by 4 grid. Months outside `min`–`max` cannot be picked. On its own, `MonthPicker` shows its `children` as the button; `variant="field"` draws that button as a 36px form field with an edge, for a month in a form.
 - **Reduced motion:** every slide, scale and fold is off; the text and the pill change at once.
 - **Announced:** a change of month is announced once and politely ("Showing June 2026").
 - **Sources:** header as the switcher with arrows for stepping ([SAP Fiori](https://www.sap.com/design-system/fiori-design-web/v1-96/ui-elements/date-picker/usage), [Digital.gov Malaysia](https://design.digital.gov.my/en/docs/design/date-picker)); a quiet unavailable state ([Uxcel](https://uxcel.com/lessons/pickers-285)); press to about 0.97, UI motion under 300ms, ease-out ([Emil Kowalski](https://emilkowal.ski/ui/7-practical-animation-tips)); a changing value that animates instead of swapping ([NumberFlow](https://github.com/barvian/number-flow), idea only).
@@ -146,7 +146,10 @@ Code: `MonthTabs` (the control for a screen that shows one month), `SlideText` (
 
 ```tsx
 <SlideText value={format(date, 'MMMM')} order={date.getFullYear() * 12 + date.getMonth()} />
+<SlideText value={`Week ${week}`} order={week} width={96} />
 ```
+
+While the two texts cross, the box is as wide as the wider one. `width` (in pixels) keeps it one size, with the text centered, so the parts beside it never move.
 
 ### When to use
 

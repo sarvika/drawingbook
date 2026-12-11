@@ -41,3 +41,12 @@ describe('Heading', () => {
     expect(h.id).toBe('totals')
   })
 })
+
+describe('Text alignment and truncation', () => {
+  it('aligns the text and cuts it as a block, so it truncates inside a table cell', () => {
+    render(<><Text align="center">Centered</Text><Text truncate>Long name</Text><Heading level={2} align="end">Totals</Heading></>)
+    expect(screen.getByText('Centered').className).toContain('text-center')
+    expect(screen.getByText('Long name').className).toContain('block')
+    expect(screen.getByText('Totals').className).toContain('text-end')
+  })
+})

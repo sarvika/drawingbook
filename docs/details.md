@@ -1,6 +1,6 @@
-# Details: field list, link list, disclosure, copy button
+# Details: field list, link list, disclosure, copy button, code block, list button
 
-The facts of a record and the parts around them. Defined in `src/components/Details.tsx` (`FieldList`, `LinkList`, `Disclosure`, `CopyButton`).
+The facts of a record and the parts around them. Defined in `src/components/Details.tsx` (`FieldList`, `LinkList`, `Disclosure`, `CopyButton`, `CodeBlock`, `ListButton`).
 
 ## Field list
 
@@ -129,12 +129,66 @@ A quiet button (an optional `icon`, the `label`, `meta`, and a chevron that turn
 - Don't show a toast after copying; the button shows the result in place.
 - Don't show the copy button without the value; the person sees what they copy.
 
+## Code block
+
+```tsx
+<CodeBlock label="Request">{JSON.stringify(payload, null, 2)}</CodeBlock>
+```
+
+- Code or data as written, in Geist Mono at 12px on a light tint, with 10px corners. Long lines scroll sideways.
+- It shows text only. To highlight a language, use `Markdown` with a `highlight` function.
+
+### When to use
+
+- Use a code block for a payload, a tool call's arguments, a command or a log line that people read or copy as written.
+- Use `Text mono` instead for a short code inside a sentence, such as an id.
+
+### Do
+
+- Format data before showing it, such as `JSON.stringify(value, null, 2)`.
+- Give the block a `label` when there is more than one on screen.
+- Put a `CopyButton` beside it when people paste the code elsewhere.
+
+### Don't
+
+- Don't put prose in a code block; it loses wrapping and the type scale.
+
+## List button
+
+```tsx
+<Stack as="ul" gap={0.5} scroll>
+  {list.map((c) => (
+    <li key={c.id}><ListButton current={c.id === current.id} detail={c.when} onClick={() => open(c.id)}>{c.title}</ListButton></li>
+  ))}
+</Stack>
+```
+
+- A row that opens or picks something on the same page: a conversation in a side list, a saved view, a file in a picker.
+- The title is medium weight, cut to one line; `detail` sits at the right in `subtle`, such as a date; `icon` leads it.
+- `current` marks the row on show with the accent tint and `aria-current`. Hover is a light `ink` tint.
+
+### When to use
+
+- Use list buttons for a side list that switches what the rest of the screen shows.
+- Use `LinkList` or links instead for rows that go to another page, and `Tabs` for two to five views that fit in a row.
+
+### Do
+
+- Mark exactly one row `current`, the one whose content is on show.
+- Keep titles short; they are cut to one line.
+- Put the rows in a `ul` with one `li` each, so the list is read as a list.
+
+### Don't
+
+- Don't put two lines of text in a list button; use a table or a list of `Person` rows for richer rows.
+
 ## Accessibility
 
 - A field list is a real `dl`, so each value is read with its label.
 - External links say "(opens in a new tab)" to screen readers.
 - A disclosure is a button with `aria-expanded` and `aria-controls`; closed content is `inert`.
 - The copy button is named by `label`, and the result is announced through `announce`.
+- A list button is a real button, and the current one has `aria-current`, so screen readers say which row is on show.
 
 ## Why this design
 

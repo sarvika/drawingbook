@@ -2,7 +2,7 @@ import { Component, useState, type ReactNode } from 'react'
 import { Brain, RotateCcw, Sparkles } from 'lucide-react'
 import { Button, Notice, Skeleton } from '../components/ui'
 import { ChipGroup } from '../components/Choices'
-import { CopyButton, Disclosure } from '../components/Details'
+import { CodeBlock, CopyButton, Disclosure } from '../components/Details'
 import { Dots, Entry, FollowScroll } from '../components/Feed'
 import { Markdown } from '../components/Markdown'
 import { StepList, type StepStatus } from '../components/StepList'
@@ -35,7 +35,6 @@ const parsed = (text: string | undefined): unknown => {
   }
 }
 
-const Code = ({ children }: { children: string }) => <pre className="overflow-x-auto rounded-control bg-ink/[0.045] px-3 py-2 font-mono text-xs leading-relaxed text-ink-2">{children}</pre>
 
 /** A tool call drawn as one step: for tools outside the catalog (run by the agent), and for calls that could not be drawn. */
 export function ToolCallStep({ item, error }: { item: ToolItem; error?: string }) {
@@ -49,8 +48,8 @@ export function ToolCallStep({ item, error }: { item: ToolItem; error?: string }
         detail: error ?? item.error,
         content: (
           <div className="flex flex-col gap-2">
-            {item.args && <Code>{pretty(item.args)}</Code>}
-            {item.result !== undefined && <Code>{pretty(item.result)}</Code>}
+            {item.args && <CodeBlock>{pretty(item.args)}</CodeBlock>}
+            {item.result !== undefined && <CodeBlock>{pretty(item.result)}</CodeBlock>}
           </div>
         ),
       }]}
@@ -136,6 +135,8 @@ export interface AgentChatProps extends UseAgentOptions {
   placeholder?: string
   /** Styles fenced code in replies (see `Markdown`). */
   highlight?: (code: string, language: string | undefined) => ReactNode
+  /** Takes the free height of the flex column around it, such as a `Surface` with a `height`. */
+  grow?: boolean
   className?: string
 }
 
@@ -144,7 +145,7 @@ export interface AgentChatProps extends UseAgentOptions {
  * tool calls drawn through the catalog, activities, reasoning in a `Disclosure`, and a `SubmitField` that stops the
  * run while it is in progress. It fills the height it is given. For another layout, use `useAgent` and the parts.
  */
-export function AgentChat({ agent, catalog = defaultCatalog, activities = defaultActivities, label = 'Conversation', assistantName = 'Assistant', assistantAvatar, suggestions, empty, placeholder = 'Ask a question', highlight, className, ...options }: AgentChatProps) {
+export function AgentChat({ agent, catalog = defaultCatalog, activities = defaultActivities, label = 'Conversation', assistantName = 'Assistant', assistantAvatar, suggestions, empty, placeholder = 'Ask a question', highlight, grow = false, className, ...options }: AgentChatProps) {
   const { view, send, stop, retry, respond } = useAgent(agent, { catalog, ...options })
   const [draft, setDraft] = useState('')
   const mark = assistantAvatar ?? <AssistantMark />
@@ -181,8 +182,8 @@ export function AgentChat({ agent, catalog = defaultCatalog, activities = defaul
       it.kind === 'text' ? <Markdown streaming={it.streaming} highlight={highlight}>{it.text}</Markdown>
       : it.kind === 'reasoning' ? <ReasoningView text={it.text} streaming={it.streaming} />
       : it.kind === 'tool' ? <ToolCallView item={it} catalog={catalog} respond={respond} send={submit} stale={stale.has(it.id)} />
-      : activities[it.activityType] ? <DrawBoundary fallback={() => <Code>{JSON.stringify(it.content, null, 2)}</Code>}>{activities[it.activityType]!(it.content)}</DrawBoundary>
-      : <Code>{JSON.stringify(it.content, null, 2)}</Code>
+      : activities[it.activityType] ? <DrawBoundary fallback={() => <CodeBlock>{JSON.stringify(it.content, null, 2)}</CodeBlock>}>{activities[it.activityType]!(it.content)}</DrawBoundary>
+      : <CodeBlock>{JSON.stringify(it.content, null, 2)}</CodeBlock>
     rows.push(
       <Entry
         key={`${it.kind}-${it.id}`}
@@ -205,8 +206,8 @@ export function AgentChat({ agent, catalog = defaultCatalog, activities = defaul
   }
 
   return (
-    <div className={cx('flex min-h-0 flex-col', className)}>
-      <FollowScroll label={label} className="flex-1" contentClassName="flex flex-col gap-5 p-4">
+    <div className={cx('flex min-h-0 flex-col', grow && 'flex-1', className)}>
+      <FollowScroll label={label} grow gap={5}>
         {items.length === 0 && !view.running && (empty ?? <p className="py-6 text-center text-sm text-subtle">Ask a question to start.</p>)}
         {rows}
         {view.error && (

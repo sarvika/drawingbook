@@ -1,4 +1,4 @@
-import { createContext, use, type CSSProperties, type ElementType, type HTMLAttributes, type ReactNode } from 'react'
+import { Children, createContext, isValidElement, use, type CSSProperties, type ElementType, type HTMLAttributes, type ReactNode } from 'react'
 
 /** The three sizes of a grid. They follow the width of the grid's own area (a container query), not the screen. */
 export type GridSize = 'sm' | 'md' | 'lg'
@@ -69,6 +69,11 @@ export interface GridProps extends LayoutAttributes {
   align?: 'start' | 'stretch'
   /** Shows the columns as tinted bands over the content, for checking a layout. */
   showColumns?: boolean
+  /**
+   * The span of each child that is not a `Column`, for a row of equal parts such as stat cards: `{ md: 4, lg: 3 }` is
+   * one per row on a small grid, two on a medium one and four on a large one. Each such child is placed in a `Column`.
+   */
+  span?: GridSpan | GridBySize<GridSpan>
   /** The element to render. Default `div`. */
   as?: ElementType
   children?: ReactNode
@@ -79,7 +84,7 @@ export interface GridProps extends LayoutAttributes {
  * Its children are `Column`s. A `Grid` inside a `Column` has as many columns as that column spans, so its columns
  * line up with the outer ones. Columns and rows are one gutter apart; nothing else sets spacing.
  */
-export function Grid({ mode = 'narrow', align = 'start', showColumns = false, as: Tag = 'div', children, ...rest }: GridProps) {
+export function Grid({ mode = 'narrow', align = 'start', showColumns = false, span, as: Tag = 'div', children, ...rest }: GridProps) {
   const parent = use(TracksContext)
   const tracks = parent ?? GRID_COLUMNS
   const grid = (
@@ -91,7 +96,7 @@ export function Grid({ mode = 'narrow', align = 'start', showColumns = false, as
       data-show-columns={showColumns || undefined}
       style={sizeVars('tracks', tracks)}
     >
-      <TracksContext value={tracks}>{children}</TracksContext>
+      <TracksContext value={tracks}>{span === undefined ? children : Children.map(children, (child) => (isValidElement(child) && child.type === Column ? child : <Column span={span}>{child}</Column>))}</TracksContext>
     </Tag>
   )
   return parent ? grid : <div className="db-grid-area">{grid}</div>

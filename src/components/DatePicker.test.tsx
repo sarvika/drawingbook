@@ -257,3 +257,13 @@ describe('MonthPicker', () => {
     expect(onChange).not.toHaveBeenCalled()
   })
 })
+
+describe('MonthPicker variant', () => {
+  it('draws the button as a field with variant="field"', () => {
+    render(<MonthPicker value="2026-11" onChange={() => {}} variant="field">November 2026</MonthPicker>)
+    const button = screen.getByRole('button', { name: 'Choose month' })
+    expect(button.className).toContain('ring-field')
+    expect(button.className).toContain('h-9')
+  })
+})
+

@@ -49,3 +49,13 @@ describe('SlideText', () => {
     expect(screen.queryByText('2026')).not.toBeInTheDocument()
   })
 })
+
+describe('SlideText width', () => {
+  it('keeps a fixed width with the text centered', () => {
+    const { container } = render(<SlideText value="Week 3" order={3} width={96} />)
+    const box = container.firstElementChild as HTMLElement
+    expect(box.style.width).toBe('96px')
+    expect(box.className).toContain('text-center')
+  })
+})
+

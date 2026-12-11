@@ -60,29 +60,32 @@ const sortable = useSortable({
 | Part | What it is |
 |---|---|
 | Handle | `DragHandle`: a 28px button (24px with `size="sm"`) with a six-dot grip in `faint`, `ink-2` on hover. It sets `touch-action: none` on itself only |
-| Item | Any element with `itemProps(id)` and the `SORTABLE_ITEM` classes |
+| Item | `SortableItem`: a white raised row with the handle, the content and its actions. A custom item is any element with `itemProps(id)` and the `SORTABLE_ITEM` classes |
 | Drop line | A 2px accent line in the gap before or after an item, across its full width (or full height in a horizontal list) |
 | Dragged item | The item itself, moved with `transform` and raised with `shadow-raised`; its space in the list stays empty until it is dropped |
-| Group | A container with `groupProps(group)` and the `SORTABLE_GROUP` classes; empty, it shows a dashed accent edge when the item would drop into it |
-| Tile placeholder | A dashed accent rectangle (`TILE_PLACEHOLDER`) in the cells where a dragged tile will land |
+| Group | `SortableList` with `group`, in a `BoardColumn`. A custom group is a container with `groupProps(group)` and the `SORTABLE_GROUP` classes; empty, it shows a dashed accent edge when the item would drop into it |
+| Tile | `TileCard`: a white raised card with its title and move handle along the top and the content at the bottom, in `Tiles` |
+| Tile placeholder | A dashed accent rectangle (`TILE_PLACEHOLDER`) in the cells where a dragged tile will land; `Tiles` draws it |
 | Resize handle | `ResizeHandle`: a 24px button in the tile's lower right corner, two diagonal lines |
 
 ## Lists
 
-`useSortable({ items, onMove, name })` reorders a single list. `listProps()` goes on the list, `itemProps(id)` on each item and `handleProps(id)` on its handle. `onMove` receives `{ id, from, to }`; apply it with `moveItem(list, move.from.index, move.to.index)`.
+`useSortable({ items, onMove, name })` reorders a single list. `onMove` receives `{ id, from, to }`; apply it with `moveItem(list, move.from.index, move.to.index)`. `SortableList` and `SortableItem` take the hook's result and draw the list:
 
 ```tsx
 const s = useSortable({ items: ids, name: (id) => byId[id].name, onMove: (m) => setIds((l) => moveItem(l, m.from.index, m.to.index)) })
 
-<ul {...s.listProps()}>
+<SortableList sortable={s} as="ol" label="Release steps">
   {ids.map((id) => (
-    <li key={id} {...s.itemProps(id)} className={cx(SORTABLE_ITEM, 'flex items-center gap-2')}>
-      <DragHandle {...s.handleProps(id)} />
+    <SortableItem key={id} sortable={s} id={id} actions={<MenuButton iconOnly icon={Ellipsis} variant="ghost" size="sm" label={`Move ${byId[id].name}`} items={moves(id)} />}>
       {byId[id].name}
-    </li>
+    </SortableItem>
   ))}
-</ul>
+</SortableList>
 ```
+
+- `SortableItem` is a 44px row; `size="sm"` is a card whose text wraps, for a board column. Give it `actions` with "Move up" and "Move down" (or "Move to …") for people who do not drag.
+- For an item of another shape, put `listProps()` on the list, `itemProps(id)` and the `SORTABLE_ITEM` classes on each item, and `handleProps(id)` on a `DragHandle`.
 
 - `orientation="horizontal"` is for a single row, such as tabs or chips. Rows that wrap are not supported.
 - The target index counts the list without the moving item, so `to.index` is the item's index after the move.
@@ -90,7 +93,19 @@ const s = useSortable({ items: ids, name: (id) => byId[id].name, onMove: (m) => 
 
 ## Boards
 
-A board is a list of groups. Pass `groups` (an object of group ids to item ids, in display order) and `groupName`, and put `groupProps(group)` on each group. `applyMove(groups, move)` returns the new groups.
+A board is a list of groups. Pass `groups` (an object of group ids to item ids, in display order) and `groupName`. Each group is a `SortableList` with `group` in a `BoardColumn`; `empty` is its text while it has no items. `applyMove(groups, move)` returns the new groups.
+
+```tsx
+<Grid span={4}>
+  {Object.entries(groups).map(([g, ids]) => (
+    <BoardColumn key={g} title={`${names[g]} · ${ids.length}`} label={names[g]}>
+      <SortableList sortable={s} group={g} empty="No tasks">
+        {ids.map((id) => <SortableItem key={id} sortable={s} id={id} size="sm">{tasks[id]}</SortableItem>)}
+      </SortableList>
+    </BoardColumn>
+  ))}
+</Grid>
+```
 
 - While dragging, the item drops into the group nearest the pointer, so a drop in the space between two columns still lands.
 - `canMove(move)` refuses a place: a full group, a state an item cannot go to from its current one. A refused place shows no line, the drop does nothing, and the arrow keys skip it.
@@ -104,16 +119,16 @@ A board is a list of groups. Pass `groups` (an object of group ids to item ids, 
 ```tsx
 const grid = useTileGrid({ tiles, columns: 4, rowHeight: 120, onChange: setTiles, name: (id) => titles[id] })
 
-<div {...grid.gridProps()}>
+<Tiles grid={grid}>
   {tiles.map((t) => (
-    <section key={t.id} {...grid.tileProps(t.id)} className={cx(TILE, 'rounded-float bg-surface shadow-card')}>
-      <DragHandle {...grid.moveHandleProps(t.id)} />
-      <ResizeHandle {...grid.resizeHandleProps(t.id)} />
-    </section>
+    <TileCard key={t.id} grid={grid} id={t.id} title={titles[t.id]}>
+      <Figure value={values[t.id]} />
+    </TileCard>
   ))}
-  {grid.placeholder && <div {...grid.placeholder} className={TILE_PLACEHOLDER} />}
-</div>
+</Tiles>
 ```
+
+`fixed` on a `TileCard` leaves out its resize corner. For a tile of another shape, spread `tileProps(id)` on it with the `TILE` classes, and put the handles in it.
 
 - Moving: the tile follows the pointer; the placeholder shows the cells it will take; the other tiles move to make room.
 - Resizing: the tile snaps to whole cells as the corner moves, within its limits and the grid's width.

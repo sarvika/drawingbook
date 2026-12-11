@@ -4,13 +4,18 @@ The color, type, corner and shadow tokens every component is built from, defined
 
 ## Color
 
-Colors are semantic tokens named by their role, not their value: `canvas` for the page, `surface` for cards, `panel` for inset areas, `ink`, `muted` and `subtle` for text, `line` for edges, `accent` for selection, links and focus, and `ok`, `warn` and `bad` (each with `-soft` and `-line`) for status. Each token has a light value and a dark value, so a component that uses `bg-surface` or `text-muted` needs no theme check. With `tailwind.css` every token is a Tailwind class; in plain CSS it is `var(--color-surface)`.
+Colors are semantic tokens named by their role, not their value: `canvas` for the page, `surface` for cards, `panel` for inset areas, `ink`, `muted` and `subtle` for text, `line` for edges, `accent` for selection, links and focus, and `ok`, `warn` and `bad` (each with `-soft` and `-line`) for status. Each token has a light value and a dark value, so a component that uses `bg-surface` or `text-muted` needs no theme check.
+
+The layout and text parts take the tokens as props: `tone` on `Text`, `Icon` and `Surface`, `elevation` and `radius` on `Surface`. With them a screen needs no classes:
 
 ```tsx
-<div className="rounded-float bg-surface p-4 text-ink shadow-card">
-  <p className="text-sm text-muted">Revenue this month</p>
-</div>
+<Surface padding={4} gap={1}>
+  <Text size="sm" tone="muted">Revenue this month</Text>
+  <Text size="2xl" weight="semibold" tabular>$48.2k</Text>
+</Surface>
 ```
+
+For an app's own CSS, each token is also a Tailwind class with `tailwind.css` (`bg-surface`, `text-muted`), and `var(--color-surface)` in plain CSS.
 
 The values of both themes are in [dark-mode.md](dark-mode.md).
 
@@ -49,7 +54,7 @@ Text uses eight sizes, from `text-xs` (12px) to `text-display` (44px), each with
 | `text-3xl` | 32px | The figure of a stat block |
 | `text-display` | 44px | The one big number on a screen |
 
-`Text` and `Heading` set these from props, so a screen needs no type classes. `Text` takes `size`, `tone` (`ink`, `ink-2`, `muted`, `subtle`, `faint`, `accent`, `ok`, `warn`, `bad`), `weight` (`regular`, `medium`, `semibold`), `mono`, `tabular`, `truncate` and `as` (default `span`). A prop left out comes from the parent, so `<Text tone="muted">` inside a paragraph changes only the color. `Heading` renders `h1` to `h6` from `level`, semibold in `ink`; the level sets the default size: 24px for a page title (1), 14px for a card or section title (2), 13px for a group (3), 12px below that. `size` changes the look without changing the outline.
+`Text` and `Heading` set these from props, so a screen needs no type classes. `Text` takes `size`, `tone` (`ink`, `ink-2`, `muted`, `subtle`, `faint`, `accent`, `ok`, `warn`, `bad`), `weight` (`regular`, `medium`, `semibold`), `mono`, `tabular`, `truncate`, `align` (`start`, `center`, `end`) and `as` (default `span`). A prop left out comes from the parent, so `<Text tone="muted">` inside a paragraph changes only the color. `Heading` renders `h1` to `h6` from `level`, semibold in `ink`; the level sets the default size: 24px for a page title (1), 14px for a card or section title (2), 13px for a group (3), 12px below that. `size` changes the look without changing the outline.
 
 ```tsx
 <Stack gap={1}>
@@ -107,24 +112,31 @@ Corners come from four radius tokens: `rounded-chip` (4px) for badges and checkb
 
 ## Icons
 
-Icons come from [Lucide](https://lucide.dev) (`lucide-react`), a dependency of the package. Props that take an icon, such as `icon` on `NavItem`, `MenuButton`, `Card` and `Badge`, take the component itself (`LucideIcon`), not an element: `icon={Package}`. An icon is a line drawing in `currentColor`, so it takes the color of its text class.
+Icons come from [Lucide](https://lucide.dev) (`lucide-react`), a dependency of the package. Props that take an icon, such as `icon` on `Button`, `IconButton`, `NavItem`, `MenuButton`, `Card` and `Badge`, take the component itself (`LucideIcon`), not an element: `icon={Package}`. The part sizes and colors it. An icon is a line drawing in `currentColor`, so it takes the color of its text.
 
-| Size | Class | Where |
+An icon on its own, outside those parts, is an `Icon`: `size`, `tone` (`icon`, `ink`, `ink-2`, `muted`, `subtle`, `faint`, `accent`, `ok`, `warn`, `bad`), `strokeWidth`, and `label` when it carries meaning that no text beside it gives. Without `label` it is hidden from screen readers.
+
+| Size | `size` | Where |
 |---|---|---|
-| 10px | `size-2.5` | Small badges |
-| 12px | `size-3` | Badges, checkmarks in lists |
-| 14px | `size-3.5` | Small buttons, chevrons beside a label |
-| 16px | `size-4` | Buttons, menu rows, menu items, card titles (the default) |
-| 20px | `size-5` | The menu and search buttons of the header bar |
+| 10px | `2xs` | Small badges |
+| 12px | `xs` | Badges, checkmarks in lists |
+| 14px | `sm` | Small buttons, chevrons beside a label |
+| 16px | `md` | Buttons, menu rows, menu items, card titles (the default) |
+| 20px | `lg` | The menu and search buttons of the header bar |
 
-Stroke width is Lucide's 2 by default. Navigation (the side menu, the header bar and the account menu) uses 1.6, menus and card titles 1.9, and status marks such as a done step 2. Icon color is `text-icon` in navigation and on gray badges, `text-subtle` in menus and card titles, and a status color (`text-ok`, `text-bad`, `text-warn`, `text-accent`) when the icon carries the status. Buttons move some icons on hover, found by their Lucide class (see [Buttons](buttons.md)).
+Stroke width is Lucide's 2 by default. Navigation (the side menu, the header bar and the account menu) uses 1.6, menus and card titles 1.9, and status marks such as a done step 2. Icon color is `icon` in navigation and on gray badges, `subtle` in menus and card titles, and a status color (`ok`, `bad`, `warn`, `accent`) when the icon carries the status. Buttons move some icons on hover, found by their Lucide class (see [Buttons](buttons.md)).
+
+`IconMark` is an icon on a filled circle or square: the avatar of an agent or a feed event, a brand logo, the mark of a file type. It takes `size` (20 to 48px, default 28), `variant` (`soft` or `solid`), `tone` (`accent`, `gray`, `ok`, `warn`, `bad`) and `shape` (`circle` or `square`).
 
 ```tsx
-import { Check, Download, Package } from 'lucide-react'
+import { Boxes, Check, Download, Package, Sparkles } from 'lucide-react'
 
-<Button><Download className="size-4" aria-hidden />Export</Button>
-<IconButton label="Open order"><Package className="size-4" /></IconButton>
+<Button icon={Download}>Export</Button>
+<IconButton label="Open order" icon={Package} />
 <Badge tone="green" icon={Check}>Paid</Badge>
+<Icon icon={Package} tone="subtle" />
+<IconMark icon={Sparkles} />
+<Brand name="Acme" logo={<IconMark icon={Boxes} size={32} variant="solid" shape="square" />} />
 ```
 
 ### When to use
@@ -135,8 +147,8 @@ import { Check, Download, Package } from 'lucide-react'
 
 ### Do
 
-- Size icons with the `size-*` classes in the table, matched to the text beside them.
-- Mark an icon next to a text label `aria-hidden`, so a screen reader reads the label once.
+- Pass icons to the `icon` prop of a part, or size them with `Icon`'s `size`, matched to the text beside them.
+- Leave `label` off an icon next to a text label, so a screen reader reads the label once.
 - Give each item of the side menu a different icon, so the folded menu tells them apart.
 - Use the same icon for the same thing across the app: one icon for orders, one for people.
 

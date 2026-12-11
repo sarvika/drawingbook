@@ -1,6 +1,7 @@
 import { createPortal } from 'react-dom'
 import SideScrollArea from './SideScrollArea'
-import { type Ref, Children, isValidElement, useCallback, useEffect, useId, useLayoutEffect, useRef, useState, type ChangeEvent, type DragEvent, type FocusEvent, type WheelEvent, type HTMLAttributes, type KeyboardEvent as ReactKeyboardEvent, type AnchorHTMLAttributes, type TdHTMLAttributes, type ButtonHTMLAttributes, type CSSProperties, type InputHTMLAttributes, type ReactElement, type ReactNode, type SelectHTMLAttributes, type TextareaHTMLAttributes } from 'react'
+import { boxLayout, type StackGap } from './Stack'
+import { type Ref, Children, isValidElement, useCallback, useEffect, useId, useLayoutEffect, useRef, useState, type ChangeEvent, type DragEvent, type FocusEvent, type WheelEvent, type HTMLAttributes, type KeyboardEvent as ReactKeyboardEvent, type AnchorHTMLAttributes, type TdHTMLAttributes, type ThHTMLAttributes, type ButtonHTMLAttributes, type CSSProperties, type InputHTMLAttributes, type ReactElement, type ReactNode, type SelectHTMLAttributes, type TextareaHTMLAttributes } from 'react'
 import { Link, type LinkProps } from '../lib/routing'
 import { AlertTriangle, ArrowDown, ArrowRight, ArrowUpRight, Check, ChevronDown, ChevronLeft, ChevronRight, CircleCheck, CircleX, CloudOff, FileSpreadsheet, Inbox, Info, RefreshCw, Search, TrendingDown, TrendingUp, Upload, X, type LucideIcon } from 'lucide-react'
 import { initials } from '../lib/format'
@@ -84,6 +85,19 @@ interface ButtonProps extends ButtonStyleProps, ButtonHTMLAttributes<HTMLButtonE
   done?: boolean
   /** A square button for an icon only. Use IconButton, which also names it. */
   square?: boolean
+  /** An icon before the label, sized to the button: 14px on `sm`, 16px otherwise. */
+  icon?: LucideIcon
+  /** An icon after the label, such as an arrow to the next step. */
+  iconEnd?: LucideIcon
+}
+
+/** The icon size that goes with each button size. */
+const buttonIcon = (size: ButtonSize) => (size === 'sm' ? 'size-3.5' : 'size-4')
+
+/** The label of a button with its icons. */
+function withIcons(size: ButtonSize, Start: LucideIcon | undefined, End: LucideIcon | undefined, children: ReactNode) {
+  if (!Start && !End) return children
+  return <>{Start && <Start className={buttonIcon(size)} aria-hidden />}{children}{End && <End className={buttonIcon(size)} aria-hidden />}</>
 }
 
 export function Button({
@@ -96,6 +110,8 @@ export function Button({
   loadingLabel = 'Working',
   done = false,
   square = false,
+  icon,
+  iconEnd,
   onClick,
   ...props
 }: ButtonProps) {
@@ -111,7 +127,7 @@ export function Button({
       className={cx(buttonBase, (square ? squareSizes : buttonSizes)[size], flash ? 'bg-ok text-on-accent' : buttonVariants[variant], className)}
       {...props}
     >
-      <span className={cx('contents', covered && 'invisible')}>{children}</span>
+      <span className={cx('contents', covered && 'invisible')}>{withIcons(size, icon, iconEnd, children)}</span>
       {spinner && <span className="absolute size-4 animate-spin rounded-full border-2 border-current border-r-transparent" aria-hidden />}
       {flash && <Check className="check-draw absolute size-4" strokeWidth={2.2} aria-hidden />}
       <span role="status" className="sr-only">{spinner ? loadingLabel : flash ? 'Done' : ''}</span>
@@ -119,10 +135,11 @@ export function Button({
   )
 }
 
-/** A square button with an icon only. `label` is its name for screen readers and its tooltip. */
-export function IconButton({ label, variant = 'ghost', size = 'md', className, children, ...props }: Omit<ButtonProps, 'aria-label'> & { label: string }) {
+/** A square button with an icon only. `label` is its name for screen readers and its tooltip. `icon` is sized as on `Button`. */
+export function IconButton({ label, variant = 'ghost', size = 'md', icon: Glyph, className, children, ...props }: Omit<ButtonProps, 'aria-label' | 'iconEnd'> & { label: string }) {
   return (
     <Button square variant={variant} size={size} className={className} aria-label={label} title={label} {...props}>
+      {Glyph && <Glyph className={buttonIcon(size)} aria-hidden />}
       {children}
     </Button>
   )
@@ -149,20 +166,26 @@ export function ArrowLink({ children, className, ...props }: LinkProps) {
   )
 }
 
+/** The icons a link styled as a button can have, as on `Button`. */
+interface ButtonIconProps {
+  icon?: LucideIcon
+  iconEnd?: LucideIcon
+}
+
 /** Router link styled as a button. */
-export function ButtonLink({ variant = 'secondary', size = 'md', square = false, className, children, ...props }: ButtonStyleProps & { square?: boolean } & LinkProps) {
+export function ButtonLink({ variant = 'secondary', size = 'md', square = false, icon, iconEnd, className, children, ...props }: ButtonStyleProps & ButtonIconProps & { square?: boolean } & LinkProps) {
   return (
     <Link className={cx(buttonBase, (square ? squareSizes : buttonSizes)[size], buttonVariants[variant], 'no-underline', className)} {...props}>
-      {children}
+      {withIcons(size, icon, iconEnd, children)}
     </Link>
   )
 }
 
 /** Plain link styled as a button, for file downloads from the API (not a router route). */
-export function ButtonAnchor({ variant = 'secondary', size = 'md', className, children, ...props }: ButtonStyleProps & AnchorHTMLAttributes<HTMLAnchorElement>) {
+export function ButtonAnchor({ variant = 'secondary', size = 'md', icon, iconEnd, className, children, ...props }: ButtonStyleProps & ButtonIconProps & AnchorHTMLAttributes<HTMLAnchorElement>) {
   return (
     <a className={cx(buttonBase, buttonSizes[size], buttonVariants[variant], 'no-underline', className)} {...props}>
-      {children}
+      {withIcons(size, icon, iconEnd, children)}
     </a>
   )
 }
@@ -886,6 +909,12 @@ interface CardProps {
   actions?: ReactNode
   children?: ReactNode
   className?: string
+  /** Space around the body, in steps of 4px as on `Stack`. Default 5 (20px). */
+  padding?: StackGap
+  /** Space at the top and bottom of the body, in place of `padding` there, such as 2 (8px) to sit the body close under the title. */
+  paddingY?: StackGap
+  /** Takes the free space of the flex row or column around it, such as the height of a frame. The body fills the card. */
+  grow?: boolean
   bodyClassName?: string
   flush?: boolean
   /** Buttons or links for the whole card, on a `panel` band along the bottom, at the right. */
@@ -902,7 +931,7 @@ interface CardProps {
   onRetry?: () => void
 }
 
-export function Card({ title, note, actions, footer, variant = 'raised', children, className, bodyClassName = 'p-5', flush, divided = false, icon: Icon, loading = false, skeleton, fetching = false, error, onRetry }: CardProps) {
+export function Card({ title, note, actions, footer, variant = 'raised', children, className, padding = 5, paddingY, grow = false, bodyClassName = boxLayout(paddingY === undefined ? { padding } : { paddingX: padding, paddingY }).className, flush, divided = false, icon: Icon, loading = false, skeleton, fetching = false, error, onRetry }: CardProps) {
   const skeletonOn = useSpinnerGate(loading, MOTION.skeletonDelay, MOTION.skeletonMin)
   const lineOn = useSpinnerGate(fetching && !loading, 1000, 0)
   const body = error ? (
@@ -911,7 +940,7 @@ export function Card({ title, note, actions, footer, variant = 'raised', childre
     skeletonOn ? (skeleton ?? <div className="flex flex-col gap-3" aria-hidden><Skeleton className="h-3 w-2/3" /><Skeleton className="h-3 w-1/2" /><Skeleton className="h-3 w-1/3" /></div>) : null
   ) : children
   return (
-    <section aria-busy={loading || undefined} className={cx('card-enter relative min-w-0 overflow-clip rounded-float bg-surface', variant === 'outline' ? 'ring-1 ring-line' : 'shadow-card', className)}>
+    <section aria-busy={loading || undefined} className={cx('card-enter relative min-w-0 overflow-clip rounded-float bg-surface', grow && 'flex min-h-0 flex-1 flex-col', variant === 'outline' ? 'ring-1 ring-line' : 'shadow-card', className)}>
       {lineOn && <span className="card-fetching" aria-hidden />}
       {(title || actions) && (
         <div className="flex flex-wrap items-center justify-between gap-3 px-5 pb-1.5 pt-4">
@@ -926,11 +955,11 @@ export function Card({ title, note, actions, footer, variant = 'raised', childre
         </div>
       )}
       {divided && !error && !loading ? (
-        <div className="divide-y divide-line">
+        <div className={cx('divide-y divide-line', grow && 'flex min-h-0 flex-1 flex-col')}>
           {Children.toArray(children).map((section, i) => <div key={isValidElement(section) && section.key != null ? section.key : i} className={flush ? undefined : bodyClassName}>{section}</div>)}
         </div>
       ) : (
-        <div className={flush && !error && !loading ? '' : bodyClassName}>{body}</div>
+        <div className={cx(flush && !error && !loading ? '' : bodyClassName, grow && 'flex min-h-0 flex-1 flex-col')}>{body}</div>
       )}
       {footer && <div className="flex flex-wrap items-center justify-end gap-2 border-t border-line-soft bg-panel px-5 py-3">{footer}</div>}
     </section>
@@ -1715,11 +1744,11 @@ export function StatArea({ data, tone = 'accent', height = 44 }: { data: readonl
 }
 
 /** Small columns that grow up from the base beside a figure (`side`); the last one is the strong one. One column per item, for example per person. */
-export function StatColumns({ data, tone = 'accent', height = 40, className = 'w-14' }: { data: readonly number[]; tone?: GraphTone; height?: number; className?: string }) {
+export function StatColumns({ data, tone = 'accent', height = 40, width = 56, className }: { data: readonly number[]; tone?: GraphTone; height?: number; /** In pixels. Default 56. */ width?: number; className?: string }) {
   const on = useGrowIn()
   const hi = Math.max(...data, 1)
   return (
-    <span className={cx('flex flex-none items-end gap-[3px]', className)} style={{ height }} aria-hidden>
+    <span className={cx('flex flex-none items-end gap-[3px]', className)} style={{ height, width: className ? undefined : width }} aria-hidden>
       {data.map((d, i) => (
         <span key={i} className="flex h-full flex-1 items-end">
           <span
@@ -1865,10 +1894,15 @@ interface ProgressProps {
   marker?: number
   label?: string
   valueText?: string
+  /** The thickness of the bar: `sm` 6px, `md` 8px (default), `lg` 12px. */
+  size?: 'sm' | 'md' | 'lg'
+  /** A height class, in place of `size`. */
   height?: string
 }
 
-export function Progress({ value, className, barClassName = 'bg-accent', state, color, marker, label, valueText, height = 'h-2' }: ProgressProps) {
+const progressSizes = { sm: 'h-1.5', md: 'h-2', lg: 'h-3' } as const
+
+export function Progress({ value, className, barClassName = 'bg-accent', state, color, marker, label, valueText, size = 'md', height = progressSizes[size] }: ProgressProps) {
   const pct = Math.max(0, Math.min(value || 0, 1)) * 100
   const [shown, setShown] = useState(false)
   useEffect(() => {
@@ -2018,9 +2052,29 @@ export function Figure({ value, unit, size = 'stat', className }: { value: React
   )
 }
 
-/** Gray shimmering block shown while data loads. */
-export function Skeleton({ className, style }: { className?: string; style?: CSSProperties }) {
-  return <span aria-hidden className={cx('skeleton block', className)} style={style} />
+/** The shape of a `Skeleton`: a line of text, a block (a chart, an image) or a circle (an avatar). */
+export type SkeletonShapeKind = 'line' | 'block' | 'circle'
+
+interface SkeletonProps {
+  /** A number is pixels, a string any CSS length. Default the full width; a circle is as wide as it is tall. */
+  width?: number | string
+  /** Default 12px for a line, 64px for a block and 32px for a circle. */
+  height?: number | string
+  /** Default `line`. */
+  shape?: SkeletonShapeKind
+  className?: string
+  style?: CSSProperties
+}
+
+const SKELETON_HEIGHTS: Record<SkeletonShapeKind, number> = { line: 12, block: 64, circle: 32 }
+
+/** Gray shimmering block shown while data loads, sized to the content it stands in for. */
+export function Skeleton({ width, height, shape = 'line', className, style }: SkeletonProps) {
+  // With a className the caller sizes it; otherwise the props and the shape do.
+  if (className !== undefined) return <span aria-hidden className={cx('skeleton block', shape === 'circle' && 'rounded-full', className)} style={{ width, height, ...style }} />
+  const h = height ?? SKELETON_HEIGHTS[shape]
+  const w = width ?? (shape === 'circle' ? h : '100%')
+  return <span aria-hidden className={cx('skeleton block flex-none', shape === 'circle' && 'rounded-full')} style={{ width: w, height: h, maxWidth: '100%', ...style }} />
 }
 
 /** One option of a Segmented or Tabs control. `count` is a small number after the label; an option can be `disabled`. */
@@ -2332,9 +2386,11 @@ export function LoadingRegion({ children, label = 'Loading', minHeight, classNam
  * Old data kept on screen while the next month, tab or filter loads (`placeholderData: keepPreviousData`): dimmed a little
  * and marked busy, so the page does not jump to a skeleton and back. It lays its children out like the page does.
  */
-export function Refreshing({ active, children, className = 'flex flex-col gap-6' }: { active: boolean; children: ReactNode; className?: string }) {
+const refreshGaps = { 0: 'gap-0', 2: 'gap-2', 3: 'gap-3', 4: 'gap-4', 5: 'gap-5', 6: 'gap-6', 8: 'gap-8' } as const
+
+export function Refreshing({ active, children, gap = 6, className }: { active: boolean; children: ReactNode; /** The space between the children, in steps of 4px, as on `Stack`. Default 6 (24px). */ gap?: keyof typeof refreshGaps; className?: string }) {
   return (
-    <div aria-busy={active || undefined} className={cx(className, 'transition-opacity duration-200', active && 'pointer-events-none opacity-60')}>
+    <div aria-busy={active || undefined} className={cx(className ?? `flex flex-col ${refreshGaps[gap]}`, 'transition-opacity duration-200', active && 'pointer-events-none opacity-60')}>
       {children}
     </div>
   )
@@ -2758,6 +2814,8 @@ export function Modal({ open, title, onClose, children, footer, width = 520, dis
 export interface TableColumn {
   label?: ReactNode
   align?: 'left' | 'right'
+  /** The column's width: a number is pixels, a string any CSS length such as `50%`. With `fixed`, the widths set the layout. */
+  width?: number | string
   className?: string
   /** A column with a key sorts the table when its heading is clicked (the table needs {@code sort} and {@code onSort}). */
   sortKey?: string
@@ -2769,14 +2827,15 @@ interface SortableThProps {
   sort: { col: string; dir: 1 | -1 } | null
   onSort: (col: string) => void
   className?: string
+  style?: CSSProperties
   right?: boolean
 }
 
 /** A column heading that sorts the table when clicked; the arrow shows the current sort. */
-export function SortableTh({ label, col, sort, onSort, className, right }: SortableThProps) {
+export function SortableTh({ label, col, sort, onSort, className, style, right }: SortableThProps) {
   const on = sort?.col === col
   return (
-    <th scope="col" aria-sort={on ? (sort.dir === 1 ? 'ascending' : 'descending') : 'none'} className={cx('h-10 px-2 font-medium', className)}>
+    <th scope="col" aria-sort={on ? (sort.dir === 1 ? 'ascending' : 'descending') : 'none'} className={cx('h-10 px-2 font-medium', className)} style={style}>
       <button type="button" aria-label={typeof label === 'string' ? `Sort by ${label}` : undefined} onClick={() => onSort(col)} className={cx('group/th inline-flex h-10 cursor-pointer items-center gap-1 rounded-chip hover:text-ink', right && 'flex-row-reverse', on && 'text-ink')}>
         {label}
         <ArrowDown className={cx('size-3 transition-[transform,opacity] duration-200 motion-reduce:transition-none', on ? 'opacity-100' : 'opacity-0 group-hover/th:opacity-60', on && sort.dir === 1 && 'rotate-180')} aria-hidden />
@@ -2811,7 +2870,17 @@ export function LazyFooter({ shown, total, step, more, sentinel }: { shown: numb
 /** A heading of a table on the page: it sticks to the top of the window, under the app's header. */
 const TABLE_HEAD = 'sticky top-[var(--header-h,0px)] z-20 bg-panel'
 
-export function Table({ columns, children, minWidth = 640, sort = null, onSort, lazy, fixed, footer, highlight = true }: {
+/** The totals row: medium weight on the panel color, stuck above the bottom of the window. */
+const TABLE_FOOT = 'font-medium [&>tr]:border-0 [&>tr>*]:sticky [&>tr>*]:bottom-[var(--table-foot,0px)] [&>tr>*]:z-20 [&>tr>*]:bg-panel [&>tr>*]:shadow-[inset_0_1px_0_var(--color-line)]'
+
+/** The first cell of each row stays in place while the table scrolls sideways, and draws an edge once it has moved. */
+const TABLE_PINNED = [
+  '[&_tr>*:first-child]:translate-x-[var(--sx,0px)] [&_tr>*:first-child]:group-data-[scrolled]/side:shadow-[inset_-1px_0_0_var(--color-line)]',
+  '[&>tbody>tr>*:first-child]:relative [&>tbody>tr>*:first-child]:z-10 [&>tbody>tr>*:first-child]:bg-surface',
+  '[&>thead>tr>*:first-child]:z-30',
+].join(' ')
+
+export function Table({ columns, children, minWidth = 640, sort = null, onSort, lazy, fixed, footer, totals, pinFirst = false, highlight = true }: {
   columns: readonly TableColumn[]
   children?: ReactNode
   minWidth?: number
@@ -2821,6 +2890,10 @@ export function Table({ columns, children, minWidth = 640, sort = null, onSort, 
   fixed?: boolean
   /** What sticks to the bottom of the window under the table while it is in view: its Pagination. */
   footer?: ReactNode
+  /** A row of totals (a `Tr`) at the foot of the table. It sticks to the bottom of the window while the table is in view. */
+  totals?: ReactNode
+  /** Keeps the first column in place while the rest of a wide table scrolls sideways, with an edge once it has moved. */
+  pinFirst?: boolean
   /** Marks the row under the pointer. Turn it off for a table that is read, not acted on, such as a list of props. */
   highlight?: boolean
 }) {
@@ -2833,19 +2906,20 @@ export function Table({ columns, children, minWidth = 640, sort = null, onSort, 
     <>
     <SideScrollArea footer={footer} contentRef={hl.wrap} contentProps={highlight ? { className: 'relative', onMouseOver: hl.over, onMouseLeave: hl.leave } : { className: 'relative' }}>
       {highlight && <span ref={hl.bar} aria-hidden className={cx(ROW_BAR, 'z-0 bg-accent-soft/50')}><span className="absolute inset-y-0 left-0 w-0.5 bg-accent" /></span>}
-      <table className={cx('relative z-10 w-full border-collapse', fixed && 'table-fixed')} style={{ minWidth }}>
+      <table className={cx('relative z-10 w-full border-collapse', fixed && 'table-fixed', pinFirst && TABLE_PINNED)} style={{ minWidth }}>
         <thead>
           <tr className="bg-panel text-left text-xs text-muted">
             {columns.map((c, i) => c.sortKey && onSort ? (
-              <SortableTh key={i} label={c.label} col={c.sortKey} sort={sort} onSort={onSort} right={c.align === 'right'} className={cx(TABLE_HEAD, 'first:pl-4 last:pr-4', c.align === 'right' && 'text-right', c.className)} />
+              <SortableTh key={i} label={c.label} col={c.sortKey} sort={sort} onSort={onSort} right={c.align === 'right'} style={c.width !== undefined ? { width: c.width } : undefined} className={cx(TABLE_HEAD, 'first:pl-4 last:pr-4', c.align === 'right' && 'text-right', c.className)} />
             ) : (
-              <th key={i} scope="col" className={cx(TABLE_HEAD, 'h-10 px-2 font-medium first:pl-4 last:pr-4', c.align === 'right' && 'text-right', c.className)}>
+              <th key={i} scope="col" style={c.width !== undefined ? { width: c.width } : undefined} className={cx(TABLE_HEAD, 'h-10 px-2 font-medium first:pl-4 last:pr-4', c.align === 'right' && 'text-right', c.className)}>
                 {c.label}
               </th>
             ))}
           </tr>
         </thead>
         <tbody>{all ? all.slice(0, loader.count) : children}</tbody>
+        {totals && <tfoot className={TABLE_FOOT}>{totals}</tfoot>}
       </table>
     </SideScrollArea>
     {all && <LazyFooter shown={loader.count} total={all.length} step={step} more={loader.more} sentinel={loader.sentinel} />}
@@ -2853,10 +2927,29 @@ export function Table({ columns, children, minWidth = 640, sort = null, onSort, 
   )
 }
 
-export const Td = ({ className, children, ...props }: TdHTMLAttributes<HTMLTableCellElement>) => (
-  <td className={cx('tabular h-12 px-2 first:pl-4 last:pr-4', className)} {...props}>
+interface CellProps {
+  /** `right` for numbers and amounts, so their digits line up. */
+  align?: 'left' | 'center' | 'right'
+  /** A number: right-aligned in digits of equal width. */
+  numeric?: boolean
+}
+
+const cellAligns = { left: 'text-left', center: 'text-center', right: 'text-right' } as const
+
+const cellClass = ({ align, numeric }: CellProps) => cx('h-12 px-2 first:pl-4 last:pr-4', (align || numeric) && cellAligns[align ?? 'right'], numeric && 'tabular-nums')
+
+/** A cell of a table row. Style what it holds with `Text`, `Badge` or `Person`. */
+export const Td = ({ align, numeric, className, children, ...props }: CellProps & TdHTMLAttributes<HTMLTableCellElement>) => (
+  <td className={cx('tabular', cellClass({ align, numeric }), className)} {...props}>
     {children}
   </td>
+)
+
+/** The heading cell of a row: the name the other cells of the row describe, such as a person in a table by month. */
+export const Th = ({ align = 'left', numeric, className, children, ...props }: CellProps & ThHTMLAttributes<HTMLTableCellElement>) => (
+  <th scope="row" className={cx(cellClass({ align, numeric }), 'font-medium', className)} {...props}>
+    {children}
+  </th>
 )
 
 export const Tr = ({ className, children, ...props }: HTMLAttributes<HTMLTableRowElement>) => (

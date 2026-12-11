@@ -49,7 +49,7 @@ These numbers are design choices. Nielsen Norman Group gives the thresholds for 
 
 ## Skeletons
 
-`SkeletonShape` in `ui.tsx` draws the shape of what is loading: `table`, `list`, `stats`, `chart`, `donut`, `calendar` or `text` (`rows`, `cols`). Text lines of different widths are used, not solid bars. `Skeleton` is one gray block. `Spinner` draws a shape inside a card body, `PageSkeleton` a stats row and table cards, and `LoadingRegion` is the frame for a custom layout (it adds the 200 ms wait, the reserved height and one "Loading" announcement).
+`SkeletonShape` in `ui.tsx` draws the shape of what is loading: `table`, `list`, `stats`, `chart`, `donut`, `calendar` or `text` (`rows`, `cols`). Text lines of different widths are used, not solid bars. `Skeleton` is one gray block: `shape` is `line` (12px high, the full width), `block` (64px high) or `circle` (32px, for an avatar), and `width` and `height` take pixels or a CSS length (`<Skeleton width={160} height={16} />`). `Spinner` draws a shape inside a card body, `PageSkeleton` a stats row and table cards, and `LoadingRegion` is the frame for a custom layout (it adds the 200 ms wait, the reserved height and one "Loading" announcement).
 
 ```tsx
 <Card title="Orders" loading={q.isLoading} skeleton={<SkeletonShape variant="table" rows={6} cols={5} />}>…</Card>
@@ -62,7 +62,7 @@ These numbers are design choices. Nielsen Norman Group gives the thresholds for 
 
 ## Month, tab and filter changes
 
-Keep the old data on screen while the next month loads (TanStack Query's `placeholderData: keepPreviousData`). `Refreshing` (`active`) dims it to 60%, marks it busy and blocks clicks on it, so no one edits last month's numbers by mistake. `QueryBoundary` does the same dimming when the query reports `isPlaceholderData`.
+Keep the old data on screen while the next month loads (TanStack Query's `placeholderData: keepPreviousData`). `Refreshing` (`active`) dims it to 60%, marks it busy and blocks clicks on it, so no one edits last month's numbers by mistake. It stacks its children 24px apart, as a page does; `gap` changes that on the scale of `Stack`. `QueryBoundary` does the same dimming when the query reports `isPlaceholderData`.
 
 ## Figures and charts
 

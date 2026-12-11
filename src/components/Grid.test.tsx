@@ -91,3 +91,14 @@ describe('AspectRatio', () => {
     expect((container.firstElementChild as HTMLElement).style.aspectRatio).toBe('4 / 3')
   })
 })
+
+describe('Grid span', () => {
+  it('places each child that is not a Column in a Column of that span, and keeps Columns as they are', () => {
+    const { container } = render(<Grid span={{ md: 4, lg: 3 }}><p>A</p><p>B</p><Column span={6}><p>C</p></Column></Grid>)
+    const cols = Array.from(container.querySelectorAll('.db-col'))
+    expect(cols).toHaveLength(3)
+    expect(vars(cols[0]!)).toMatchObject({ 'col-sm': 'auto / span 4', 'col-md': 'auto / span 4', 'col-lg': 'auto / span 3' })
+    expect(vars(cols[2]!)).toMatchObject({ 'col-lg': 'auto / span 6' })
+  })
+})
+

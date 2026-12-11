@@ -9,7 +9,8 @@ A white, raised panel on the tinted page background. No border line: a faint edg
 | Part | Rule |
 |---|---|
 | Header | Optional (`title`, `note`, `icon`, `actions`). Icon, title (14px semibold), note (12px `subtle`) and actions on the right. No divider line. Padding 20px sides, 16px top |
-| Body | 20px padding (`bodyClassName` changes it). `flush` removes it, for tables that run edge to edge |
+| Body | 20px padding (`padding` changes it, in steps of 4px; `paddingY` changes only the top and bottom, such as 8px to sit the body close under the title). `flush` removes it, for tables that run edge to edge |
+| Height | `grow` makes the card take the free space of the flex row or column around it, and its body fill the card, for a card beside a panel in a frame |
 | Footer | `footer`: buttons or links for the whole card, right-aligned on a `panel` band with a `line-soft` rule above it, as in a dialog |
 | Outline | `variant="outline"`: a 1px `line` edge and no shadow, for a card inside a card, a panel or a dialog |
 | Sections | `divided` makes each child of the body a section with the body's padding, and a `line` rule runs edge to edge between sections. With `flush` the sections have no padding |
@@ -26,7 +27,7 @@ A card with a footer, and an outline card inside it:
 
 ```tsx
 <Card title="Order 1042" footer={<><Button>Cancel order</Button><Button variant="primary">Ship order</Button></>}>
-  <Card variant="outline" bodyClassName="p-3"><FieldList items={[{ label: 'Invoice', value: 'INV-2207' }]} /></Card>
+  <Card variant="outline" padding={3}><FieldList items={[{ label: 'Invoice', value: 'INV-2207' }]} /></Card>
 </Card>
 ```
 
@@ -86,7 +87,7 @@ The card is marked `aria-busy` while loading.
   eyebrow={<Breadcrumbs items={[{ label: 'Orders', to: '/orders' }, { label: 'Order 1042' }]} />}
   title="Order 1042"
   description="Placed by Northwind Ltd on 4 Nov 2026."
-  actions={<Button><Download className="size-4" />Export</Button>}
+  actions={<Button icon={Download}>Export</Button>}
 />
 ```
 

@@ -18,11 +18,12 @@ A link goes somewhere. A button does something. `ButtonLink`, `TextLink` and `Ar
 
 ## Button
 
-`Button` does something on the current page. It takes `variant` (default `secondary`), `size` (`sm`, `md`, `lg`), `loading`, `loadingLabel` and `done`. `IconButton` is the square, icon-only form; its `label` is the accessible name and the hover tooltip, and its variant defaults to `ghost`.
+`Button` does something on the current page. It takes `variant` (default `secondary`), `size` (`sm`, `md`, `lg`), `loading`, `loadingLabel` and `done`. `icon` draws an icon before the label and `iconEnd` one after it, 14px on a small button and 16px otherwise. `IconButton` is the square, icon-only form; its `label` is the accessible name and the hover tooltip, its `icon` is sized the same way, and its variant defaults to `ghost`. `ButtonLink` and `ButtonAnchor` take `icon` and `iconEnd` too.
 
 ```tsx
-<Button variant="primary"><Plus className="size-4" />New order</Button>
-<IconButton label="Delete order"><Trash2 className="size-4" /></IconButton>
+<Button variant="primary" icon={Plus}>New order</Button>
+<Button iconEnd={ArrowRight}>Next</Button>
+<IconButton label="Delete order" icon={Trash2} />
 ```
 
 ### When to use

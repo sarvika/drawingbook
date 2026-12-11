@@ -1,6 +1,6 @@
 import { act, fireEvent, render, screen } from '@testing-library/react'
 import { afterEach, describe, expect, it, vi } from 'vitest'
-import { CopyButton, Disclosure, FieldList, LinkList } from './Details'
+import { CodeBlock, CopyButton, Disclosure, FieldList, LinkList, ListButton } from './Details'
 
 afterEach(() => vi.unstubAllGlobals())
 
@@ -41,3 +41,26 @@ describe('CopyButton', () => {
     expect(screen.getByRole('button', { name: /Copied/ })).toBeInTheDocument()
   })
 })
+
+describe('CodeBlock', () => {
+  it('shows the text as written, with a name', () => {
+    render(<CodeBlock label="Response">{'{\n  "id": 1042\n}'}</CodeBlock>)
+    const pre = screen.getByLabelText('Response')
+    expect(pre.tagName).toBe('PRE')
+    expect(pre.textContent).toBe('{\n  "id": 1042\n}')
+  })
+})
+
+describe('ListButton', () => {
+  it('marks the current row and calls onClick', () => {
+    const onClick = vi.fn()
+    render(<><ListButton current detail="Now">Top orders</ListButton><ListButton onClick={onClick} detail="Mon">Revenue</ListButton></>)
+    expect(screen.getByRole('button', { name: /Top orders/ }).getAttribute('aria-current')).toBe('true')
+    const other = screen.getByRole('button', { name: /Revenue/ })
+    expect(other.getAttribute('aria-current')).toBeNull()
+    fireEvent.click(other)
+    expect(onClick).toHaveBeenCalledOnce()
+    expect(screen.getByText('Mon')).toBeTruthy()
+  })
+})
+

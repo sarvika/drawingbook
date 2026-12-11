@@ -61,7 +61,7 @@ Write a figure with a fixed number of decimals where values are compared ("17.0"
 - `delta` adds a change under the note (green with a rising arrow, red with a falling one when `down`).
 - A card can carry one graph, in the form that fits the figure. Draw only from data the app has; never invent a history.
   - `graph` (between figure and note): `StatSegments` (one segment per item, the first `done` filled) or `StatDots` (one dot per day, gone days gray, days left as accent rings).
-  - `side` (right of the figure): `StatColumns` (one column per item; the last is the strong one).
+  - `side` (right of the figure): `StatColumns` (one column per item; the last is the strong one). It is 56px wide by default; `width` and `height` take pixels.
   - `bottom` (edge to edge under the note): `StatArea` (a line with a soft area; draws itself in once, 1.1s).
   - Graphs grow in once when the card shows (columns 500ms, segments and dots a few ms apart). They are decoration: the figure and the note carry the numbers.
 - With `progress` (0 to 1), a bar fills from empty when the card shows; it turns green at 1.
@@ -137,7 +137,7 @@ One bordered bar instead of separate cards, with hairline dividers drawn by the 
 
 ## Progress bar
 
-- Track: pale accent (`track`, `#DDD6FF`). Height 8px by default (`height="h-2"`), fully rounded. Pass another height class for a thinner bar in a table row.
+- Track: pale accent (`track`, `#DDD6FF`), fully rounded. `size` sets the height: `sm` 6px for a bar in a table row, `md` 8px (default), `lg` 12px.
 - Fill: accent by default. `state="warn"` amber, `"ok"` green, `"bad"` red. `color` uses a data color instead.
 - Tick (`marker`, 0 to 1): a 2px line in `inverse` with an edge in the surface color, 3px taller than the bar at both ends. It shows on the fill and on the track. Use it for "expected by today".
 - Words: always write the status next to the bar with `ProgressNote`: "Behind by 4", "Complete", "Over by 6".

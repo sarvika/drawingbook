@@ -1,6 +1,6 @@
 # Tables
 
-A table lists many records of one kind so a person can scan, compare and act. Two components draw tables: `Table` (with `Tr`, `Td`, `SortableTh`) for a plain list whose rows the page writes, and `DataTable` for a list that needs search, column settings, selection, sections or loading more. Code: `src/components/ui.tsx` (`Table`, `Tr`, `Td`, `SortableTh`, `LazyFooter`, `Pagination`), `src/components/data-table/DataTable.tsx`, `src/components/data-table/parts.tsx` (`PanelButton`, `CheckBox`, `Switch`) and `src/components/SideScrollArea.tsx`.
+A table lists many records of one kind so a person can scan, compare and act. Two components draw tables: `Table` (with `Tr`, `Td`, `Th`, `SortableTh`) for a plain list whose rows the page writes, and `DataTable` for a list that needs search, column settings, selection, sections or loading more. Code: `src/components/ui.tsx` (`Table`, `Tr`, `Td`, `Th`, `SortableTh`, `LazyFooter`, `Pagination`), `src/components/data-table/DataTable.tsx`, `src/components/data-table/parts.tsx` (`PanelButton`, `CheckBox`, `Switch`) and `src/components/SideScrollArea.tsx`.
 
 ## What makes a table look current
 
@@ -17,7 +17,7 @@ A table reads as dated when it has: a full grid of borders, zebra stripes on a s
 | 3 | The header is a soft band: small, sentence case, muted, on a tinted fill. The sorted column is darker | 12px, medium, `muted`; sorted `ink`. A `panel` fill across the full width, no line under it; it stays in view at the top of the window | Primer, Carbon, Zendesk, Setproduct |
 | 4 | The sort arrow shows only on the sorted column; on the others it appears on hover or focus | `ArrowDown` 12px; `aria-sort` on the sorted header | Carbon, Primer, W3C sortable table |
 | 5 | Two text levels in the first column: the name is strong, the second line is muted | Name 14px medium `ink`; second line 12px `subtle` (`Person` `sub`) | Supabase table demo |
-| 6 | Text and dates are left-aligned. Numbers are right-aligned with tabular figures. Never center. A header takes its column's alignment | `align: 'right'` on the column; `Td` sets `tabular` | Primer, Carbon, Zendesk, Pencil & Paper, Atlassian |
+| 6 | Text and dates are left-aligned. Numbers are right-aligned with tabular figures. Never center. A header takes its column's alignment | `align: 'right'` on the column and `numeric` on its `Td` | Primer, Carbon, Zendesk, Pencil & Paper, Atlassian |
 | 7 | Status is a small dot with words, not a pill on every row. Color is never alone | `Dot` + text; counts are muted figures after the text. Colors: amber, red, green, gray only | Geist (badge and status dot), WCAG 1.4.1, Setproduct |
 | 8 | A bar in a cell is thin and comes with its words | 48px wide, 6px high (`Progress` with `height="h-1.5"`), the words after it ("5 left"); color only when behind | (Not published by any source read; set by the bar rules in [numbers.md](numbers.md#progress-bar)) |
 | 9 | Hover is a faint tint. Selected is a stronger tint plus a mark, never color alone. Focus is a ring | One highlight (`accent-soft` at 50% with a 2px `accent` edge) glides to the row under the pointer; selected is an opaque soft accent with a ticked box and `aria-selected`; focus ring `accent` | Carbon (separate hover and selected states), Atlassian, Setproduct, Uxcel |
@@ -51,14 +51,30 @@ A list table has a quiet sentence-case header, then rows separated by hairlines.
   {invoices.map((inv) => (
     <Tr key={inv.id}>
       <Td><Person name={inv.customer} sub={inv.company} /></Td>
-      <Td className="text-right">{money(inv.amount)}</Td>
-      <Td><IconButton label={`Open invoice ${inv.number}`}><ArrowRight /></IconButton></Td>
+      <Td numeric>{money(inv.amount)}</Td>
+      <Td><IconButton label={`Open invoice ${inv.number}`} icon={ArrowRight} /></Td>
     </Tr>
   ))}
 </Table>
 ```
 
-`Table` props: `columns` (`label`, `align`, `className` for widths, `sortKey`), `sort` and `onSort` (the headings with a `sortKey` become `SortableTh` buttons), `lazy` (rows drawn at a time, with `LazyFooter`), `fixed` (column widths from the headings, not the content), `footer` (sticks to the bottom of the window under the table, such as `Pagination`) `minWidth` (640 by default) and `highlight` (on by default; `false` for a table that is read, not acted on, such as a list of props).
+`Table` props: `columns` (`label`, `align`, `width` as pixels or a CSS length, `sortKey`), `sort` and `onSort` (the headings with a `sortKey` become `SortableTh` buttons), `lazy` (rows drawn at a time, with `LazyFooter`), `fixed` (column widths from the headings, not the content), `footer` (sticks to the bottom of the window under the table, such as `Pagination`), `totals` (a `Tr` of totals at the foot, stuck above the bottom of the window), `pinFirst` (the first column stays in place while a wide table scrolls sideways), `minWidth` (640 by default) and `highlight` (on by default; `false` for a table that is read, not acted on, such as a list of props).
+
+`Td` takes `align` (`left`, `center`, `right`) and `numeric` (right-aligned, with digits of equal width). `Th` is the heading cell of a row, such as the person in a table by month; it takes the same props. Style what a cell holds with `Text`, `Badge` or `Person`: `<Td><Text mono size="xs">{code}</Text></Td>`.
+
+```tsx
+<Card flush>
+  <Table columns={[{ label: 'Person', width: 224 }, ...MONTHS.map((m) => ({ label: m, align: 'right' as const }))]} minWidth={1100} pinFirst lazy={15} highlight={false}
+    totals={<Tr><Th>Total</Th>{MONTHS.map((m, i) => <Td key={m} numeric>{total(i)}</Td>)}</Tr>}>
+    {rows.map((r) => (
+      <Tr key={r.id}>
+        <Th>{r.name}</Th>
+        {MONTHS.map((m, i) => <Td key={m} numeric>{r.orders[i]}</Td>)}
+      </Tr>
+    ))}
+  </Table>
+</Card>
+```
 
 ### When to use
 
@@ -69,10 +85,11 @@ A list table has a quiet sentence-case header, then rows separated by hairlines.
 ### Do
 
 - Put the row's name in the first column, as the link or button that opens the record.
-- Set `align: 'right'` on columns of numbers, and `className="text-right"` on their `Td`; `Td` already sets tabular figures.
+- Set `align: 'right'` on columns of numbers, and `numeric` on their `Td`.
 - Give the row action an `aria-label` that names its row ("Open invoice INV-2041").
 - Pass `lazy` for a long list, so rows are drawn as the end comes near.
-- Use `fixed` with widths in `className` when a long value should not widen its column.
+- Use `fixed` with a `width` on each column when a long value should not widen its column, and `Text truncate` in its cells.
+- Use `pinFirst` and `totals` for a wide table of numbers by period, so the names and the totals stay in view.
 
 ### Don't
 
@@ -83,7 +100,7 @@ A list table has a quiet sentence-case header, then rows separated by hairlines.
 
 ## Hand-built sticky tables
 
-A grid that `Table` and `DataTable` cannot draw, such as an editable sheet, a monthly grid with a day per column or a tree with totals, is written by hand inside `SideScrollArea` and uses the same sticky parts:
+A grid that `Table` and `DataTable` cannot draw, such as an editable sheet or a tree with totals, is written by hand inside `SideScrollArea` and uses the same sticky parts. A pinned first column and a row of totals do not need one: `Table` has `pinFirst` and `totals`.
 
 | Part | What it is |
 |---|---|
