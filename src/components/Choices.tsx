@@ -70,7 +70,7 @@ export function ChipGroup({ items, onPick, label, selected, layout = 'wrap', cla
             onFocus={() => setFocusAt(i)}
             onClick={() => onPick(it.value)}
             className={cx(
-              'inline-flex h-8 max-w-full flex-none cursor-pointer items-center gap-1.5 rounded-full px-3 text-sm font-medium ring-1 ring-inset transition-[background-color,color,scale] duration-100 active:scale-[0.97] disabled:cursor-not-allowed disabled:opacity-50 motion-reduce:transition-none',
+              'inline-flex h-8 max-w-full flex-none cursor-pointer items-center gap-1.5 rounded-pill px-3 text-sm font-medium ring-1 ring-inset transition-[background-color,color,scale] duration-100 active:scale-[0.97] disabled:cursor-not-allowed disabled:opacity-50 motion-reduce:transition-none',
               on ? 'bg-accent-soft text-accent-ink ring-info-line hover:brightness-95' : 'bg-surface text-ink-2 ring-ink/14 hover:bg-hover hover:text-ink',
             )}
           >

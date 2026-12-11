@@ -88,7 +88,7 @@ Text uses eight sizes, from `text-xs` (12px) to `text-display` (44px), each with
 
 ## Shape and elevation
 
-Corners come from four radius tokens: `rounded-chip` (4px) for badges and checkboxes, `rounded-control` (8px) for inputs and dialogs, `rounded-item` (10px) for menu rows and buttons, and `rounded-float` (16px) for cards, the menu card and the header bar. Pills and avatars use `rounded-full`. Elevation comes from shadow tokens rather than borders: `shadow-card` for cards (with `shadow-card-hover` on clickable ones), `shadow-float` for the floating menu card and header bar, `shadow-pill` for pill-shaped controls such as filters and the submit field, `shadow-menu` for menus and popovers, `shadow-dialog` for dialogs, and `shadow-raised` for a fixed menu lifted above the page.
+Corners come from four radius tokens: `rounded-chip` (4px) for badges and checkboxes, `rounded-control` (8px) for inputs and dialogs, `rounded-item` (10px) for menu rows and buttons, and `rounded-float` (16px) for cards, the menu card and the header bar, and `rounded-pill` for pill-shaped controls such as search fields, tags, filter chips and count badges. Circles such as avatars, dots and spinners use `rounded-full`. Elevation comes from shadow tokens rather than borders: `shadow-card` for cards (with `shadow-card-hover` on clickable ones), `shadow-float` for the floating menu card and header bar, `shadow-pill` for pill-shaped controls such as filters and the submit field, `shadow-menu` for menus and popovers, `shadow-dialog` for dialogs, and `shadow-raised` for a fixed menu lifted above the page.
 
 ### When to use
 

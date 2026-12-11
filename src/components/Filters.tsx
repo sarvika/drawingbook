@@ -42,7 +42,7 @@ export function FiltersButton({ open, count, onClick, buttonRef }: FiltersButton
     >
       <SlidersIcon swapped={open} />
       Filters
-      {count > 0 && <span key={count} className="pop-in grid h-[18px] min-w-[18px] place-items-center rounded-full bg-accent px-1 text-xs font-semibold tabular-nums text-on-accent">{count}</span>}
+      {count > 0 && <span key={count} className="pop-in grid h-[18px] min-w-[18px] place-items-center rounded-pill bg-accent px-1 text-xs font-semibold tabular-nums text-on-accent">{count}</span>}
     </button>
   )
 }
@@ -146,7 +146,7 @@ export function PillRow<T extends string>({ label, value, options, onChange, bar
               aria-pressed={on}
               onClick={() => onChange(o.key)}
               className={cx(
-                'relative z-10 inline-flex h-7 flex-none cursor-pointer items-center gap-1.5 rounded-full px-3 text-sm ring-1 ring-inset transition-[color,box-shadow,transform,background-color] duration-150 hover:-translate-y-px active:translate-y-0 active:scale-95 max-sm:h-9 motion-reduce:transition-none motion-reduce:hover:translate-y-0',
+                'relative z-10 inline-flex h-7 flex-none cursor-pointer items-center gap-1.5 rounded-pill px-3 text-sm ring-1 ring-inset transition-[color,box-shadow,transform,background-color] duration-150 hover:-translate-y-px active:translate-y-0 active:scale-95 max-sm:h-9 motion-reduce:transition-none motion-reduce:hover:translate-y-0',
                 on ? 'font-medium text-accent-ink ring-transparent' : 'text-ink-2 ring-ink/10 hover:bg-ink/[0.04] hover:text-ink hover:ring-ink/25',
               )}
             >
@@ -183,16 +183,16 @@ export function AppliedFilters<K extends string>({ items, onRemove, onClear }: A
   return (
     <ul className="flex flex-wrap items-center gap-1.5" aria-label="Filters that are on">
       {items.map((x, i) => (
-        <li key={x.key} className={cx('inline-flex h-7 items-center gap-0.5 rounded-full bg-accent-soft pl-3 pr-1 text-sm font-medium text-accent-ink', leaving.has(x.key) ? 'pop-out' : 'pop-in')} style={{ animationDelay: leaving.has(x.key) ? undefined : `${i * 45}ms` }}>
+        <li key={x.key} className={cx('inline-flex h-7 items-center gap-0.5 rounded-pill bg-accent-soft pl-3 pr-1 text-sm font-medium text-accent-ink', leaving.has(x.key) ? 'pop-out' : 'pop-in')} style={{ animationDelay: leaving.has(x.key) ? undefined : `${i * 45}ms` }}>
           {x.text}
-          <button type="button" aria-label={`Remove ${x.text}`} onClick={() => remove(x.key)} className="group/x grid size-5 cursor-pointer place-items-center rounded-full transition-[background-color,transform] duration-150 hover:bg-accent/15 active:scale-90">
+          <button type="button" aria-label={`Remove ${x.text}`} onClick={() => remove(x.key)} className="group/x grid size-5 cursor-pointer place-items-center rounded-pill transition-[background-color,transform] duration-150 hover:bg-accent/15 active:scale-90">
             <X className="size-3 transition-transform duration-200 group-hover/x:rotate-90 motion-reduce:transition-none" aria-hidden />
           </button>
         </li>
       ))}
       {items.length > 1 && (
         <li>
-          <button type="button" onClick={onClear} className="group/clear inline-flex h-7 cursor-pointer items-center gap-1.5 rounded-full px-2.5 text-xs font-medium text-subtle transition-colors hover:text-ink">
+          <button type="button" onClick={onClear} className="group/clear inline-flex h-7 cursor-pointer items-center gap-1.5 rounded-pill px-2.5 text-xs font-medium text-subtle transition-colors hover:text-ink">
             <RotateCcw className="size-3.5 transition-transform duration-500 ease-out group-hover/clear:-rotate-[360deg] motion-reduce:transition-none" aria-hidden />Clear all
           </button>
         </li>
@@ -211,7 +211,7 @@ export function FilterSummary({ shown, total, noun = 'items', onClear, canClear,
       <span className="text-xs text-subtle" aria-live="polite">
         Showing <span key={shown} className="cycle-in inline-block font-medium tabular-nums text-ink-2">{shown}</span> of {total} {noun}{children}
       </span>
-      <button type="button" disabled={!canClear} onClick={onClear} className="group/clear inline-flex h-7 cursor-pointer items-center gap-1.5 rounded-full px-2.5 text-xs font-medium text-subtle transition-colors hover:text-ink disabled:cursor-default disabled:opacity-40 disabled:hover:text-subtle">
+      <button type="button" disabled={!canClear} onClick={onClear} className="group/clear inline-flex h-7 cursor-pointer items-center gap-1.5 rounded-pill px-2.5 text-xs font-medium text-subtle transition-colors hover:text-ink disabled:cursor-default disabled:opacity-40 disabled:hover:text-subtle">
         <RotateCcw className={cx('size-3.5 transition-transform duration-500 ease-out motion-reduce:transition-none', canClear && 'group-hover/clear:-rotate-[360deg]')} aria-hidden />Clear all
       </button>
     </div>

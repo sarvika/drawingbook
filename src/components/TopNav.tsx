@@ -109,7 +109,7 @@ function PageLinks({ items, path, row = false, className }: { items: readonly Na
             <span className="sm:hidden">{item.shortLabel ?? item.label}</span>
             <span className="hidden sm:inline">{item.label}</span>
             {count > 0 && (
-              <span title={item.badge?.label} className="tabular rounded-full bg-warn-soft px-1.5 text-xs font-semibold text-warn">
+              <span title={item.badge?.label} className="tabular rounded-pill bg-warn-soft px-1.5 text-xs font-semibold text-warn">
                 {count}
               </span>
             )}

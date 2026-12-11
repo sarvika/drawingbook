@@ -252,7 +252,7 @@ export function AccountMenu({ user, items = [], placement, narrow = false, signO
         className={
           sidebar
             ? cx('flex cursor-pointer items-center gap-2.5 rounded-item p-2 text-left transition-colors hover:bg-hover', narrow ? 'justify-center' : 'w-full')
-            : 'flex h-9 cursor-pointer items-center gap-2 rounded-full pl-1 pr-2 transition-colors hover:bg-hover'
+            : 'flex h-9 cursor-pointer items-center gap-2 rounded-pill pl-1 pr-2 transition-colors hover:bg-hover'
         }
       >
         <Avatar name={user.name} size={28} src={user.photo} />
