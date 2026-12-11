@@ -1,6 +1,6 @@
 # Foundations
 
-The color, type, corner and shadow tokens every component is built from, defined in `src/styles/tokens.css`.
+The color, type, corner and shadow tokens every component is built from, defined in `src/styles/tokens.css`, and the icons the components use.
 
 ## Color
 
@@ -92,3 +92,45 @@ Corners come from four radius tokens: `rounded-chip` (4px) for badges and checkb
 - Don't add a border and a shadow to the same card.
 - Don't stack shadows by nesting cards; a section inside a card uses `panel` or a `line` divider.
 - Don't write a custom `box-shadow`; the shadow tokens have dark values that keep edges visible.
+
+## Icons
+
+Icons come from [Lucide](https://lucide.dev) (`lucide-react`), a dependency of the package. Props that take an icon, such as `icon` on `NavItem`, `MenuButton`, `Card` and `Badge`, take the component itself (`LucideIcon`), not an element: `icon={Package}`. An icon is a line drawing in `currentColor`, so it takes the color of its text class.
+
+| Size | Class | Where |
+|---|---|---|
+| 10px | `size-2.5` | Small badges |
+| 12px | `size-3` | Badges, checkmarks in lists |
+| 14px | `size-3.5` | Small buttons, chevrons beside a label |
+| 16px | `size-4` | Buttons, menu rows, menu items, card titles (the default) |
+| 20px | `size-5` | The menu and search buttons of the header bar |
+
+Stroke width is Lucide's 2 by default. Navigation (the side menu, the header bar and the account menu) uses 1.6, menus and card titles 1.9, and status marks such as a done step 2. Icon color is `text-icon` in navigation and on gray badges, `text-subtle` in menus and card titles, and a status color (`text-ok`, `text-bad`, `text-warn`, `text-accent`) when the icon carries the status. Buttons move some icons on hover, found by their Lucide class (see [Buttons](buttons.md)).
+
+```tsx
+import { Check, Download, Package } from 'lucide-react'
+
+<Button><Download className="size-4" aria-hidden />Export</Button>
+<IconButton label="Open order"><Package className="size-4" /></IconButton>
+<Badge tone="green" icon={Check}>Paid</Badge>
+```
+
+### When to use
+
+- Use an icon beside a label when it helps people find the item at a glance, such as in the side menu or a menu of actions.
+- Use an icon alone only in an `IconButton`, where the `label` names it, and where the action is clear from the icon, such as close, delete or more.
+- Use an icon in a badge or a status line when the icon carries the status together with its color.
+
+### Do
+
+- Size icons with the `size-*` classes in the table, matched to the text beside them.
+- Mark an icon next to a text label `aria-hidden`, so a screen reader reads the label once.
+- Give each item of the side menu a different icon, so the folded menu tells them apart.
+- Use the same icon for the same thing across the app: one icon for orders, one for people.
+
+### Don't
+
+- Don't mix icon sets; use Lucide icons only, so stroke and corners match.
+- Don't set an icon's color with a hex value; use a text color token, so it follows the theme.
+- Don't use an icon as the only sign of a state; pair it with text or a tooltip.
+- Don't put an icon on every button of a row; keep icons for the actions people look for.
