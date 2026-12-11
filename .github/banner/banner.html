@@ -1,0 +1,153 @@
+<!DOCTYPE html>
+<!--
+  Source of banner.png (README, 2560×1280) and social-preview.png (GitHub social preview, 1280×640).
+  Colors are the dark theme tokens from src/styles/tokens.css. Render with ./render.sh.
+-->
+<html lang="en">
+<head>
+<meta charset="utf-8" />
+<link rel="preconnect" href="https://fonts.googleapis.com" />
+<link href="https://fonts.googleapis.com/css2?family=Geist:wght@400;500;600&family=Geist+Mono:wght@400;500&display=block" rel="stylesheet" />
+<style>
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  html, body { width: 1280px; height: 640px; overflow: hidden; }
+  body {
+    font-family: "Geist", system-ui, sans-serif;
+    color: #ECECEF;
+    background:
+      radial-gradient(900px 420px at 18% -12%, rgb(109 73 253 / 0.30), transparent 70%),
+      radial-gradient(700px 380px at 82% -18%, rgb(69 164 247 / 0.14), transparent 70%),
+      #131316;
+    position: relative;
+  }
+  .grid {
+    position: absolute; inset: 0;
+    background-image:
+      linear-gradient(rgb(255 255 255 / 0.035) 1px, transparent 1px),
+      linear-gradient(90deg, rgb(255 255 255 / 0.035) 1px, transparent 1px);
+    background-size: 40px 40px;
+    mask-image: linear-gradient(180deg, #000 0%, transparent 85%);
+  }
+
+  /* Left column: name, line and install command */
+  .intro { position: absolute; left: 80px; top: 0; bottom: 0; width: 520px; display: flex; flex-direction: column; justify-content: center; gap: 28px; }
+  .brand { display: flex; align-items: center; gap: 16px; }
+  .mark { width: 56px; height: 56px; }
+  .name { font-size: 60px; line-height: 64px; font-weight: 600; letter-spacing: -0.03em; }
+  .lede { font-size: 22px; line-height: 32px; color: #BABAC1; max-width: 480px; }
+  .install {
+    align-self: flex-start;
+    font-family: "Geist Mono", ui-monospace, monospace; font-size: 16px; color: #D0D0D5;
+    background: #0B0B0E; border-radius: 10px; padding: 12px 16px;
+    box-shadow: 0 0 0 1px rgb(255 255 255 / .08);
+  }
+  .install b { color: #A594FE; font-weight: 500; }
+  .tags { display: flex; gap: 8px; }
+  .tag { font-size: 13px; line-height: 20px; color: #BABAC1; padding: 2px 10px; border-radius: 999px; box-shadow: 0 0 0 1px #2E2E31; }
+
+  /* Right column: component samples */
+  .stage { position: absolute; left: 650px; top: 100px; width: 560px; height: 512px; }
+  .card {
+    position: absolute; background: #1E1E20; border-radius: 16px; padding: 20px;
+    box-shadow: 0 0 0 1px rgb(255 255 255 / .06), 0 1px 2px rgb(0 0 0 / .4), 0 18px 40px -16px rgb(0 0 0 / .7);
+  }
+  .label { font-size: 13px; line-height: 20px; color: #ADADB5; }
+  .row { display: flex; align-items: center; gap: 8px; }
+  .between { justify-content: space-between; }
+
+  .stat { left: 0; top: 0; width: 268px; }
+  .figure { font-size: 32px; line-height: 36px; font-weight: 600; letter-spacing: -0.02em; margin-top: 6px; }
+  .figure small { font-size: 16px; color: #BABAC1; font-weight: 500; margin-left: 2px; }
+  .badge { font-size: 12px; line-height: 16px; font-weight: 500; padding: 2px 8px; border-radius: 4px; }
+  .ok { color: #58E487; background: #0A3519; box-shadow: inset 0 0 0 1px #095322; }
+  .warn { color: #DCA55A; background: #221D16; box-shadow: inset 0 0 0 1px #5E4A2C; }
+  .info { color: #D5CCFF; background: #2A2062; box-shadow: inset 0 0 0 1px #3B2C94; }
+  .bars { display: flex; align-items: flex-end; gap: 6px; height: 48px; margin-top: 16px; }
+  .bars i { flex: 1; border-radius: 3px; background: #303043; }
+  .bars i.on { background: #8972FE; }
+
+  .controls { left: 292px; top: 0; width: 268px; display: flex; flex-direction: column; gap: 16px; }
+  .seg { display: flex; background: #18181B; border-radius: 10px; padding: 3px; box-shadow: inset 0 0 0 1px #2E2E31; }
+  .seg span { flex: 1; text-align: center; font-size: 13px; line-height: 28px; color: #ADADB5; border-radius: 7px; }
+  .seg span.sel { background: #3A3A40; color: #ECECEF; font-weight: 500; }
+  .progress { height: 8px; border-radius: 99px; background: #303043; overflow: hidden; }
+  .progress i { display: block; height: 100%; width: 68%; background: #A594FE; border-radius: 99px; }
+  .buttons { display: flex; gap: 8px; }
+  .btn { font-size: 14px; line-height: 20px; font-weight: 500; padding: 8px 14px; border-radius: 8px; }
+  .primary { background: #E2E2E6; color: #131316; }
+  .tonal { background: #2C2C2E; color: #ECECEF; }
+
+  .table { left: 0; top: 208px; width: 560px; padding: 8px 0; }
+  .tr { display: grid; grid-template-columns: 1.6fr 1fr 0.8fr 0.9fr; align-items: center; padding: 10px 20px; font-size: 14px; line-height: 20px; }
+  .tr + .tr { border-top: 1px solid #262629; }
+  .th { font-size: 12px; color: #ADADB5; font-weight: 500; padding-top: 8px; padding-bottom: 8px; }
+  .person { display: flex; align-items: center; gap: 10px; }
+  .avatar { width: 26px; height: 26px; border-radius: 99px; font-size: 11px; font-weight: 600; display: grid; place-items: center; color: #131316; }
+  .num { font-variant-numeric: tabular-nums; text-align: right; padding-right: 24px; }
+  .muted { color: #BABAC1; }
+
+  .palette {
+    left: 336px; top: 412px; width: 224px; padding: 12px 14px;
+    box-shadow: 0 0 0 1px rgb(255 255 255 / .14), 0 16px 40px rgb(0 0 0 / .65);
+  }
+  .kbd { font-family: "Geist Mono", monospace; font-size: 12px; color: #BABAC1; padding: 1px 6px; border-radius: 4px; box-shadow: inset 0 0 0 1px #4A4A4F; }
+</style>
+</head>
+<body>
+  <div class="grid"></div>
+
+  <section class="intro">
+    <div class="brand">
+      <svg class="mark" viewBox="0 0 32 32" aria-hidden="true"><rect width="32" height="32" rx="8" fill="#E2E2E6"/><path d="M8 9.5c2.8-.9 5.5-.6 7.5.9v13c-2-1.4-4.7-1.7-7.5-.9zM24 9.5c-2.8-.9-5.5-.6-7.5.9v13c2-1.4 4.7-1.7 7.5-.9z" fill="#131316"/></svg>
+      <h1 class="name">Drawing Book</h1>
+    </div>
+    <p class="lede">React components, design tokens and design guidance for work apps. Light and dark themes.</p>
+    <div class="install"><b>npm</b> install @sarvika/drawingbook</div>
+    <div class="tags">
+      <span class="tag">React 19</span>
+      <span class="tag">TypeScript</span>
+      <span class="tag">Tailwind CSS v4</span>
+    </div>
+  </section>
+
+  <section class="stage">
+    <div class="card stat">
+      <div class="row between"><span class="label">Revenue this month</span><span class="badge ok">+12%</span></div>
+      <div class="figure">$48.2<small>k</small></div>
+      <div class="bars">
+        <i style="height:40%"></i><i style="height:55%"></i><i style="height:35%"></i><i style="height:62%"></i>
+        <i style="height:50%"></i><i style="height:72%"></i><i class="on" style="height:92%"></i>
+      </div>
+    </div>
+
+    <div class="card controls">
+      <div class="seg"><span>Day</span><span class="sel">Week</span><span>Month</span></div>
+      <div>
+        <div class="row between" style="margin-bottom:8px"><span class="label">Tasks done</span><span class="label">34 of 50</span></div>
+        <div class="progress"><i></i></div>
+      </div>
+      <div class="buttons"><span class="btn primary">New order</span><span class="btn tonal">Export</span></div>
+    </div>
+
+    <div class="card table">
+      <div class="tr th"><span>Person</span><span>Team</span><span class="num">Orders</span><span>Status</span></div>
+      <div class="tr">
+        <span class="person"><span class="avatar" style="background:#8972FE">AM</span>Ana Moreno</span>
+        <span class="muted">Sales</span><span class="num">128</span><span><span class="badge ok">Active</span></span>
+      </div>
+      <div class="tr">
+        <span class="person"><span class="avatar" style="background:#15AC7D">KO</span>Kofi Owusu</span>
+        <span class="muted">Support</span><span class="num">96</span><span><span class="badge info">In review</span></span>
+      </div>
+      <div class="tr">
+        <span class="person"><span class="avatar" style="background:#E9548D">LC</span>Lena Chen</span>
+        <span class="muted">Design</span><span class="num">74</span><span><span class="badge warn">Paused</span></span>
+      </div>
+    </div>
+
+    <div class="card palette">
+      <div class="row between"><span class="muted" style="font-size:14px">Search records…</span><span class="kbd">⌘K</span></div>
+    </div>
+  </section>
+</body>
+</html>
