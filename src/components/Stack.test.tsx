@@ -39,4 +39,32 @@ describe('Stack', () => {
     const { getByLabelText } = render(<Stack as="section" aria-label="Totals"><p>A</p></Stack>)
     expect(getByLabelText('Totals').tagName).toBe('SECTION')
   })
+
+  it('sizes its box: padding, a named or a length max width, a width, a height and scrolling', () => {
+    const { container } = render(<><Stack padding={4} maxWidth="md" scroll><p>A</p></Stack><Stack width={240} maxWidth="30rem" height="36rem"><p>B</p></Stack></>)
+    const [a, b] = Array.from(container.children) as [HTMLElement, HTMLElement]
+    for (const cls of ['p-4', 'max-w-md', 'overflow-y-auto', 'min-h-0']) expect(a.className).toContain(cls)
+    expect(a.getAttribute('style')).toBeNull()
+    expect(b.style.width).toBe('240px')
+    expect(b.style.maxWidth).toBe('30rem')
+    expect(b.style.height).toBe('36rem')
+    expect(b.className).toContain('flex-none')
+  })
+
+  it('keeps a fixed width inside a narrow space', () => {
+    const { container } = render(<Stack width={288}><p>A</p></Stack>)
+    expect((container.firstElementChild as HTMLElement).style.maxWidth).toBe('100%')
+  })
+
+  it('passes a ref on to its element', () => {
+    let el: HTMLElement | null = null
+    render(<Stack as="ol" ref={(e) => { el = e }}><li>A</li></Stack>)
+    expect(el!.tagName).toBe('OL')
+  })
+
+  it('takes padding at the sides and at the top and bottom', () => {
+    const { container } = render(<Stack paddingX={5} paddingY={3}><p>A</p></Stack>)
+    expect(container.firstElementChild!.className).toContain('px-5')
+    expect(container.firstElementChild!.className).toContain('py-3')
+  })
 })

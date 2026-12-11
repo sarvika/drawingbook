@@ -1,6 +1,6 @@
 # Grid
 
-`Grid` and `Column` place the parts of a page on shared column lines, so a page is laid out without writing CSS. `Stack` lines up the parts inside a card, a form or a toolbar. `AspectRatio` keeps a box at a fixed shape. The grid follows the 2x Grid of IBM's Carbon design system, adapted to pages that sit beside a side menu.
+`Grid` and `Column` place the parts of a page on shared column lines, so a page is laid out without writing CSS. `Stack` lines up the parts inside a card, a form or a toolbar. `Surface` is a box with a fill, a corner and a shadow, laid out like a stack. `AspectRatio` keeps a box at a fixed shape. The grid follows the 2x Grid of IBM's Carbon design system, adapted to pages that sit beside a side menu.
 
 ## Grid
 
@@ -34,6 +34,19 @@ Each child is a `Column`. Its `span` says how many columns it takes:
   </Column>
 </Grid>
 ```
+
+For a row of equal parts, such as stat cards or empty states side by side, give the grid a `span` instead of wrapping each part in a `Column`. Each child that is not a `Column` is placed in one of that span:
+
+```tsx
+<Grid span={{ md: 4, lg: 3 }}>
+  <Stat label="Revenue" value="$48.2k" />
+  <Stat label="Orders" value="1,204" />
+  <Stat label="Customer score" value="92%" />
+  <Stat label="Open tasks" value="37" />
+</Grid>
+```
+
+One per row at `sm`, two at `md` and four at `lg`.
 
 The children of a column stack one gutter apart and fill its width. Columns keep their own height (`align="start"`), so a short card next to a tall one is not stretched; `align="stretch"` makes the columns of a row equally tall.
 
@@ -108,37 +121,47 @@ When the nested grid sits directly in the column and uses the same mode, its col
 | Prop | Values | Default |
 |---|---|---|
 | `direction` | `column`, `row` | `column` |
-| `gap` | `0`, `1`, `1.5`, `2`, `3`, `4`, `5`, `6`, `8`: steps of 4px | `3` (12px) in a column, `2` (8px) in a row |
+| `gap` | `0`, `0.5`, `1`, `1.5`, `2`, `3`, `4`, `5`, `6`, `8`: steps of 4px | `3` (12px) in a column, `2` (8px) in a row |
 | `align` | `start`, `center`, `end`, `baseline`, `stretch`: placement across the stack | `stretch` in a column, `center` in a row |
 | `justify` | `start`, `center`, `end`, `between`: placement along the stack | `start` |
 | `wrap` | Moves the children of a row to the next line when they do not fit | off |
 | `divider` | A `line` rule between the children, in the middle of the gap | off |
-| `grow` | Takes the free space of the row around it, and lets its text shrink and truncate | off |
+| `grow` | Takes the free space of the row or column around it, and lets its content shrink, truncate and scroll | off |
+| `padding` | Space inside the edge, on the scale of `gap` | none |
+| `paddingX`, `paddingY` | Space at the sides, or at the top and bottom, in place of `padding` there | none |
+| `width` | A fixed width: a number of pixels or a CSS length. It never grows past the space it is in | none |
+| `maxWidth` | The widest it gets: `xs` 320, `sm` 384, `md` 448, `lg` 512, `xl` 576, `2xl` 672, `3xl` 768px, or a length | none |
+| `height`, `minHeight` | A fixed or least height, for a frame whose content fills it | none |
+| `scroll` | Scrolls the content up and down when it is taller than the stack | off |
 
 A row centers its children by default, so a small and a medium button, an icon and its text, or a badge and a title line up on their middles. Like `Grid`, `Stack` takes no `className` or `style`; `as` renders another element, such as `ul` or `section`, and other HTML attributes are passed on. In a `ul` or `ol` the rules are hidden list items, so the list holds only items.
 
 ```tsx
-<Card>
-  <Stack gap={4}>
-    <Stack direction="row" justify="between">
-      <Stack direction="row">
-        <Package className="size-4 text-subtle" aria-hidden />
-        <Heading level={2}>Order 1042</Heading>
-        <Badge tone="green" icon={Check}>Paid</Badge>
+<Stack maxWidth="lg">
+  <Card>
+    <Stack gap={4}>
+      <Stack direction="row" justify="between">
+        <Stack direction="row">
+          <Icon icon={Package} tone="subtle" />
+          <Heading level={2}>Order 1042</Heading>
+          <Badge tone="green" icon={Check}>Paid</Badge>
+        </Stack>
+        <IconButton label="Delete order" icon={Trash2} />
       </Stack>
-      <IconButton label="Delete order"><Trash2 className="size-4" /></IconButton>
+      <Stack direction="row" gap={3} divider>
+        <Text>12 items</Text>
+        <Text tabular>$1,240.00</Text>
+      </Stack>
+      <Stack direction="row">
+        <Button icon={Download}>Invoice</Button>
+        <Button variant="primary">Ship order</Button>
+      </Stack>
     </Stack>
-    <Stack direction="row" gap={3} divider>
-      <span>12 items</span>
-      <span>$1,240.00</span>
-    </Stack>
-    <Stack direction="row">
-      <Button><Download className="size-4" aria-hidden />Invoice</Button>
-      <Button variant="primary">Ship order</Button>
-    </Stack>
-  </Stack>
-</Card>
+  </Card>
+</Stack>
 ```
+
+`maxWidth` keeps a form or a card at a readable width on a wide page. A part with no width of its own, such as a `Card` or a `Field`, takes the width of the stack around it.
 
 For rules that run from edge to edge of a card, between its sections, use `Card`'s `divided` instead (see [containers.md](containers.md#card)). A `Stack` with `divider` draws its rules inside the card's padding.
 
@@ -163,6 +186,47 @@ For rules that run from edge to edge of a card, between its sections, use `Card`
 - Don't use a stack for the columns of a page; they would not line up with the page's column lines.
 - Don't write `flex` and `gap` classes for a row that a stack can draw.
 
+## Surface
+
+`Surface` is a box with a fill, a corner and a shadow from the tokens. It lays out its children like a `Stack` and takes the same props, with no gap and its children stretched across it by default (in a row too), so its sections meet and fill it. Use it for a frame whose content fills its height, such as a conversation, a feed or a list with a details pane; for a menu or a popover drawn in place; and for a tinted area.
+
+| Prop | Values | Default |
+|---|---|---|
+| `tone` | `surface`, `panel`, `canvas`, `tonal`, `sunken`, `accent`, `ok`, `warn`, `bad`. Tinted tones also set the text color | `surface` |
+| `elevation` | `none`, `card`, `menu`, `dialog` | `card` |
+| `radius` | `none`, `chip`, `item`, `control`, `float` | `float` |
+| `outline` | A `line` edge (a tinted one on tinted tones), for a flat surface inside a card | off |
+| `clip` | Clips the content to the corners | on |
+
+```tsx
+<Surface direction="row" height="36rem" divider>
+  <Surface as="nav" aria-label="Conversations" tone="panel" elevation="none" radius="none" width={240} padding={2} gap={2}>
+    <Button icon={Plus}>New conversation</Button>
+    <Stack as="ul" gap={0.5} scroll>…</Stack>
+  </Surface>
+  <AgentChat agent={agent} grow />
+</Surface>
+```
+
+A part that fills a frame takes `grow`: `Stack`, `AgentChat` and `FollowScroll` do.
+
+### When to use
+
+- Use a surface for a frame of a fixed height and for an area set apart by a tint.
+- Use a [`Card`](containers.md#card) instead for a titled panel with a header, actions, a footer or loading states.
+- Use a [`Notice`](status.md) instead for a message with a tone.
+
+### Do
+
+- Give a frame a `height` and the part that fills it `grow`, so its content scrolls inside it.
+- Use `divider` between the sections of a frame, such as a side list and its pane.
+- Use the `panel` tone for a side column inside a white frame.
+
+### Don't
+
+- Don't nest raised surfaces; a surface inside a card is flat (`elevation="none"`) with an `outline`.
+- Don't use a tint as the only sign of a state; add text or an icon.
+
 ## Why this design
 
 - **Columns follow the grid's area, not the screen.** The content of a page is narrower than the screen by the side menu and any open pane. A container query on the grid's area makes the grid react to the width it really has, with no rules for the menu or panes.
@@ -170,6 +234,7 @@ For rules that run from edge to edge of a card, between its sections, use `Card`
 - **One gutter for all spacing.** Spacing chosen per page drifts between pages and apps. With the gutter as the only gap, every page made with the grid is spaced alike.
 - **Spans per size, with a short form.** A bare number covers the common case: side by side on a wide area, stacked below it. The object form is there when the middle size needs its own layout.
 - **A stack for the inside of a part.** The grid spaces a page; inside a card the spacing is smaller and the parts are not on column lines. A stack with gaps from the spacing scale keeps those spaces alike across cards without a CSS class per screen.
+- **Layout through props, not classes.** Every gap, padding, width, fill, corner and shadow a layout part takes is a step of a scale or a token. An app laid out with them needs no CSS of its own, and its screens stay on the same scales as the library's parts.
 - **Nested grids count in their column.** A field that spans 4 of a 7-column card lines up with the page's column lines. A fresh 12-column grid inside would not.
 
 ## Sources

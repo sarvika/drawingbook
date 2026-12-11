@@ -14,7 +14,7 @@ A feed is a `FollowScroll` that holds `Entry` items in time order, with `Dots` f
 
 ### Do
 
-- Give `FollowScroll` a height (`h-96`, or `flex-1` in a column) and a `label`.
+- Give `FollowScroll` a height (`height`, or `grow` in a column of a fixed height) and a `label`.
 - Keep the default `role="log"` when new entries should be read out as they arrive.
 - Pass `appear` only to entries added after the feed first shows.
 - Use `continued` for consecutive entries by the same author, and `seed` so an author keeps the same avatar color.
@@ -32,10 +32,13 @@ A feed is a `FollowScroll` that holds `Entry` items in time order, with `Dots` f
 A scroll area that keeps its end in view while content is added or grows.
 
 ```tsx
-<FollowScroll label="Comments" className="h-96" contentClassName="flex flex-col gap-4 p-4">
+<FollowScroll label="Comments" height={384} gap={4}>
   {comments.map((c) => <Entry key={c.id} name={c.author} time={c.time}>{c.text}</Entry>)}
 </FollowScroll>
 ```
+
+- `gap` sets the space between entries (default 12px) and `padding` the space around them (default 16px), on the scale of `Stack`.
+- `height` gives it a fixed height; `grow` makes it take the free height of the flex column around it, such as a `Surface` with a `height`.
 
 - It opens at the end.
 - While the end is in view (within 32px), new or growing content keeps it there.
@@ -123,18 +126,20 @@ The same parts make a conversation:
 - Suggested questions are a `ChipGroup` above the field.
 
 ```tsx
-<div className="flex h-[32rem] flex-col">
-  <FollowScroll label="Conversation" className="flex-1" contentClassName="flex flex-col gap-5 p-4">
+<Surface height="32rem">
+  <FollowScroll label="Conversation" grow gap={5}>
     {messages.map((m) => m.mine ? (
       <Entry key={m.id} align="end" tone="accent" time={m.time}>{m.text}</Entry>
     ) : (
-      <Entry key={m.id} name="Assistant" avatar={<BotMark />} actions={<CopyButton value={m.text} />}>
+      <Entry key={m.id} name="Assistant" avatar={<IconMark icon={Sparkles} />} actions={<CopyButton value={m.text} />}>
         <Markdown streaming={m.streaming}>{m.text}</Markdown>
       </Entry>
     ))}
   </FollowScroll>
-  <SubmitField label="Message" value={draft} onChange={setDraft} onSubmit={send} busy={replying} onStop={stop} className="m-4" />
-</div>
+  <Stack padding={4}>
+    <SubmitField label="Message" value={draft} onChange={setDraft} onSubmit={send} busy={replying} onStop={stop} />
+  </Stack>
+</Surface>
 ```
 
 To connect a conversation to an agent, see [agents.md](agents.md).

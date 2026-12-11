@@ -1,7 +1,7 @@
 import { act, fireEvent, render, screen, waitFor, within } from '@testing-library/react'
 import { useState } from 'react'
 import { afterEach, beforeAll, beforeEach, describe, expect, it, vi } from 'vitest'
-import { Check } from 'lucide-react'
+import { ArrowRight, Check, Plus } from 'lucide-react'
 import { renderWithProviders } from '../test/render'
 import {
   announce,
@@ -49,7 +49,10 @@ import {
   Table,
   Tabs,
   Td,
+  Th,
   Tr,
+  Skeleton,
+  StatColumns,
 } from './ui'
 
 /** A matchMedia where the reduced-motion query matches when `reduced` is true. */
@@ -1767,3 +1770,97 @@ describe('Textarea autosize', () => {
     expect(box.style.overflowY).toBe('auto')
   })
 })
+
+describe('Button icons', () => {
+  it('draws icon before and iconEnd after the label, sized to the button', () => {
+    const { container } = render(<><Button icon={Plus} iconEnd={ArrowRight}>Next</Button><Button size="sm" icon={Plus}>Add</Button></>)
+    const [md, sm] = Array.from(container.querySelectorAll('button'))
+    const icons = md!.querySelectorAll('svg')
+    expect(icons).toHaveLength(2)
+    expect(icons[0]!.getAttribute('class')).toContain('size-4')
+    expect(md!.textContent).toBe('Next')
+    expect(icons[0]!.compareDocumentPosition(icons[1]!) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy()
+    expect(sm!.querySelector('svg')!.getAttribute('class')).toContain('size-3.5')
+  })
+
+  it('gives an icon button its icon and name', () => {
+    render(<IconButton label="Add" icon={Plus} />)
+    const button = screen.getByRole('button', { name: 'Add' })
+    expect(button.querySelector('svg')!.getAttribute('aria-hidden')).toBe('true')
+  })
+})
+
+describe('Skeleton sizes', () => {
+  it('is a full-width 12px line by default', () => {
+    const { container } = render(<Skeleton />)
+    const el = container.firstElementChild as HTMLElement
+    expect(el.style.width).toBe('100%')
+    expect(el.style.height).toBe('12px')
+  })
+
+  it('takes a width, a height and a circle, which is as wide as it is tall', () => {
+    const { container } = render(<><Skeleton width={160} height={16} /><Skeleton shape="circle" height={40} /></>)
+    const [line, circle] = Array.from(container.children) as [HTMLElement, HTMLElement]
+    expect(line.style.width).toBe('160px')
+    expect(line.style.height).toBe('16px')
+    expect(circle.style.width).toBe('40px')
+    expect(circle.className).toContain('rounded-full')
+  })
+
+  it('leaves the size to a className when one is given', () => {
+    const { container } = render(<Skeleton className="h-3 w-1/2" />)
+    expect((container.firstElementChild as HTMLElement).style.width).toBe('')
+  })
+})
+
+describe('Table cells, widths, totals and a pinned column', () => {
+  it('aligns a numeric cell right in equal-width digits, and heads a row with Th', () => {
+    render(<Table columns={[{ label: 'Person', width: 224 }, { label: 'Orders', align: 'right', width: '25%' }]} pinFirst totals={<Tr><Th>Total</Th><Td numeric>12</Td></Tr>}>
+      {[<Tr key="a"><Th>Ada</Th><Td numeric>12</Td></Tr>]}
+    </Table>)
+    const header = screen.getByRole('rowheader', { name: 'Ada' })
+    expect(header.getAttribute('scope')).toBe('row')
+    const cell = screen.getAllByRole('cell', { name: '12' })[0]!
+    expect(cell.className).toContain('text-right')
+    expect(cell.className).toContain('tabular-nums')
+    expect(screen.getByRole('columnheader', { name: 'Person' }).style.width).toBe('224px')
+    expect(screen.getByRole('columnheader', { name: 'Orders' }).style.width).toBe('25%')
+    const table = screen.getByRole('table')
+    expect(table.className).toContain('translate-x-[var(--sx,0px)]')
+    expect(table.querySelector('tfoot')!.textContent).toBe('Total12')
+  })
+
+  it('aligns a cell without numbers', () => {
+    render(<table><tbody><tr><Td align="center">Paid</Td></tr></tbody></table>)
+    expect(screen.getByRole('cell').className).toContain('text-center')
+  })
+})
+
+describe('Progress, StatColumns and Refreshing sizes', () => {
+  it('takes a bar thickness', () => {
+    const { container } = render(<Progress value={0.5} size="lg" />)
+    expect(container.querySelector('.bg-track')!.className).toContain('h-3')
+  })
+
+  it('takes a width for the columns', () => {
+    const { container } = render(<StatColumns data={[1, 2]} width={72} />)
+    expect((container.firstElementChild as HTMLElement).style.width).toBe('72px')
+  })
+
+  it('takes a gap between its children', () => {
+    const { container } = render(<Refreshing active={false} gap={4}><p>A</p></Refreshing>)
+    expect(container.firstElementChild!.className).toContain('gap-4')
+  })
+})
+
+describe('Card padding and grow', () => {
+  it('takes a top and bottom padding apart from the sides, and fills the space around it with grow', () => {
+    const { container } = render(<Card title="Orders" paddingY={2} grow footer={<button type="button">Open</button>}><p>Body</p></Card>)
+    const card = container.querySelector('section')!
+    expect(card.className).toContain('flex-1')
+    const body = screen.getByText('Body').parentElement!
+    for (const cls of ['px-5', 'py-2', 'flex-1']) expect(body.className).toContain(cls)
+    expect(screen.getByRole('button', { name: 'Open' }).parentElement!.className).not.toContain('flex-1')
+  })
+})
+

@@ -65,3 +65,19 @@ describe('Dots', () => {
     expect(screen.getByRole('status')).toHaveTextContent('Writing')
   })
 })
+
+describe('FollowScroll layout', () => {
+  it('spaces its entries 12px apart inside 16px by default, and takes a gap, a padding, grow and a height', () => {
+    const { container, rerender } = render(<FollowScroll label="Log"><p>A</p></FollowScroll>)
+    const content = () => screen.getByRole('log').firstElementChild!
+    expect(content().className).toContain('gap-3')
+    expect(content().className).toContain('p-4')
+    rerender(<FollowScroll label="Log" gap={5} padding={0} grow height={192}><p>A</p></FollowScroll>)
+    expect(content().className).toContain('gap-5')
+    expect(content().className).toContain('p-0')
+    const root = container.firstElementChild as HTMLElement
+    expect(root.className).toContain('flex-1')
+    expect(root.style.height).toBe('192px')
+  })
+})
+

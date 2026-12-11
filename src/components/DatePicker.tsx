@@ -282,11 +282,15 @@ interface MonthPickerProps {
   max?: string
   min?: string
   children: ReactNode
+  /** `plain` (default) shows `children` as they are; `field` draws the button as a form field, 36px tall with an edge. */
+  variant?: 'plain' | 'field'
   className?: string
 }
 
+const monthField = 'h-9 cursor-pointer rounded-control px-3 text-left ring-1 ring-field transition-shadow hover:ring-ink/25'
+
 /** Button that opens a month and year calendar; `children` is what the button shows. */
-export function MonthPicker({ value, onChange, min, max, children, className }: MonthPickerProps) {
+export function MonthPicker({ value, onChange, min, max, children, variant = 'plain', className }: MonthPickerProps) {
   const f = useFloating(260)
   return (
     <>
@@ -297,7 +301,7 @@ export function MonthPicker({ value, onChange, min, max, children, className }: 
         aria-expanded={f.open}
         aria-label="Choose month"
         onClick={() => (f.open ? f.close(false) : f.setOpen(true))}
-        className={className}
+        className={cx(variant === 'field' && monthField, className)}
       >
         {children}
       </button>

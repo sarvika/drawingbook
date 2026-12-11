@@ -2,6 +2,7 @@ import { useCallback, useEffect, useLayoutEffect, useRef, useState, type CSSProp
 import { ArrowDown, RotateCcw } from 'lucide-react'
 import { useReducedMotion } from '../lib/motion'
 import { Avatar, Button, cx } from './ui'
+import { stackClass, boxLayout, type Length, type StackGap } from './Stack'
 
 /** How close to the end, in pixels, still counts as at the end. */
 const END_SLACK = 32
@@ -17,8 +18,16 @@ interface FollowScrollProps {
   role?: 'log' | 'region'
   /** Text of the button that shows when new content arrives below the part in view. */
   jumpLabel?: string
+  /** Space between the entries, in steps of 4px as on `Stack`. Default 3 (12px). */
+  gap?: StackGap
+  /** Space around the entries, on the same scale. Default 4 (16px). */
+  padding?: StackGap
+  /** Takes the free height of the flex column around it, such as a `Surface` with a `height`. */
+  grow?: boolean
+  /** A fixed height. Left out, it is as tall as the space it is given. */
+  height?: Length
   className?: string
-  /** The inner content box, for the caller's own layout (gap, padding). */
+  /** The inner content box, for the caller's own layout. Replaces `gap` and `padding`. */
   contentClassName?: string
   ref?: Ref<HTMLDivElement>
 }
@@ -29,7 +38,7 @@ interface FollowScrollProps {
  * button at the bottom; the button, or scrolling back down, starts following again. It opens at the end. It can be
  * focused, so the arrow keys and Page Up and Page Down scroll it. Sticky table headings inside it stick to its top.
  */
-export function FollowScroll({ children, label, role = 'log', jumpLabel = 'Jump to latest', className, contentClassName, ref }: FollowScrollProps) {
+export function FollowScroll({ children, label, role = 'log', jumpLabel = 'Jump to latest', gap = 3, padding = 4, grow = false, height, className, contentClassName, ref }: FollowScrollProps) {
   const box = useRef<HTMLDivElement | null>(null)
   const content = useRef<HTMLDivElement>(null)
   const following = useRef(true)
@@ -81,7 +90,7 @@ export function FollowScroll({ children, label, role = 'log', jumpLabel = 'Jump 
   }
 
   return (
-    <div className={cx('relative flex min-h-0 flex-col', className)}>
+    <div className={cx('relative flex min-h-0 flex-col', grow && 'flex-1', className)} style={height !== undefined ? boxLayout({ height }).style : undefined}>
       <div
         ref={(el) => {
           box.current = el
@@ -95,7 +104,7 @@ export function FollowScroll({ children, label, role = 'log', jumpLabel = 'Jump 
         className="min-h-0 flex-1 overflow-y-auto overscroll-contain focus-visible:-outline-offset-2"
         style={{ '--header-h': '0px' } as CSSProperties}
       >
-        <div ref={content} className={contentClassName}>{children}</div>
+        <div ref={content} className={contentClassName ?? cx(stackClass({ gap }), boxLayout({ padding }).className)}>{children}</div>
       </div>
       {behind && (
         <div className="pointer-events-none absolute inset-x-0 bottom-3 flex justify-center">

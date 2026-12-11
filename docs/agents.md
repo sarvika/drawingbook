@@ -37,17 +37,22 @@ npm install @ag-ui/client
 
 ```tsx
 import { HttpAgent } from '@ag-ui/client'
+import { Surface } from '@sarvika/drawingbook'
 import { AgentChat } from '@sarvika/drawingbook/ag-ui'
 
 // One agent for the page; it keeps the conversation between renders
 const agent = new HttpAgent({ url: '/api/agent' })
 
 export function Assistant() {
-  return <AgentChat agent={agent} className="h-[36rem]" suggestions={['Top orders this week', 'Revenue by region']} />
+  return (
+    <Surface height="36rem">
+      <AgentChat agent={agent} grow suggestions={['Top orders this week', 'Revenue by region']} />
+    </Surface>
+  )
 }
 ```
 
-`AgentChat` fills the height it is given. It is built from the general parts ([feeds.md](feeds.md)): a `FollowScroll` of `Entry`s, replies in `Markdown`, and a `SubmitField` whose button stops the run while it is in progress.
+`AgentChat` fills the height it is given: with `grow` it takes the free height of the flex column around it, such as a `Surface` with a `height` ([grid.md](grid.md#surface)). It is built from the general parts ([feeds.md](feeds.md)): a `FollowScroll` of `Entry`s, replies in `Markdown`, and a `SubmitField` whose button stops the run while it is in progress.
 
 ## How a reply is drawn
 

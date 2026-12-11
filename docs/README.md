@@ -45,25 +45,25 @@ root.render(
 
 | Topic | Parts | Page |
 |---|---|---|
-| Foundations | Color, type, corner and shadow tokens and how to use them; `Text`, `Heading`; icons | [foundations.md](foundations.md) |
+| Foundations | Color, type, corner and shadow tokens and how to use them; `Text`, `Heading`; `Icon`, `IconMark` | [foundations.md](foundations.md) |
 | App shell | `AppShell`, `TopNav`, `CommandPalette`, `AccountMenu`, `Brand`, `ShortcutsDialog` | [app-shell.md](app-shell.md) |
 | Buttons and links | `Button`, `IconButton`, `ButtonLink`, `ButtonAnchor`, `MenuButton`, `TextLink`, `TextAnchor`, `ArrowLink` | [buttons.md](buttons.md) |
 | Containers | `Card`, `PageHeader`, `SectionHeading`, `Breadcrumbs`, `Collapse`, `Modal`, `SidePanel` | [containers.md](containers.md) |
 | Numbers | `Figure`, `Stat`, `StatCells`, `SummaryBar`, `Progress`, `ProgressNote`, the format helpers | [numbers.md](numbers.md) |
 | Controls | `Segmented`, `Tabs`, `MonthTabs`, `DateInput`, `DateRangeControl`, `DateRangeField`, `Select`, `MultiSelect`, `SearchInput`, `SortGroup`, `FiltersMenu`, `Popover`, form fields | [controls.md](controls.md) |
 | Stepper | `Stepper`, `Step` | [stepper.md](stepper.md) |
-| Grid | `Grid`, `Column`, `Stack`, `AspectRatio`; columns, gutters, nesting, and rows and columns inside a part | [grid.md](grid.md) |
+| Grid | `Grid`, `Column`, `Stack`, `Surface`, `AspectRatio`; columns, gutters, nesting, and rows and columns inside a part | [grid.md](grid.md) |
 | Page layout | Where each control sits; a list with a details pane | [page-layout.md](page-layout.md) |
 | Status | `Badge`, `Chip`, `Notice`, `ErrorText`, `toast`, `announce` | [status.md](status.md) |
 | People | `Avatar`, `AvatarStack`, `Person`, `PersonTag`, `PersonList` | [people.md](people.md) |
-| Tables | `DataTable`, `Table`, `Tr`, `Td`, `Pagination` | [tables.md](tables.md) |
+| Tables | `DataTable`, `Table`, `Tr`, `Td`, `Th`, `Pagination` | [tables.md](tables.md) |
 | Data | Chart colors, `BarList`, `Tag`, `Dot` | [data.md](data.md) |
 | Text | `Markdown` | [text.md](text.md) |
 | Feeds | `FollowScroll`, `Entry`, `SubmitField`, `Dots`; a conversation | [feeds.md](feeds.md) |
 | Step list | `StepList` | [step-list.md](step-list.md) |
-| Drag and drop | `useSortable`, `useTileGrid`, `DragHandle`, `ResizeHandle`; lists, boards and tile grids | [drag-drop.md](drag-drop.md) |
+| Drag and drop | `useSortable`, `useTileGrid`, `SortableList`, `SortableItem`, `BoardColumn`, `Tiles`, `TileCard`, `DragHandle`, `ResizeHandle`; lists, boards and tile grids | [drag-drop.md](drag-drop.md) |
 | Choices | `ChipGroup`, `OptionGroup`, `ConfirmInline` | [choices.md](choices.md) |
-| Details | `FieldList`, `LinkList`, `Disclosure`, `CopyButton` | [details.md](details.md) |
+| Details | `FieldList`, `LinkList`, `Disclosure`, `CopyButton`, `CodeBlock`, `ListButton` | [details.md](details.md) |
 | Agents | `AgentChat`, `useAgent`, the component catalog for AG-UI (`@sarvika/drawingbook/ag-ui`) | [agents.md](agents.md) |
 | States | `Empty`, `ErrorState`, `ErrorBoundary`, `Spinner`, `PageSkeleton`, `QueryBoundary` | [states.md](states.md) |
 | Dark mode | Themes, `ThemeSwitch`, tokens for both themes | [dark-mode.md](dark-mode.md) |

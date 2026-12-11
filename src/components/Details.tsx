@@ -191,3 +191,45 @@ export function CopyButton({ value, label = 'Copy', showLabel = false, size = 's
     </IconButton>
   )
 }
+
+/* ---------- CodeBlock ---------- */
+
+/**
+ * Code or data shown as written, in Geist Mono on a tint: a JSON payload, a tool call's arguments, a command. Long lines
+ * scroll sideways. It shows text only; to highlight a language, use `Markdown` with a `highlight` function.
+ */
+export function CodeBlock({ children, label }: { children: string; /** The block's name for screen readers, such as "Response". */ label?: string }) {
+  return (
+    <pre aria-label={label} className="overflow-x-auto rounded-control bg-ink/[0.045] px-3 py-2 font-mono text-xs leading-relaxed text-ink-2">
+      {children}
+    </pre>
+  )
+}
+
+/* ---------- ListButton ---------- */
+
+/**
+ * A row of a list that opens or picks something on the same page: a conversation in a side list, a saved view, a file in
+ * a picker. `current` marks the one on show, with the accent tint and `aria-current`. The title is cut to one line;
+ * `detail` sits at the right, such as a date. For rows that go to another page, use `LinkList` or links.
+ */
+export function ListButton({ children, detail, icon: Icon, current = false, onClick }: {
+  children: ReactNode
+  detail?: ReactNode
+  icon?: LucideIcon
+  current?: boolean
+  onClick?: () => void
+}) {
+  return (
+    <button
+      type="button"
+      aria-current={current || undefined}
+      onClick={onClick}
+      className="flex w-full cursor-pointer items-baseline gap-2 rounded-control px-3 py-2 text-left text-sm text-ink-2 transition-colors hover:bg-ink/5 aria-[current]:bg-accent-soft aria-[current]:text-accent-ink"
+    >
+      {Icon && <Icon className="size-4 flex-none self-center text-subtle" strokeWidth={1.9} aria-hidden />}
+      <span className="min-w-0 flex-1 truncate font-medium">{children}</span>
+      {detail && <span className="flex-none text-xs text-subtle">{detail}</span>}
+    </button>
+  )
+}
