@@ -609,6 +609,17 @@ describe('Field', () => {
 })
 
 describe('Card', () => {
+  it('draws a footer band under the body', () => {
+    const { getByText } = render(<Card footer={<button type="button">Save</button>}><p>Body</p></Card>)
+    expect(getByText('Save').parentElement!.className).toContain('bg-panel')
+  })
+
+  it('draws an outline card with a line edge and no shadow', () => {
+    const { container } = render(<Card variant="outline"><p>Body</p></Card>)
+    expect(container.firstElementChild!.className).toContain('ring-line')
+    expect(container.firstElementChild!.className).not.toContain('shadow-card')
+  })
+
   it('splits a divided body into padded sections with rules between them', () => {
     const { container } = render(<Card divided><p>One</p><p>Two</p></Card>)
     const sections = container.querySelector('.divide-y')!.children

@@ -49,11 +49,22 @@ Text uses eight sizes, from `text-xs` (12px) to `text-display` (44px), each with
 | `text-3xl` | 32px | The figure of a stat block |
 | `text-display` | 44px | The one big number on a screen |
 
+`Text` and `Heading` set these from props, so a screen needs no type classes. `Text` takes `size`, `tone` (`ink`, `ink-2`, `muted`, `subtle`, `faint`, `accent`, `ok`, `warn`, `bad`), `weight` (`regular`, `medium`, `semibold`), `mono`, `tabular`, `truncate` and `as` (default `span`). A prop left out comes from the parent, so `<Text tone="muted">` inside a paragraph changes only the color. `Heading` renders `h1` to `h6` from `level`, semibold in `ink`; the level sets the default size: 24px for a page title (1), 14px for a card or section title (2), 13px for a group (3), 12px below that. `size` changes the look without changing the outline.
+
+```tsx
+<Stack gap={1}>
+  <Heading level={2}>Order 1042</Heading>
+  <Text size="sm" tone="muted">Placed on March 3 · <Text mono>INV-1042</Text></Text>
+  <Text size="3xl" weight="semibold" tabular>$1,240.00</Text>
+</Stack>
+```
+
 ### When to use
 
 - Use the size tokens for all text, chosen by role from the table above.
 - Use `text-3xl` only for stat figures and `text-display` only for the one main number of a screen.
 - Use `font-mono` for code, keys and identifiers, not for numbers; use tabular digits for those.
+- Use `Heading` for a title that names the content under it, so it is in the page's outline, and `Text` for the rest.
 
 ### Do
 
@@ -68,6 +79,7 @@ Text uses eight sizes, from `text-xs` (12px) to `text-display` (44px), each with
 - Don't use weights other than 400, 500 and 600, such as `font-bold` or `font-light`.
 - Don't use pixel sizes such as `text-[15px]`; pick the nearest token.
 - Don't use `text-display` more than once on a screen.
+- Don't pick a heading level for its size; pick it for the outline and set `size`.
 
 ## Shape and elevation
 

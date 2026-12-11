@@ -874,7 +874,8 @@ export function Field({ label, hint, error, optional, children, className }: Fie
 
 /**
  * White raised panel. With `title` it gets a header row; `actions` sit on its right. `divided` makes each child of the
- * body a section, with rules between them that run from edge to edge.
+ * body a section, with rules between them that run from edge to edge. `footer` holds buttons for the whole card on a band
+ * along the bottom. `variant="outline"` is the flat form for a card inside a card or a panel.
  * Loading: `loading` is the first load (nothing to show yet): after 300ms the body becomes `skeleton` (gray blocks that
  * match the final layout, kept at least 400ms), before that it stays empty. `fetching` is a refresh with data on show:
  * after 1s a thin line runs along the top, the data stays. `error` replaces the body with the message and a retry.
@@ -887,6 +888,10 @@ interface CardProps {
   className?: string
   bodyClassName?: string
   flush?: boolean
+  /** Buttons or links for the whole card, on a `panel` band along the bottom, at the right. */
+  footer?: ReactNode
+  /** `raised` (default) lifts the card off the page with a shadow; `outline` draws a `line` edge instead, for a card inside a card or a panel. */
+  variant?: 'raised' | 'outline'
   /** Each child of the body is a section of its own, with the body's padding, and a `line` rule runs edge to edge between sections. */
   divided?: boolean
   icon?: LucideIcon
@@ -897,7 +902,7 @@ interface CardProps {
   onRetry?: () => void
 }
 
-export function Card({ title, note, actions, children, className, bodyClassName = 'p-5', flush, divided = false, icon: Icon, loading = false, skeleton, fetching = false, error, onRetry }: CardProps) {
+export function Card({ title, note, actions, footer, variant = 'raised', children, className, bodyClassName = 'p-5', flush, divided = false, icon: Icon, loading = false, skeleton, fetching = false, error, onRetry }: CardProps) {
   const skeletonOn = useSpinnerGate(loading, MOTION.skeletonDelay, MOTION.skeletonMin)
   const lineOn = useSpinnerGate(fetching && !loading, 1000, 0)
   const body = error ? (
@@ -906,7 +911,7 @@ export function Card({ title, note, actions, children, className, bodyClassName 
     skeletonOn ? (skeleton ?? <div className="flex flex-col gap-3" aria-hidden><Skeleton className="h-3 w-2/3" /><Skeleton className="h-3 w-1/2" /><Skeleton className="h-3 w-1/3" /></div>) : null
   ) : children
   return (
-    <section aria-busy={loading || undefined} className={cx('card-enter relative min-w-0 overflow-clip rounded-float bg-surface shadow-card', className)}>
+    <section aria-busy={loading || undefined} className={cx('card-enter relative min-w-0 overflow-clip rounded-float bg-surface', variant === 'outline' ? 'ring-1 ring-line' : 'shadow-card', className)}>
       {lineOn && <span className="card-fetching" aria-hidden />}
       {(title || actions) && (
         <div className="flex flex-wrap items-center justify-between gap-3 px-5 pb-1.5 pt-4">
@@ -927,6 +932,7 @@ export function Card({ title, note, actions, children, className, bodyClassName 
       ) : (
         <div className={flush && !error && !loading ? '' : bodyClassName}>{body}</div>
       )}
+      {footer && <div className="flex flex-wrap items-center justify-end gap-2 border-t border-line-soft bg-panel px-5 py-3">{footer}</div>}
     </section>
   )
 }
