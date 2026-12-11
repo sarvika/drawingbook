@@ -1,6 +1,6 @@
 # Details: field list, link list, disclosure, copy button, code block, list button
 
-The facts of a record and the parts around them. Defined in `src/components/Details.tsx` (`FieldList`, `LinkList`, `Disclosure`, `CopyButton`, `CodeBlock`, `ListButton`).
+The facts of a record and the parts around them. Defined in `src/components/Details.tsx` (`FieldList`, `LinkList`, `Disclosure`, `CopyButton`, `ListButton`) and `src/components/CodeBlock.tsx` (`CodeBlock`).
 
 ## Field list
 
@@ -132,26 +132,44 @@ A quiet button (an optional `icon`, the `label`, `meta`, and a chevron that turn
 ## Code block
 
 ```tsx
-<CodeBlock label="Request">{JSON.stringify(payload, null, 2)}</CodeBlock>
+<CodeBlock label="Request" language="json">{JSON.stringify(payload, null, 2)}</CodeBlock>
+
+<CodeBlock language="tsx" fileName="OrdersPage.tsx" lineNumbers highlightLines={[4, 5]}>{source}</CodeBlock>
 ```
 
-- Code or data as written, in Geist Mono at 12px on a light tint, with 10px corners. Long lines scroll sideways.
-- It shows text only. To highlight a language, use `Markdown` with a `highlight` function.
+Code or data as written, in Geist Mono at 12px, with 10px corners. Long lines scroll sideways, or wrap with `wrap`.
+
+| Prop | What it does |
+|---|---|
+| `language` | Highlights the code: `tsx`, `ts`, `jsx`, `js`, `html`, `css`, `json`, `yaml`, `sql`, `graphql`, `python`, `go` or `markdown` (`CODE_LANGUAGES`). Any other name, or none, shows the code as plain text. |
+| `fileName`, `fileHref` | A bar over the code with the name and the copy button. With `fileHref` the name is a link, such as to the file in its repository: an address that starts with `/` goes through the app's router, others open in a new tab with an arrow icon. |
+| `lineNumbers`, `startLine` | Numbers each line, from `startLine` for an excerpt of a longer file. |
+| `highlightLines` | Marks lines by number with an accent tint and a 2px edge on the left. |
+| `copy` | The copy button, on by default. Without a file name it sits over the top right corner and shows on hover or focus; on touch screens it always shows. |
+| `wrap`, `maxHeight` | Wraps long lines; caps the height, past which the code scrolls. |
+| `tone` | `tint` (default) is a light tint that follows the theme. `console` stays dark in both themes, for docs and terminal output. |
+| `flush` | No corners, for a block that fills the bottom of a card or frame. |
+
+- Highlighting uses `prism-react-renderer`. The colors are variables in `base.css` (`--code-keyword`, `--code-string` and the rest), set for the tint in light and dark and for the console. Each has a contrast of at least 4.5:1 on its block.
+- Selected code has a blue background of its own (`--code-selection`), apart from the page's selection and the accent of marked lines, so a selection inside a marked line still shows.
+- The line numbers come from a CSS counter, so selecting and copying the code leaves them out.
+- The copy button copies the code as written, without a trailing line break.
 
 ### When to use
 
-- Use a code block for a payload, a tool call's arguments, a command or a log line that people read or copy as written.
+- Use a code block for a payload, a tool call's arguments, a command, a log line or an example that people read or copy as written.
 - Use `Text mono` instead for a short code inside a sentence, such as an id.
 
 ### Do
 
-- Format data before showing it, such as `JSON.stringify(value, null, 2)`.
-- Give the block a `label` when there is more than one on screen.
-- Put a `CopyButton` beside it when people paste the code elsewhere.
+- Format data before showing it, such as `JSON.stringify(value, null, 2)`, and pass `language="json"`.
+- Give the block a `label` when there is more than one on screen; the copy button takes its name from it ("Copy request").
+- Turn on `lineNumbers` when the text around the block refers to lines by number, and mark those lines with `highlightLines`.
 
 ### Don't
 
 - Don't put prose in a code block; it loses wrapping and the type scale.
+- Don't add a separate `CopyButton` beside a code block; it has its own.
 
 ## List button
 
@@ -188,6 +206,7 @@ A quiet button (an optional `icon`, the `label`, `meta`, and a chevron that turn
 - External links say "(opens in a new tab)" to screen readers.
 - A disclosure is a button with `aria-expanded` and `aria-controls`; closed content is `inert`.
 - The copy button is named by `label`, and the result is announced through `announce`.
+- A code block's code area takes focus, so the keyboard can scroll it. Its `label` names it, and the file name is its caption.
 - A list button is a real button, and the current one has `aria-current`, so screen readers say which row is on show.
 
 ## Why this design

@@ -448,3 +448,55 @@ body { background: var(--color-canvas); color: var(--color-ink); font-family: va
 /* AspectRatio: the child fills the box */
 .db-ratio { position: relative; width: 100%; overflow: hidden; }
 .db-ratio > * { position: absolute; inset: 0; width: 100%; height: 100%; }
+
+/*
+ * Code block (components/CodeBlock.tsx): the colors of highlighted code, per tone and theme. Every color has a contrast
+ * of at least 4.5:1 on the block it sits on: the tint over a surface in light and dark, and the console in both themes.
+ */
+.code-block {
+  --code-comment: #63636E;
+  --code-keyword: #6D28D9;
+  --code-string: #166534;
+  --code-number: #9A3412;
+  --code-function: #1D4ED8;
+  --code-tag: #BE123C;
+  --code-property: #854D0E;
+  --code-type: #115E59;
+  --code-punctuation: #52525B;
+  --code-gutter: #71717A;
+  --code-marked: rgb(100 68 228 / .1);
+  --code-marked-edge: var(--color-accent);
+  --code-bar-line: rgb(0 0 0 / .07);
+  --code-selection: rgb(59 130 246 / .28);
+}
+:root[data-theme="dark"] .code-block, .code-block[data-tone="console"] {
+  --code-comment: #9C9CA4;
+  --code-keyword: #C9A8FF;
+  --code-string: #9ED49A;
+  --code-number: #F5B77A;
+  --code-function: #82C4FF;
+  --code-tag: #FF9FB0;
+  --code-property: #F2CF7E;
+  --code-type: #7FD8D0;
+  --code-punctuation: #A1A1AA;
+  --code-gutter: #8B8B94;
+  --code-marked: rgb(160 141 254 / .16);
+  --code-marked-edge: #A08DFE;
+  --code-bar-line: rgb(255 255 255 / .08);
+  --code-selection: rgb(96 165 250 / .38);
+}
+.code-block-bar { border-color: var(--code-bar-line); }
+/* Selected code: a blue of its own, apart from the page's selection and the accent of marked lines. Token colors stay. */
+.code-block pre ::selection, .code-block pre::selection { background: var(--code-selection); }
+.code-block-file { text-decoration: underline; text-decoration-color: color-mix(in srgb, currentColor 35%, transparent); text-underline-offset: 3px; }
+.code-block-file:hover { text-decoration-color: currentColor; }
+/* The copy button over the code shows on hover or focus where the pointer can hover, and always on touch screens */
+@media (hover: hover) {
+  .code-block-copy { opacity: 0; }
+  .code-block:hover .code-block-copy, .code-block:focus-within .code-block-copy { opacity: 1; }
+}
+.code-block .code-line-marked { background: var(--code-marked); box-shadow: inset 2px 0 0 var(--code-marked-edge); }
+/* The console stays dark in both themes, so its buttons take the console's text colors */
+.code-block[data-tone="console"] .code-block-bar { color: var(--color-on-console-muted); }
+.code-block[data-tone="console"] .btn { color: var(--color-on-console-muted); }
+.code-block[data-tone="console"] .btn:hover { color: var(--color-on-console); background: rgb(255 255 255 / .1); }

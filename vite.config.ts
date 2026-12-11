@@ -4,7 +4,7 @@ import react from '@vitejs/plugin-react'
 
 // The library build: one ES module per entry, with React and the other dependencies left as imports. The CSS is built
 // separately by scripts/build-css.mjs.
-const external = [/^react($|\/)/, /^react-dom($|\/)/, /^@tiptap\//, /^@ag-ui\//, 'cmdk', /^date-fns($|\/)/, 'lucide-react', 'sonner']
+const external = [/^react($|\/)/, /^react-dom($|\/)/, /^@tiptap\//, /^@ag-ui\//, 'cmdk', /^date-fns($|\/)/, 'lucide-react', 'prism-react-renderer', 'sonner']
 
 export default defineConfig({
   plugins: [react()],

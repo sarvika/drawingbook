@@ -40,8 +40,17 @@ describe('Markdown', () => {
       const { unmount } = render(<Markdown streaming>{text}</Markdown>)
       unmount()
     }
-    render(<Markdown streaming>{'```js\nconst x'}</Markdown>)
-    expect(screen.getByText('const x')).toBeInTheDocument()
+    const { container } = render(<Markdown streaming>{'```js\nconst x'}</Markdown>)
+    expect(container.querySelector('pre')).toHaveTextContent('const x')
+  })
+
+  it('shows fenced code in a code block that highlights its language', () => {
+    const { container } = render(<Markdown>{'```json\n{ "id": 1042 }\n```'}</Markdown>)
+    const pre = container.querySelector('pre')!
+    expect(pre.closest('figure')).toHaveClass('code-block')
+    expect(pre).toHaveAttribute('data-language', 'json')
+    expect(pre.textContent).toBe('{ "id": 1042 }')
+    expect(screen.getByRole('button', { name: 'Copy code' })).toBeInTheDocument()
   })
 
   it('shows a caret while streaming and marks the text busy', () => {
