@@ -127,13 +127,15 @@
   --shadow-menu: 0 1px 2px rgba(0, 0, 0, .06), 0 4px 12px rgba(0, 0, 0, .08);
   --shadow-dialog: 0 8px 24px rgba(0, 0, 0, .12), 0 0 0 1px rgba(0, 0, 0, .06);
 
-  /* Corner shapes for new code: chip (badges, checkboxes), control (inputs, dialogs); pills use rounded-full */
+  /* Corner shapes for new code: chip (badges, checkboxes), control (inputs, dialogs) */
   --radius-chip: 4px;
   --radius-control: 8px;
   /* Menu rows and buttons */
   --radius-item: 10px;
   /* Cards, and the floating menu card and header bar */
   --radius-float: 16px;
+  /* Pill-shaped controls: search fields, tags, filter chips, count badges. Circles (avatars, dots, spinners) use rounded-full. */
+  --radius-pill: 9999px;
 }
 
 /*

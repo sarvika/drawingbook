@@ -471,7 +471,7 @@ export default function DataTable<T>({
 
   const toolbarNode = selected.size > 0 && selectable ? (
     <div className="pop-in flex w-full flex-wrap items-center gap-2" role="toolbar" aria-label="Actions on the selected rows">
-      <span className="rounded-full bg-accent-soft px-3 py-1 text-sm font-medium text-accent-ink" aria-live="polite"><span key={selected.size} className="cycle-in inline-block tabular-nums">{selected.size}</span> selected</span>
+      <span className="rounded-pill bg-accent-soft px-3 py-1 text-sm font-medium text-accent-ink" aria-live="polite"><span key={selected.size} className="cycle-in inline-block tabular-nums">{selected.size}</span> selected</span>
       {bulkActions?.(selectedRows, clearSelection)}
       {!allTicked && ids.length > selected.size && <Button size="sm" variant="ghost" onClick={() => setSelected(new Set(ids))}>Select all {ids.length}</Button>}
       <Button size="sm" variant="ghost" className="ml-auto" onClick={clearSelection}>Cancel</Button>

@@ -424,7 +424,7 @@ export function SearchInput({ value, onChange, placeholder = 'Search', searches,
         onMouseEnter={() => setHovered(true)}
         onMouseLeave={() => setHovered(false)}
         className={cx(
-          'group absolute top-0 flex h-full items-center rounded-full border transition-[width,background-color,border-color,box-shadow] duration-[280ms] ease-[cubic-bezier(0.34,1.4,0.5,1)] motion-reduce:transition-none',
+          'group absolute top-0 flex h-full items-center rounded-pill border transition-[width,background-color,border-color,box-shadow] duration-[280ms] ease-[cubic-bezier(0.34,1.4,0.5,1)] motion-reduce:transition-none',
           grow === 'left' ? 'right-0' : 'left-0',
           'focus-within:z-10 focus-within:border-accent focus-within:bg-field-bg focus-within:ring-3 focus-within:ring-accent/15 max-sm:focus-within:w-full',
           wide,
@@ -470,11 +470,11 @@ export function SearchInput({ value, onChange, placeholder = 'Search', searches,
         {used ? (
           <>
             {count && (
-              <span key={count.shown === 0 ? 'none' : 'some'} className={cx('mr-1 flex-none rounded-full px-2 py-px text-xs font-medium tabular-nums', count.shown === 0 ? 'shake bg-warn-soft text-warn' : 'pop-in bg-accent-soft text-accent-ink')} aria-live="polite">
+              <span key={count.shown === 0 ? 'none' : 'some'} className={cx('mr-1 flex-none rounded-pill px-2 py-px text-xs font-medium tabular-nums', count.shown === 0 ? 'shake bg-warn-soft text-warn' : 'pop-in bg-accent-soft text-accent-ink')} aria-live="polite">
                 <span key={count.shown} className="cycle-in inline-block">{count.shown}</span> of {count.total}
               </span>
             )}
-            <button type="button" aria-label="Clear search" onClick={() => { onChange(''); ref.current?.focus() }} className="group/clr pop-in mr-1 grid size-6 flex-none cursor-pointer place-items-center rounded-full text-subtle transition-[background-color,color,transform] hover:bg-ink/10 hover:text-ink active:scale-90 max-sm:size-8">
+            <button type="button" aria-label="Clear search" onClick={() => { onChange(''); ref.current?.focus() }} className="group/clr pop-in mr-1 grid size-6 flex-none cursor-pointer place-items-center rounded-pill text-subtle transition-[background-color,color,transform] hover:bg-ink/10 hover:text-ink active:scale-90 max-sm:size-8">
               <X className="size-3.5 transition-transform duration-200 group-hover/clr:rotate-90 motion-reduce:transition-none" aria-hidden />
             </button>
           </>
@@ -1116,7 +1116,7 @@ export function Badge({ tone = 'gray', variant = 'outline', size = 'md', shape =
     <span
       className={cx(
         'inline-flex flex-none items-center whitespace-nowrap font-medium transition-colors duration-150',
-        shape === 'square' ? 'rounded-chip' : 'rounded-full',
+        shape === 'square' ? 'rounded-chip' : 'rounded-pill',
         s.box,
         badgeFills[variant][tone],
         className,
@@ -1226,7 +1226,7 @@ export function Chip({ children, size = 'md', icon: Icon, leading, label, onRemo
       ref={ref}
       onKeyDown={onRemove ? (e) => { if (e.key === 'Delete' || e.key === 'Backspace') { e.preventDefault(); remove() } } : undefined}
       className={cx(
-        'inline-flex max-w-80 flex-none items-center overflow-hidden whitespace-nowrap rounded-full font-medium transition-[opacity,max-width,margin,background-color,color,box-shadow] duration-150',
+        'inline-flex max-w-80 flex-none items-center overflow-hidden whitespace-nowrap rounded-pill font-medium transition-[opacity,max-width,margin,background-color,color,box-shadow] duration-150',
         s.box,
         on ? 'bg-accent-soft text-accent-ink ring-1 ring-inset ring-info-line' : 'bg-surface text-ink-2 ring-1 ring-inset ring-ink/14',
         onRemove && (size === 'lg' ? 'pr-1' : 'pr-0.5'),
@@ -1241,7 +1241,7 @@ export function Chip({ children, size = 'md', icon: Icon, leading, label, onRemo
           type="button"
           aria-pressed={selected}
           onClick={onClick}
-          className={cx('-mx-1 inline-flex min-w-0 cursor-pointer focus-visible:outline-none items-center self-stretch rounded-full px-1 transition-[scale] duration-100 active:scale-[0.97] motion-reduce:transition-none', size === 'lg' ? 'gap-1.5' : 'gap-1')}
+          className={cx('-mx-1 inline-flex min-w-0 cursor-pointer focus-visible:outline-none items-center self-stretch rounded-pill px-1 transition-[scale] duration-100 active:scale-[0.97] motion-reduce:transition-none', size === 'lg' ? 'gap-1.5' : 'gap-1')}
         >
           {body}
         </button>
@@ -1252,7 +1252,7 @@ export function Chip({ children, size = 'md', icon: Icon, leading, label, onRemo
           aria-label={`Remove ${name}`}
           onClick={remove}
           className={cx(
-            'grid flex-none cursor-pointer place-items-center rounded-full transition-colors focus-visible:bg-current/15 focus-visible:outline-none',
+            'grid flex-none cursor-pointer place-items-center rounded-pill transition-colors focus-visible:bg-current/15 focus-visible:outline-none',
             s.remove,
             on ? 'hover:bg-current/15' : 'hover:bg-inverse hover:text-on-inverse',
           )}
@@ -2170,7 +2170,7 @@ export function Segmented<V extends string>({ options, value, onChange, label, s
             {o.icon && <o.icon className="size-3.5" aria-hidden />}
             {o.label}
             {o.count !== undefined && (
-              <span className={cx('tabular rounded-full px-1.5 text-xs font-medium', on ? 'bg-on-selected/20 text-on-selected' : 'bg-ink/7 text-subtle')}>{o.count}</span>
+              <span className={cx('tabular rounded-pill px-1.5 text-xs font-medium', on ? 'bg-on-selected/20 text-on-selected' : 'bg-ink/7 text-subtle')}>{o.count}</span>
             )}
           </button>
         )

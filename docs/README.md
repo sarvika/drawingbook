@@ -106,7 +106,7 @@ Defined in `src/styles/tokens.css` (light values in `@theme`, dark values in `:r
 | Loading | `skeleton`, `skeleton-shine` |
 | Charts and avatars | `chart-1` to `chart-6`, `chart-axis`, `chart-label`, `chart-neutral`, `avatar-1` to `avatar-7` (`-bg`, `-fg`), `toast`, `toast-line` |
 | Shadows | `shadow-float` (menu card, header bar), `shadow-pill`, `shadow-card`, `shadow-card-hover`, `shadow-raised`, `shadow-menu`, `shadow-dialog` |
-| Corners | `rounded-chip` 4px (badges, checkboxes), `rounded-control` 8px (inputs, dialogs), `rounded-item` 10px (menu rows, buttons), `rounded-float` 16px (cards, the menu card, the header bar). Pills use `rounded-full` |
+| Corners | `rounded-chip` 4px (badges, checkboxes), `rounded-control` 8px (inputs, dialogs), `rounded-item` 10px (menu rows, buttons), `rounded-float` 16px (cards, the menu card, the header bar), `rounded-pill` (search fields, tags, filter chips, count badges). Circles use `rounded-full` |
 | Motion | `--dur-fast` 120ms, `--dur-base` 200ms, `--dur-slow` 320ms, `--ease-out`, `--ease-spring` (also `MOTION` in `src/lib/motion.ts`) |
 
 The values of both themes are in [dark-mode.md](dark-mode.md).

@@ -18,7 +18,7 @@ interface MonthTabsProps {
   onChange: (month: string) => void
 }
 
-const step = 'group/step grid size-7 max-sm:size-10 cursor-pointer place-items-center rounded-full text-ink-2 transition-[background-color,box-shadow,transform,color] duration-150 hover:bg-surface hover:text-ink hover:shadow-card active:scale-[0.94] disabled:cursor-default disabled:opacity-35 disabled:hover:bg-transparent disabled:hover:shadow-none disabled:active:scale-100 motion-reduce:transition-none'
+const step = 'group/step grid size-7 max-sm:size-10 cursor-pointer place-items-center rounded-pill text-ink-2 transition-[background-color,box-shadow,transform,color] duration-150 hover:bg-surface hover:text-ink hover:shadow-card active:scale-[0.94] disabled:cursor-default disabled:opacity-35 disabled:hover:bg-transparent disabled:hover:shadow-none disabled:active:scale-100 motion-reduce:transition-none'
 
 export default function MonthTabs({ value, onChange }: MonthTabsProps) {
   const now = currentMonth()
@@ -42,7 +42,7 @@ export default function MonthTabs({ value, onChange }: MonthTabsProps) {
 
   return (
     <div className="flex items-center" role="group" aria-label="Month" onKeyDown={onKeyDown}>
-      <div className="month-pill flex h-8 items-center rounded-full bg-tonal p-0.5 max-sm:h-11">
+      <div className="month-pill flex h-8 items-center rounded-pill bg-tonal p-0.5 max-sm:h-11">
         <button type="button" aria-label="Previous month" title="Previous month" className={step} onClick={() => onChange(prevMonth(value))}>
           <ChevronLeft className="size-4 transition-transform duration-150 group-hover/step:-translate-x-0.5 motion-reduce:transition-none" aria-hidden />
         </button>
@@ -50,7 +50,7 @@ export default function MonthTabs({ value, onChange }: MonthTabsProps) {
           value={value}
           max={now}
           onChange={onChange}
-          className="group flex h-7 w-[9.75rem] max-sm:h-10 min-w-0 cursor-pointer items-center justify-center gap-1.5 rounded-full text-sm tracking-tight transition-[background-color,box-shadow,transform] duration-150 hover:bg-surface hover:shadow-card active:scale-[0.98] aria-expanded:bg-surface aria-expanded:shadow-card motion-reduce:transition-none"
+          className="group flex h-7 w-[9.75rem] max-sm:h-10 min-w-0 cursor-pointer items-center justify-center gap-1.5 rounded-pill text-sm tracking-tight transition-[background-color,box-shadow,transform] duration-150 hover:bg-surface hover:shadow-card active:scale-[0.98] aria-expanded:bg-surface aria-expanded:shadow-card motion-reduce:transition-none"
         >
           <SlideText value={format(date, 'MMMM')} order={order} className="font-semibold text-ink" />
           <SlideText value={format(date, 'yyyy')} order={date.getFullYear()} className="tabular text-subtle" />

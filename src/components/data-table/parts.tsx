@@ -25,7 +25,7 @@ export function PanelButton({ label, icon: Icon, badge, width = 280, children }:
       >
         <Icon className="size-4 transition-transform duration-300 ease-[cubic-bezier(0.34,1.4,0.5,1)] group-hover/pb:scale-110 motion-reduce:transition-none" aria-hidden />{label}
         <ChevronDown className={cx('size-3.5 transition-transform duration-200 motion-reduce:transition-none', open ? 'rotate-180' : 'text-subtle')} aria-hidden />
-        {badge !== undefined && badge > 0 && <span key={badge} className="pop-in grid h-[18px] min-w-[18px] place-items-center rounded-full bg-accent px-1 text-xs font-semibold tabular-nums text-on-accent">{badge}</span>}
+        {badge !== undefined && badge > 0 && <span key={badge} className="pop-in grid h-[18px] min-w-[18px] place-items-center rounded-pill bg-accent px-1 text-xs font-semibold tabular-nums text-on-accent">{badge}</span>}
       </button>
       <Popover open={open} onClose={() => setOpen(false)} anchor={button} label={label} width={width}>
         {children(() => setOpen(false))}

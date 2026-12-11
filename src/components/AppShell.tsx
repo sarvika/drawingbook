@@ -505,7 +505,7 @@ function NavLeaf({ item, narrow, active, nested }: NavLeafProps) {
         {count > 0 && (
           <span
             title={item.badge?.label}
-            className={cx(narrow ? 'absolute right-1.5 top-1 size-2 rounded-full bg-warn ring-2 ring-surface' : 'tabular rounded-full bg-warn-soft px-1.5 text-xs font-semibold text-warn')}
+            className={cx(narrow ? 'absolute right-1.5 top-1 size-2 rounded-full bg-warn ring-2 ring-surface' : 'tabular rounded-pill bg-warn-soft px-1.5 text-xs font-semibold text-warn')}
           >
             {!narrow && count}
           </span>
