@@ -1,10 +1,11 @@
-import { useCallback, useEffect, useLayoutEffect, useMemo, useState, type ReactNode } from 'react'
+import { useCallback, useEffect, useMemo, useState, type ReactNode } from 'react'
 import { ChevronDown, Dot, Menu, PanelLeftClose, PanelLeftOpen, Search } from 'lucide-react'
 import { cx, Collapse } from './ui'
 import CommandPalette, { type CommandGroup } from './CommandPalette'
 import ShortcutsDialog, { EVERYWHERE, useGlobalShortcuts, type GoToTarget } from './ShortcutsDialog'
 import { AccountMenu, Brand, BrandMark, RailTip, SearchButton, type AccountItem, type AccountUser, type BrandProps } from './ShellParts'
 import TopNav from './TopNav'
+import FramelessShell, { useShellBackground } from './FramelessShell'
 import { isActiveItem, navPages, type NavItem, type NavSection } from './nav'
 import { isMod, keyLabels, shortcut } from '../lib/keys'
 import { Link } from '../lib/routing'
@@ -17,8 +18,11 @@ import { Link } from '../lib/routing'
  * - `header-full`: the pages in a bar across the whole width, on the top edge.
  * - `header-side`: a bar across the top with the brand, a search field and the account; the pages in a side menu under it.
  * - `header-search`: a bar across the top with the brand, a wide search field and the account; the pages on a row under it.
+ * - `frameless`: no menu and no bar; the brand at the top left, `actions` and the account at the top right. The pages are
+ *   still in the command palette (⌘K). For a page of the app shown without the frame, such as onboarding. Pages outside
+ *   the app, such as sign-in, use FramelessShell.
  */
-export type ShellLayout = 'auto' | 'side' | 'side-docked' | 'header' | 'header-full' | 'header-side' | 'header-search'
+export type ShellLayout = 'auto' | 'side' | 'side-docked' | 'header' | 'header-full' | 'header-side' | 'header-search' | 'frameless'
 
 /**
  * The page background behind the frame. It is set as `data-background` on <html>, so a page can also set it in its HTML
@@ -78,7 +82,7 @@ export interface AppShellProps {
   topNavMaxItems?: number
   /** Where the folded state of the menu and its sections is kept in localStorage. */
   storageKey?: string
-  /** More controls at the right end of the header bar, before the account, such as a theme switch. Header layouts only. */
+  /** More controls at the right end of the header bar, before the account, such as a theme switch. Header and frameless layouts only. */
   actions?: ReactNode
   children: ReactNode
 }
@@ -146,14 +150,7 @@ export default function AppShell({
   const narrow = collapsed && !menuOpen
   useEffect(() => setMenuOpen(false), [path])
   // Before paint, so a page does not show the glow first
-  useLayoutEffect(() => {
-    const root = document.documentElement
-    if (background === 'glow') delete root.dataset.background
-    else root.dataset.background = background
-    return () => {
-      delete root.dataset.background
-    }
-  }, [background])
+  useShellBackground(background)
   useEffect(() => write(`${storageKey}.collapsed`, collapsed), [storageKey, collapsed])
   useEffect(() => write(`${storageKey}.folded`, folded), [storageKey, folded])
 
@@ -220,6 +217,23 @@ export default function AppShell({
 
   const openPalette = () => setPaletteOpen(true)
   const pageKey = path.split('?')[0]
+
+  if (layout === 'frameless') {
+    const corner = (actions || user) && (
+      <>
+        {actions}
+        {user && <AccountMenu user={user} items={accountItems} placement="bar" signOut={signOut} />}
+      </>
+    )
+    return (
+      <>
+        <FramelessShell brand={brand} background={background} width={width} align="top" actions={corner}>
+          {children}
+        </FramelessShell>
+        {overlays}
+      </>
+    )
+  }
 
   if (layout === 'header' || layout === 'header-full' || layout === 'header-search') {
     const full = layout !== 'header'

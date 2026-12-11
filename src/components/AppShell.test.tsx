@@ -328,6 +328,19 @@ describe('AppShell layouts', () => {
     const dialog = await screen.findByRole('dialog', { name: 'Keyboard shortcuts' })
     expect(within(dialog).queryByText('Fold the menu')).not.toBeInTheDocument()
   })
+
+  it('shows the page without a menu or bar in the frameless layout, with the pages still in search', () => {
+    renderShell('/tasks', { layout: 'frameless', actions: <button type="button">Help</button> })
+
+    expect(screen.queryByRole('navigation', { name: 'Main' })).not.toBeInTheDocument()
+    expect(screen.getByRole('link', { name: 'Acme home' })).toBeInTheDocument()
+    expect(screen.getByRole('button', { name: 'Help' })).toBeInTheDocument()
+    expect(screen.getByRole('button', { name: /Ada Lovelace/ })).toBeInTheDocument()
+    expect(screen.getByText('Page content')).toBeInTheDocument()
+
+    fireEvent.keyDown(window, { key: 'k', ctrlKey: true })
+    expect(screen.getByRole('option', { name: 'Tasks' })).toBeInTheDocument()
+  })
 })
 
 describe('AppShell background', () => {

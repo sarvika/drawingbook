@@ -110,6 +110,7 @@ The menu is a white rounded card floating on a tinted background. The page conte
 | `header-full` | A bar across the whole width, on the top edge | In the bar | A few pages, in an app whose pages fill the window edge to edge |
 | `header-side` | A side menu under a full-width bar | In the bar, with a search field in the middle | Many pages, with search as the main way to move around |
 | `header-search` | A row under a full-width bar | In the bar, with a wide search field in the middle | Up to about eight pages, with search as the main way to move around |
+| `frameless` | In the command palette only | The brand at the top left, `actions` and the account at the top right | One page of the app shown without the frame, such as onboarding (see Frameless page) |
 
 | Part | Desktop (from 768px) | Phone |
 |---|---|---|
@@ -136,7 +137,7 @@ The menu is a white rounded card floating on a tinted background. The page conte
 
 - Don't use `header` for more pages than fit beside the brand; use `header-search`, which puts them on a row of their own.
 - Don't hard-code the height of the bar in a page; it differs between layouts.
-- Don't switch layouts from page to page in one app; the frame stays the same while a person moves around.
+- Don't switch layouts from page to page in one app; the frame stays the same while a person moves around. `frameless` is the exception, for a page that takes the whole window for one task.
 
 ## Background
 
@@ -203,6 +204,67 @@ The values are in `SHELL_WIDTHS`. A page that needs one block at another width, 
 - Don't cap text, tables or code blocks at widths of their own inside the page; choose a narrower `width` instead.
 - Don't wrap the page in a container with its own `max-width`.
 - Don't use `narrow` for pages with wide tables.
+
+## Frameless page
+
+A page without the frame: no side menu, header bar or phone bar. The page sits on the same background as the app, with the brand at the top left, a few controls at the top right and an optional row of links at the foot of the window. It is for pages a person sees before signing in or outside the app's pages: sign-in, sign-up, password reset, an invitation, a "page not found" for a signed-out person.
+
+`FramelessShell` draws it on its own. It needs no pages, no path and no person, so it fits routes that render before the app knows who is signed in. `AppShell`'s `layout="frameless"` draws the same page inside the app: the pages stay in the command palette (⌘K), the account menu is at the top right, and the keyboard shortcuts still work.
+
+```tsx
+<FramelessShell brand={brand} actions={<ThemeSwitch />} footer={<><TextAnchor href="/terms">Terms</TextAnchor><TextAnchor href="/privacy">Privacy</TextAnchor></>}>
+  <Heading level={1}>Sign in to Acme</Heading>
+  <Card>
+    <form className="flex flex-col gap-4">
+      <Field label="Email"><Input type="email" autoComplete="email" /></Field>
+      <Field label="Password"><Input type="password" autoComplete="current-password" /></Field>
+      <Button variant="primary" type="submit">Sign in</Button>
+    </form>
+  </Card>
+</FramelessShell>
+```
+
+| Prop | Default | What it sets |
+|---|---|---|
+| `brand` | None | The brand at the top left. Leave it out when the page shows its own logo above the form |
+| `background` | `glow` | The page background, as on `AppShell` (see Background) |
+| `width` | `form` | `form` (at most 400px), `narrow` (960px), `fixed` (1280px) or `fluid`. The values are in `FRAMELESS_WIDTHS` |
+| `align` | `center` | `center` puts the page in the middle of the window; `top` starts it under the brand, for pages that scroll |
+| `actions` | None | Controls at the top right, such as a theme switch or a link to sign up |
+| `footer` | None | A centered row at the foot of the window, in small gray text |
+
+The padding is 16px a side and 32px from the `md` breakpoint, as in the frame. A page taller than the window scrolls from the top, so centering never cuts off its first lines. `layout="frameless"` uses `AppShell`'s `width` and starts the page at the top.
+
+The page is a column of blocks 24px apart, as in the frame, so `Grid`, `Column`, `Stack`, `Card` and `Surface` lay it out the same way. A `Grid` follows the width of its own area, not the window's, so the `width` option decides its columns:
+
+| `width` | `Grid` size | Columns | Example |
+|---|---|---|---|
+| `form` | `sm` | 4 | Two name fields side by side: `span={{ sm: 2 }}` each |
+| `narrow` | `lg` | 12 | The form beside a panel about the product: two `Column`s of `span={6}`, stacked below the grid's `md` size |
+| `fixed`, `fluid` | `lg` | 12 | Wider layouts, as in the frame |
+
+Write the columns in the order they read on a phone: the form first, the panel after it.
+
+`brand`, `actions` and `footer` are all optional. Without them nothing is drawn above or below the page, and the page is all there is: put the brand's mark above the heading (`BrandMark`) and the links under the card. An error page can be `ErrorState` with `page` on its own.
+
+### When to use
+
+- Use `FramelessShell` for sign-in, sign-up, password reset, invitations and other pages outside the app.
+- Use `layout="frameless"` for one page of the app that takes the whole window for one task, such as the first setup after sign-up.
+- Use `width="narrow"` with `align="top"` for longer pages, such as the steps of onboarding or the terms.
+
+### Do
+
+- Keep the page to one task: one card with the form, a heading over it and the links that lead elsewhere under it.
+- Use the same `background` as the app, so signing in does not change the look of the window.
+- Put the links to the terms and the privacy policy in `footer`.
+- Without `brand`, show the brand inside the page, so a person still sees whose sign-in it is.
+
+### Don't
+
+- Don't put the app's navigation on a frameless page; a person who needs it should be in the frame.
+- Don't use `layout="frameless"` for a sign-in page; `AppShell` needs the pages and the person, which a signed-out page does not have.
+- Don't put more than two controls in `actions`.
 
 ## Side menu
 
@@ -375,7 +437,7 @@ The menu button opens the drawer. A tap on the dimmed page, or a change of page,
 | `radius-float` | 16px | The menu card and the header bar |
 | `radius-item` | 10px | Menu rows, the account menu |
 
-Sticky parts of pages offset themselves with `--header-h` (the height of the header above the page) and `--sticky-top`. The shell sets them: 0 beside the menu on desktop, 3.75rem under the phone bar, 4rem under the floating header bar (`--sticky-top` 5rem there), 3.5rem under the full-width bar (4.5rem), and 6.25rem under the bar with a row of pages (7.25rem).
+Sticky parts of pages offset themselves with `--header-h` (the height of the header above the page) and `--sticky-top`. The shell sets them: 0 beside the menu on desktop, 3.75rem under the phone bar, 4rem under the floating header bar (`--sticky-top` 5rem there), 3.5rem under the full-width bar (4.5rem), 6.25rem under the bar with a row of pages (7.25rem), and 0 on a frameless page (1rem).
 
 ## Accessibility
 

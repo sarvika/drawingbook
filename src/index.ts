@@ -24,6 +24,7 @@ export { BoardColumn, SortableItem, SortableList, TileCard, Tiles, type Sortable
 export { AspectRatio, Column, Grid, GRID_BREAKPOINTS, GRID_COLUMNS, resolveOffset, resolveSpan, type ColumnProps, type GridBySize, type GridMode, type GridProps, type GridSize, type GridSpan, type Ratio } from './components/Grid'
 export { Dots, Entry, FollowScroll } from './components/Feed'
 export { AppliedFilters, FilterSummary, FiltersButton, PillRow } from './components/Filters'
+export { default as FramelessShell, FRAMELESS_WIDTHS, type FramelessShellProps, type FramelessWidth } from './components/FramelessShell'
 export { default as FiltersMenu, FilterChips, countFilters, type FilterField } from './components/FiltersMenu'
 export { Markdown, type MarkdownProps } from './components/Markdown'
 export { default as MonthTabs } from './components/MonthTabs'
