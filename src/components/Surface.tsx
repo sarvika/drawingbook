@@ -1,3 +1,4 @@
+import { ResizableSections } from './Resizable'
 import { boxLayout, stackClass, withRules, type StackProps } from './Stack'
 
 /** The fill of a `Surface`. Tinted fills also set the text color that reads on them. */
@@ -20,6 +21,14 @@ export interface SurfaceProps extends StackProps {
   outline?: boolean
   /** Clips the content to the corners. Default true. */
   clip?: boolean
+  /** Puts a handle between each two sections that drags to share the space between them. Draws the rules of `divider`. */
+  resizable?: boolean
+  /** With `resizable`, the starting shares of the sections, in any unit: `[30, 70]` or `[1, 2]`. Default equal. */
+  defaultSizes?: number[]
+  /** With `resizable`, the least size of a section in pixels. Default 64. */
+  minSize?: number
+  /** With `resizable`, called with the shares in percent when a drag ends and on each key press, to keep them. */
+  onResize?: (sizes: number[]) => void
 }
 
 const TONES: Record<SurfaceTone, string> = {
@@ -53,9 +62,9 @@ const RADII: Record<SurfaceRadius, string> = { none: '', chip: 'rounded-chip', i
 /**
  * A box with a fill, a corner and a shadow from the tokens, that lays out its children like a `Stack`, with no gap and
  * its children stretched across it by default, so the sections of a frame fill it. Use it for a frame that holds a part filling its height (a conversation, a feed, a list with a details pane),
- * a menu or a tinted area; `divider` draws rules between its sections. A titled panel with a header and a footer is a `Card`.
+ * a menu or a tinted area; `divider` draws rules between its sections and `resizable` makes them handles that resize them. A titled panel with a header and a footer is a `Card`.
  */
-export function Surface({ tone = 'surface', elevation = 'card', radius = 'float', outline = false, clip = true, direction, gap, align, justify, wrap, divider = false, grow, padding, paddingX, paddingY, width, maxWidth, height, minHeight, scroll, as: Tag = 'div', children, ...rest }: SurfaceProps) {
+export function Surface({ tone = 'surface', elevation = 'card', radius = 'float', outline = false, clip = true, resizable = false, defaultSizes, minSize = 64, onResize, direction, gap, align, justify, wrap, divider = false, grow, padding, paddingX, paddingY, width, maxWidth, height, minHeight, scroll, as: Tag = 'div', children, ...rest }: SurfaceProps) {
   const box = boxLayout({ padding, paddingX, paddingY, width, maxWidth, height, minHeight, scroll })
   const className = [
     stackClass({ direction, gap: gap ?? 0, align: align ?? 'stretch', justify, wrap, grow }),
@@ -66,5 +75,9 @@ export function Surface({ tone = 'surface', elevation = 'card', radius = 'float'
     outline && OUTLINES[tone],
     clip && 'overflow-clip',
   ].filter(Boolean).join(' ')
-  return <Tag {...rest} className={className} style={box.style}>{divider ? withRules(children, Tag, direction === 'row') : children}</Tag>
+  const row = direction === 'row'
+  const content = resizable
+    ? <ResizableSections row={row} defaultSizes={defaultSizes} minSize={minSize} onResize={onResize}>{children}</ResizableSections>
+    : divider ? withRules(children, Tag, row) : children
+  return <Tag {...rest} className={className} style={box.style}>{content}</Tag>
 }

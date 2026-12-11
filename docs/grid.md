@@ -197,6 +197,10 @@ For rules that run from edge to edge of a card, between its sections, use `Card`
 | `radius` | `none`, `chip`, `item`, `control`, `float` | `float` |
 | `outline` | A `line` edge (a tinted one on tinted tones), for a flat surface inside a card | off |
 | `clip` | Clips the content to the corners | on |
+| `resizable` | A handle between each two sections that drags to resize them | off |
+| `defaultSizes` | With `resizable`, the starting shares of the sections, in any unit: `[30, 70]` or `[1, 2]` | equal |
+| `minSize` | With `resizable`, the least size of a section in pixels | `64` |
+| `onResize` | With `resizable`, called with the shares in percent when a drag ends and on each key press | none |
 
 ```tsx
 <Surface direction="row" height="36rem" divider>
@@ -210,6 +214,26 @@ For rules that run from edge to edge of a card, between its sections, use `Card`
 
 A part that fills a frame takes `grow`: `Stack`, `AgentChat` and `FollowScroll` do.
 
+### Resizable sections
+
+With `resizable`, the rules between the sections become handles. Dragging a handle moves the space between the two sections beside it; the others keep their size. A row resizes side to side and a column top to bottom, so a surface inside a section of another resizes the other way.
+
+```tsx
+<Surface direction="row" height="36rem" resizable defaultSizes={[25, 75]}>
+  <Surface as="nav" aria-label="Views" tone="panel" elevation="none" radius="none" padding={2}>…</Surface>
+  <Surface elevation="none" radius="none" resizable defaultSizes={[2, 1]}>
+    <Stack padding={5}>…</Stack>
+    <Stack padding={5}>…</Stack>
+  </Surface>
+</Surface>
+```
+
+- Each section sits in a box that takes its share and fills it, so its own `width` or `height` does not apply. A section that holds more than it shows scrolls with `scroll`.
+- A section does not get smaller than `minSize`.
+- A handle is a `separator` that takes the focus. The arrow keys move it 16px, 80px with Shift; Home and End move it to either end. A double click returns the sections to `defaultSizes`.
+- A grip in the middle of the rule marks it as a handle, so a resizable frame reads apart from one with `divider`. The grip and a bar along the rule turn to the accent while the handle is hovered, focused or dragged. The hit area is 9px wide, around a 1px rule.
+- To keep the sizes between visits, store what `onResize` gives and pass it back as `defaultSizes`.
+
 ### When to use
 
 - Use a surface for a frame of a fixed height and for an area set apart by a tint.
@@ -220,12 +244,14 @@ A part that fills a frame takes `grow`: `Stack`, `AgentChat` and `FollowScroll` 
 
 - Give a frame a `height` and the part that fills it `grow`, so its content scrolls inside it.
 - Use `divider` between the sections of a frame, such as a side list and its pane.
+- Use `resizable` when the content of the sections varies in width or height, such as a list beside a document or an editor above its output.
 - Use the `panel` tone for a side column inside a white frame.
 
 ### Don't
 
 - Don't nest raised surfaces; a surface inside a card is flat (`elevation="none"`) with an `outline`.
 - Don't use a tint as the only sign of a state; add text or an icon.
+- Don't make a column resizable without a `height` or `grow`; a column that grows with its content has no fixed space to share.
 
 ## Why this design
 
