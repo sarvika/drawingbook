@@ -38,6 +38,16 @@ From an area of 860px, the greeting and what needs the person span the full widt
 - A picker on the left with its detail on the right is the usual pattern: the person chooses on the left and reads or acts on the right.
 - A card that needs width to keep its shape goes in the wide column.
 
+Build it with [`Grid`](grid.md): one full-width `Column` for the greeting and what needs the person, then a `Column` with `span={5}` and one with `span={7}`, each holding its cards.
+
+```tsx
+<Grid>
+  <Column><Greeting /><NeedsYou /></Column>
+  <Column span={5}><TeamPicker /><Breakdown /></Column>
+  <Column span={7}><TeamDetail /><Progress /></Column>
+</Grid>
+```
+
 ## One job per part, nothing said twice
 
 Each card has one job, and a figure is shown in one place only.

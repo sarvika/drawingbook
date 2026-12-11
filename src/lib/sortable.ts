@@ -1,5 +1,6 @@
 import { useEffect, useLayoutEffect, useRef, useState, type CSSProperties, type KeyboardEvent, type PointerEvent } from 'react'
 import { announce } from '../components/ui'
+import { useFlip } from './flip'
 
 /** Where an item is or goes: its group and its index there. A target index counts the group without the moving item. */
 export interface SortablePlace {
@@ -129,6 +130,7 @@ export function useSortable({ groups: groupsProp, items, onMove, canMove, orient
   const focusAfter = useRef<string | null>(null)
   const stop = useRef<(() => void) | null>(null)
   const latest = useRef({ groups, onMove, canMove, name, groupName })
+  const flip = useFlip(itemEls)
   useLayoutEffect(() => {
     latest.current = { groups, onMove, canMove, name, groupName }
   })
@@ -157,6 +159,7 @@ export function useSortable({ groups: groupsProp, items, onMove, canMove, orient
   const finish = (commit: boolean) => {
     const d = dragRef.current
     if (!d) return
+    flip.snapshot({ raise: d.id })
     set(null)
     const label = latest.current.name(d.id)
     if (commit && d.to && !samePlace(d.from, d.to)) {
@@ -333,6 +336,7 @@ export function useSortable({ groups: groupsProp, items, onMove, canMove, orient
   const moveTo = (id: string, to: SortablePlace): boolean => {
     const from = findPlace(latest.current.groups, id)
     if (!from || samePlace(from, to) || !allowed(id, from, to)) return false
+    flip.snapshot({ raise: id })
     latest.current.onMove({ id, from, to })
     announce(`Moved ${latest.current.name(id)}. ${where(to, id)}.`)
     focusAfter.current = id

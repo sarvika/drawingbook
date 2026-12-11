@@ -406,3 +406,45 @@ body { background: var(--color-canvas); color: var(--color-ink); font-family: va
 @media (prefers-reduced-motion: no-preference) {
   .entry-in { animation: row-in var(--dur-base) var(--ease-out) backwards; }
 }
+
+/*
+ * Grid (components/Grid.tsx). The outer grid's area is a size container, so the column count follows the width the
+ * grid has, not the screen: 4 columns, 8 from 560px, 12 from 860px. Each Grid and Column sets its values per size as
+ * custom properties (--db-tracks-*, --db-col-*, --db-show-*); the rules below pick the ones of the current size.
+ * A grid inside a column takes that column's span as its column count, so both grids share their column lines.
+ */
+.db-grid-area { container: db-grid / inline-size; min-width: 0; }
+.db-grid {
+  --db-gutter: 16px;
+  --db-n: var(--db-tracks-sm);
+  position: relative; display: grid; gap: var(--db-gutter); align-items: start; min-width: 0;
+  grid-template-columns: repeat(var(--db-n), minmax(0, 1fr));
+}
+.db-grid[data-mode="wide"] { --db-gutter: 32px; }
+.db-grid[data-mode="condensed"] { --db-gutter: 1px; }
+.db-grid[data-align="stretch"] { align-items: stretch; }
+.db-col { display: var(--db-show-sm); flex-direction: column; gap: var(--db-gutter); min-width: 0; grid-column: var(--db-col-sm); }
+@container db-grid (min-width: 560px) {
+  .db-grid { --db-n: var(--db-tracks-md); }
+  .db-col { display: var(--db-show-md); grid-column: var(--db-col-md); }
+}
+@container db-grid (min-width: 860px) {
+  .db-grid { --db-n: var(--db-tracks-lg); }
+  .db-col { display: var(--db-show-lg); grid-column: var(--db-col-lg); }
+}
+
+/* Condensed: tiles share 1px lines. Each child of a column is a tile with 16px padding; the last one fills the column. */
+.db-grid[data-mode="condensed"] { padding: 1px; border-radius: var(--radius-float); background: var(--color-surface); box-shadow: var(--shadow-card); overflow: clip; }
+.db-grid[data-mode="condensed"] > .db-col > * { padding: 16px; background: var(--color-surface); box-shadow: 0 0 0 1px var(--color-line); }
+.db-grid[data-mode="condensed"] > .db-col > :last-child { flex: 1; }
+
+/* showColumns: the columns as tinted bands over the content */
+.db-grid[data-show-columns]::after {
+  --db-w: calc((100% - (var(--db-n) - 1) * var(--db-gutter)) / var(--db-n));
+  content: ""; position: absolute; inset: 0; z-index: 1; pointer-events: none;
+  background: repeating-linear-gradient(to right, color-mix(in oklab, var(--color-accent) 10%, transparent) 0 var(--db-w), transparent var(--db-w) calc(var(--db-w) + var(--db-gutter)));
+}
+
+/* AspectRatio: the child fills the box */
+.db-ratio { position: relative; width: 100%; overflow: hidden; }
+.db-ratio > * { position: absolute; inset: 0; width: 100%; height: 100%; }

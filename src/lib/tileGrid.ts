@@ -1,5 +1,6 @@
 import { useEffect, useLayoutEffect, useRef, useState, type CSSProperties, type KeyboardEvent, type PointerEvent } from 'react'
 import { announce } from '../components/ui'
+import { useFlip } from './flip'
 import { DRAG_THRESHOLD } from './sortable'
 
 /** A tile of a grid layout, in grid cells: column `x` and row `y` from 0, `w` columns wide and `h` rows tall. */
@@ -111,12 +112,16 @@ export function useTileGrid({ tiles, columns, rowHeight, gap = 16, onChange, nam
   const tileEls = useRef(new Map<string, HTMLElement>())
   const stop = useRef<(() => void) | null>(null)
   const latest = useRef({ tiles, columns, onChange, name })
+  const flip = useFlip(tileEls)
   useLayoutEffect(() => {
     latest.current = { tiles, columns, onChange, name }
   })
   useEffect(() => () => stop.current?.(), [])
 
   const set = (d: TileDrag | null) => {
+    // The other tiles slide when the layout on screen changes; a tile following the pointer does not.
+    const before = dragRef.current?.layout ?? latest.current.tiles
+    if (d && !sameLayout(d.layout, before)) flip.snapshot({ skip: d.mode === 'pointer' ? d.id : null, raise: d.id })
     dragRef.current = d
     setDrag(d)
   }
@@ -134,6 +139,7 @@ export function useTileGrid({ tiles, columns, rowHeight, gap = 16, onChange, nam
   const finish = (save: boolean) => {
     const d = dragRef.current
     if (!d) return
+    flip.snapshot({ raise: d.id })
     set(null)
     if (save && commit(d.layout, d.id, d.kind)) return
     if (!save || d.mode === 'keyboard') announce(`${latest.current.name(d.id)} put back.`)
@@ -263,7 +269,9 @@ export function useTileGrid({ tiles, columns, rowHeight, gap = 16, onChange, nam
     e.preventDefault()
     e.stopPropagation()
     const intent = fitTile({ ...tile, w: tile.w + change[0]!, h: tile.h + change[1]! }, latest.current.columns)
-    if (intent.w !== tile.w || intent.h !== tile.h) commit(layoutWith(intent), id, 'resize')
+    if (intent.w === tile.w && intent.h === tile.h) return
+    flip.snapshot()
+    commit(layoutWith(intent), id, 'resize')
   }
 
   const shown = drag?.layout ?? tiles

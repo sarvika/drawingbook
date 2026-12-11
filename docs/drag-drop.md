@@ -131,7 +131,7 @@ const grid = useTileGrid({ tiles, columns: 4, rowHeight: 120, onChange: setTiles
 | Dragging | Follows the pointer, `shadow-raised`, above the others (`data-dragging`) | Cursor `grabbing` on the whole page | Drop line, or the dashed group edge, or the tile placeholder |
 | Over a refused place | Follows the pointer | | No drop line |
 | Picked up from the keyboard | Stays in place with a 2px accent outline (`data-lifted`) | Keeps the focus | Drop line at the target |
-| Dropped | In its new place | Keeps or regains the focus | Line and outline gone |
+| Dropped | Slides into its new place | Keeps or regains the focus | Line and outline gone |
 
 ## Pointer
 
@@ -157,8 +157,12 @@ In a horizontal list, ← → move along the list and ↑ ↓ between groups. Wh
 ## Motion
 
 - The dragged item follows the pointer with no delay or easing.
-- Other items and tiles do not slide out of the way; the line or the placeholder shows the result instead. When the item is dropped, the list takes its new order at once.
-- No movement depends on `prefers-reduced-motion`, since nothing animates on its own.
+- Items in a list or board do not slide out of the way during a drag; the line shows the result instead.
+- On a drop, the item slides from where it was released into its new place, and the items it passed slide to theirs (200 ms, ease-out). It stays above the others while it slides. A put-back item slides back to where it started.
+- A keyboard drop and a move from the menu (`moveTo`) slide the same way, from the old place to the new one.
+- In a tile grid, the other tiles slide to make room while a tile is dragged, resized or moved from the keyboard, and slide back when it is put back.
+- The movement uses `transform` only (`useFlip` in `src/lib/flip.ts`): the hooks record where each element is before the change and animate it from there after the render. An element already sliding starts again from where it is on screen.
+- Under `prefers-reduced-motion`, everything takes its new place at once.
 
 ## Accessibility
 
@@ -177,7 +181,7 @@ In a horizontal list, ← → move along the list and ↑ ↓ between groups. Wh
 ## Known gaps
 
 - `DataTable` column reorder (`reorderable`) still uses the browser's drag events, which do not work by touch; its Columns menu is the keyboard and touch way to reorder columns.
-- Items do not slide aside during a drag, and dropped items do not animate into place ([motion-loading.md](motion-loading.md)).
+- Items in a list or board do not slide aside during a drag.
 - Lists that wrap onto several lines, nested lists (trees) and dragging several selected items at once are not supported.
 
 ## Why this design
@@ -186,6 +190,7 @@ In a horizontal list, ← → move along the list and ↑ ↓ between groups. Wh
 - **A handle, not the whole item.** A handle leaves clicks, text selection and touch scrolling on the item alone, and gives the keyboard a single button to focus. Notion and GitHub Projects put a grip on the item's leading edge.
 - **A drop line, not sliding items.** A line shows the result without moving everything else under the pointer, which keeps the target still while the person aims. It is the same line `DataTable` shows for column reorder.
 - **Pick up, move, drop from the keyboard.** This is the keyboard model of react-beautiful-dnd and dnd-kit: it reuses keys people know, and the announcements say where the item is in words. The menu of moves covers people who cannot or do not want to drag, as Atlassian's guidelines recommend.
+- **Slide on the drop, not during the drag.** Once the drop is made, the slide shows where the item went and what moved because of it, so the person does not have to find it again. Tiles slide during the drag because the placeholder already moves them.
 - **Tiles rise to close gaps.** A layout with no gaps has one correct result for every move, so the placeholder always matches what the drop gives, and a saved layout looks the same at every width of the grid.
 
 ## Sources
