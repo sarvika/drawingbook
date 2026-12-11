@@ -45,7 +45,7 @@ root.render(
 
 | Topic | Parts | Page |
 |---|---|---|
-| Foundations | Color, type, corner and shadow tokens and how to use them | [foundations.md](foundations.md) |
+| Foundations | Color, type, corner and shadow tokens and how to use them; `Text`, `Heading`; icons | [foundations.md](foundations.md) |
 | App shell | `AppShell`, `TopNav`, `CommandPalette`, `AccountMenu`, `Brand`, `ShortcutsDialog` | [app-shell.md](app-shell.md) |
 | Buttons and links | `Button`, `IconButton`, `ButtonLink`, `ButtonAnchor`, `MenuButton`, `TextLink`, `TextAnchor`, `ArrowLink` | [buttons.md](buttons.md) |
 | Containers | `Card`, `PageHeader`, `SectionHeading`, `Breadcrumbs`, `Collapse`, `Modal`, `SidePanel` | [containers.md](containers.md) |

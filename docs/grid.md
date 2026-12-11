@@ -123,7 +123,7 @@ A row centers its children by default, so a small and a medium button, an icon a
     <Stack direction="row" justify="between">
       <Stack direction="row">
         <Package className="size-4 text-subtle" aria-hidden />
-        <h2 className="text-base font-semibold">Order 1042</h2>
+        <Heading level={2}>Order 1042</Heading>
         <Badge tone="green" icon={Check}>Paid</Badge>
       </Stack>
       <IconButton label="Delete order"><Trash2 className="size-4" /></IconButton>
