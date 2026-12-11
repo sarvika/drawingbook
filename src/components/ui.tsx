@@ -873,7 +873,8 @@ export function Field({ label, hint, error, optional, children, className }: Fie
 }
 
 /**
- * White raised panel. With `title` it gets a header row; `actions` sit on its right.
+ * White raised panel. With `title` it gets a header row; `actions` sit on its right. `divided` makes each child of the
+ * body a section, with rules between them that run from edge to edge.
  * Loading: `loading` is the first load (nothing to show yet): after 300ms the body becomes `skeleton` (gray blocks that
  * match the final layout, kept at least 400ms), before that it stays empty. `fetching` is a refresh with data on show:
  * after 1s a thin line runs along the top, the data stays. `error` replaces the body with the message and a retry.
@@ -886,6 +887,8 @@ interface CardProps {
   className?: string
   bodyClassName?: string
   flush?: boolean
+  /** Each child of the body is a section of its own, with the body's padding, and a `line` rule runs edge to edge between sections. */
+  divided?: boolean
   icon?: LucideIcon
   loading?: boolean
   skeleton?: ReactNode
@@ -894,7 +897,7 @@ interface CardProps {
   onRetry?: () => void
 }
 
-export function Card({ title, note, actions, children, className, bodyClassName = 'p-5', flush, icon: Icon, loading = false, skeleton, fetching = false, error, onRetry }: CardProps) {
+export function Card({ title, note, actions, children, className, bodyClassName = 'p-5', flush, divided = false, icon: Icon, loading = false, skeleton, fetching = false, error, onRetry }: CardProps) {
   const skeletonOn = useSpinnerGate(loading, MOTION.skeletonDelay, MOTION.skeletonMin)
   const lineOn = useSpinnerGate(fetching && !loading, 1000, 0)
   const body = error ? (
@@ -917,7 +920,13 @@ export function Card({ title, note, actions, children, className, bodyClassName 
           {actions && <div className="flex flex-wrap items-center gap-2">{actions}</div>}
         </div>
       )}
-      <div className={flush && !error && !loading ? '' : bodyClassName}>{body}</div>
+      {divided && !error && !loading ? (
+        <div className="divide-y divide-line">
+          {Children.toArray(children).map((section, i) => <div key={isValidElement(section) && section.key != null ? section.key : i} className={flush ? undefined : bodyClassName}>{section}</div>)}
+        </div>
+      ) : (
+        <div className={flush && !error && !loading ? '' : bodyClassName}>{body}</div>
+      )}
     </section>
   )
 }

@@ -10,12 +10,23 @@ A white, raised panel on the tinted page background. No border line: a faint edg
 |---|---|
 | Header | Optional (`title`, `note`, `icon`, `actions`). Icon, title (14px semibold), note (12px `subtle`) and actions on the right. No divider line. Padding 20px sides, 16px top |
 | Body | 20px padding (`bodyClassName` changes it). `flush` removes it, for tables that run edge to edge |
+| Sections | `divided` makes each child of the body a section with the body's padding, and a `line` rule runs edge to edge between sections. With `flush` the sections have no padding |
 | Table inside a card | The table's own header row (a `panel` band) separates it from the card header; see [tables.md](tables.md) |
 | Clickable card | One real link covers the card (class `lift`). Buttons inside stay separately clickable |
 
 ```tsx
 <Card title="Invoices" note="November 2026" actions={<Button size="sm" variant="primary">New invoice</Button>} flush>
   <DataTable label="Invoices" columns={columns} rows={invoices} rowId={(r) => r.id} />
+</Card>
+```
+
+A card with sections, such as a record's summary, its items and its totals:
+
+```tsx
+<Card title="Order 1042" divided>
+  <FieldList items={[{ label: 'Customer', value: 'Northwind' }, { label: 'Placed', value: 'March 3' }]} />
+  <BarList items={items} total={12} />
+  <Stack direction="row" justify="between"><span>Total</span><span>$1,240.00</span></Stack>
 </Card>
 ```
 
@@ -41,12 +52,14 @@ The card is marked `aria-busy` while loading.
 
 - Give the card a `title`, and put the actions that work on its content in `actions`.
 - Use `flush` for a table that runs edge to edge.
+- Use `divided` when the body has parts of different kinds, such as facts, a list and totals, and lay out each part with a [Stack](grid.md#stack).
 - Use `loading` with a `skeleton` shaped like the content on the first load, and `fetching` for a refresh.
 - Pass `error` with `onRetry`, so a failed load can be tried again in place.
 
 ### Don't
 
 - Don't add a border line around a card; the shadow is its edge.
+- Don't draw section rules by hand with borders or `hr`; use `divided`, so the rules run edge to edge in the `line` color.
 - Don't wrap a card that holds buttons in a link. A clickable card has one link, and its buttons stay separate.
 - Don't dim the data or bring back the skeleton on a refresh; `fetching` keeps the data on screen.
 - Don't use `overflow-hidden` on a hand-built panel that holds sticky headings; use `overflow-clip`.

@@ -609,6 +609,14 @@ describe('Field', () => {
 })
 
 describe('Card', () => {
+  it('splits a divided body into padded sections with rules between them', () => {
+    const { container } = render(<Card divided><p>One</p><p>Two</p></Card>)
+    const sections = container.querySelector('.divide-y')!.children
+    expect(sections).toHaveLength(2)
+    expect(sections[0]!.className).toBe('p-5')
+    expect(sections[1]!.textContent).toBe('Two')
+  })
+
   it('shows its title, actions and body', () => {
     render(
       <Card title="Revenue" note="This month" actions={<button type="button">Export</button>}>

@@ -52,7 +52,7 @@ root.render(
 | Numbers | `Figure`, `Stat`, `StatCells`, `SummaryBar`, `Progress`, `ProgressNote`, the format helpers | [numbers.md](numbers.md) |
 | Controls | `Segmented`, `Tabs`, `MonthTabs`, `DateInput`, `DateRangeControl`, `DateRangeField`, `Select`, `MultiSelect`, `SearchInput`, `SortGroup`, `FiltersMenu`, `Popover`, form fields | [controls.md](controls.md) |
 | Stepper | `Stepper`, `Step` | [stepper.md](stepper.md) |
-| Grid | `Grid`, `Column`, `AspectRatio`; columns, gutters and nesting | [grid.md](grid.md) |
+| Grid | `Grid`, `Column`, `Stack`, `AspectRatio`; columns, gutters, nesting, and rows and columns inside a part | [grid.md](grid.md) |
 | Page layout | Where each control sits; a list with a details pane | [page-layout.md](page-layout.md) |
 | Status | `Badge`, `Chip`, `Notice`, `ErrorText`, `toast`, `announce` | [status.md](status.md) |
 | People | `Avatar`, `AvatarStack`, `Person`, `PersonTag`, `PersonList` | [people.md](people.md) |
