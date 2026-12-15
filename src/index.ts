@@ -3,7 +3,7 @@
 // @sarvika/drawingbook/rich-text and the AG-UI adapter in @sarvika/drawingbook/ag-ui.
 
 export * from './components/ui'
-export { default as AppShell, SHELL_WIDTHS, type AppShellProps, type ShellBackground, type ShellLayout, type ShellWidth } from './components/AppShell'
+export { default as AppShell, SHELL_WIDTHS, type AppShellProps, type CustomShellBackground, type ShellBackground, type ShellBackgroundPreset, type ShellLayout, type ShellWidth } from './components/AppShell'
 export { default as Breadcrumbs, type Crumb } from './components/Breadcrumbs'
 export { default as CommandPalette, useCommandSearch, type CommandGroup, type CommandItem, type CommandPaletteProps, type CommandSearch, type CommandSearchOptions } from './components/CommandPalette'
 export { ChipGroup, OptionGroup, type ChipGroupItem, type OptionGroupAnswer, type OptionGroupItem } from './components/Choices'

@@ -22,16 +22,35 @@ const widthClass: Record<FramelessWidth, string> = {
   fluid: '',
 }
 
-/** Sets the page background as `data-background` on <html> before paint, and removes it on unmount. See ShellBackground. */
+const CUSTOM_PROPERTIES = ['--shell-bg-image', '--shell-bg-image-dark', '--shell-bg-size', '--shell-bg-position', '--shell-bg-repeat'] as const
+
+/**
+ * Sets the page background as `data-background` on <html> before paint, and removes it on unmount. A custom background
+ * also sets its values as `--shell-bg-*` properties on <html>. See ShellBackground.
+ */
 export function useShellBackground(background: ShellBackground) {
+  const custom = typeof background === 'string' ? null : background
+  const preset = typeof background === 'string' ? background : 'custom'
+  const image = custom?.image
+  const darkImage = custom?.darkImage
+  const size = custom?.size
+  const position = custom?.position
+  const repeat = custom?.repeat
   useLayoutEffect(() => {
     const root = document.documentElement
-    if (background === 'glow') delete root.dataset.background
-    else root.dataset.background = background
+    if (preset === 'glow') delete root.dataset.background
+    else root.dataset.background = preset
+    const values = [image, darkImage, size, position, repeat]
+    CUSTOM_PROPERTIES.forEach((name, i) => {
+      const value = values[i]
+      if (value) root.style.setProperty(name, value)
+      else root.style.removeProperty(name)
+    })
     return () => {
       delete root.dataset.background
+      CUSTOM_PROPERTIES.forEach((name) => root.style.removeProperty(name))
     }
-  }, [background])
+  }, [preset, image, darkImage, size, position, repeat])
 }
 
 export interface FramelessShellProps {

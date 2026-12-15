@@ -32,8 +32,29 @@ export type ShellLayout = 'auto' | 'side' | 'side-docked' | 'header' | 'header-f
  * - `wash`: one even band across the top, fading out by 520px.
  * - `dots`: a dot grid that fades out down the page.
  * - `grid`: a line grid that fades out down the page.
+ * - A CustomShellBackground: an image or gradient of the app's own.
  */
-export type ShellBackground = 'glow' | 'plain' | 'wash' | 'dots' | 'grid'
+export type ShellBackground = ShellBackgroundPreset | CustomShellBackground
+
+/** The built-in page backgrounds. See ShellBackground. */
+export type ShellBackgroundPreset = 'glow' | 'plain' | 'wash' | 'dots' | 'grid'
+
+/**
+ * A page background of the app's own: an image, a gradient or several layers. It is drawn on the canvas, fixed to the
+ * window, and set as `data-background="custom"` on <html> with the values in `--shell-bg-*` properties.
+ */
+export interface CustomShellBackground {
+  /** A CSS `background-image` value: `url(…)`, a gradient, or several layers separated by commas. */
+  image: string
+  /** The `background-image` in the dark theme. Default `image`. */
+  darkImage?: string
+  /** The CSS `background-size`. Default `cover`. */
+  size?: string
+  /** The CSS `background-position`. Default `center`. */
+  position?: string
+  /** The CSS `background-repeat`. Default `no-repeat`. */
+  repeat?: string
+}
 
 /**
  * How wide the page is, inside the frame:

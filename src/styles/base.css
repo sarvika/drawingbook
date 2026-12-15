@@ -120,6 +120,7 @@
  * - wash: one even band across the top, from the purple to the blue, fading out by 520px.
  * - dots: a 20px dot grid that fades out down the page.
  * - grid: a 32px line grid that fades out down the page.
+ * - custom: the app's own image or gradient, from the --shell-bg-* properties on <html>.
  */
 :root body {
   background-image:
@@ -147,6 +148,14 @@
   background-size: auto, 32px 32px, 32px 32px;
   background-repeat: no-repeat, repeat, repeat;
 }
+
+:root[data-background="custom"] body {
+  background-image: var(--shell-bg-image, none);
+  background-size: var(--shell-bg-size, cover);
+  background-position: var(--shell-bg-position, center);
+  background-repeat: var(--shell-bg-repeat, no-repeat);
+}
+:root[data-theme="dark"][data-background="custom"] body { background-image: var(--shell-bg-image-dark, var(--shell-bg-image, none)); }
 
 html, body, #root { height: 100%; }
 body { background: var(--color-canvas); color: var(--color-ink); font-family: var(--font-sans); font-size: 14px; line-height: 1.45; -webkit-font-smoothing: antialiased; }
