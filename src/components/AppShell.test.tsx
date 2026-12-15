@@ -358,4 +358,18 @@ describe('AppShell background', () => {
     unmount()
     expect(pageBackground()).toBeUndefined()
   })
+
+  it('sets a custom background as properties on the page and removes them when the shell goes', () => {
+    const root = document.documentElement
+    const { unmount } = renderShell('/', { background: { image: 'url(/bg.jpg)', darkImage: 'url(/bg-dark.jpg)', position: 'top' } })
+    expect(pageBackground()).toBe('custom')
+    expect(root.style.getPropertyValue('--shell-bg-image')).toBe('url(/bg.jpg)')
+    expect(root.style.getPropertyValue('--shell-bg-image-dark')).toBe('url(/bg-dark.jpg)')
+    expect(root.style.getPropertyValue('--shell-bg-position')).toBe('top')
+    expect(root.style.getPropertyValue('--shell-bg-size')).toBe('')
+
+    unmount()
+    expect(pageBackground()).toBeUndefined()
+    expect(root.style.getPropertyValue('--shell-bg-image')).toBe('')
+  })
 })

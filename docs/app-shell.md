@@ -141,7 +141,7 @@ The menu is a white rounded card floating on a tinted background. The page conte
 
 ## Background
 
-`AppShell`'s `background` chooses what is drawn on the canvas behind the frame. Each option is fixed to the window, so it stays while the page scrolls, and is faint enough that gray text on it keeps its contrast in both themes.
+`AppShell`'s `background` chooses what is drawn on the canvas behind the frame: one of the built-in options, or an image or gradient of the app's own. Each built-in option is fixed to the window, so it stays while the page scrolls, and is faint enough that gray text on it keeps its contrast in both themes.
 
 | `background` | What it draws | Use it for |
 |---|---|---|
@@ -150,11 +150,49 @@ The menu is a white rounded card floating on a tinted background. The page conte
 | `wash` | One even band across the top, from purple to blue, gone by 520px | A calmer version of the glow, with no bright spot |
 | `dots` | A 20px dot grid in `line-strong`, fading into the canvas down the page | Editors, boards and other canvas-like pages |
 | `grid` | A 32px line grid in `line-strong` at 50%, fading into the canvas down the page | The same, where a ruled look fits better |
+| `{ image, … }` | The app's own image or gradient (see Custom background) | An app with a brand image or pattern of its own |
 
 The glow colors are `--glow-a` and `--glow-b` (see Themes). The option is set as `data-background` on `<html>` (no attribute for `glow`) and removed when the shell unmounts. A page that sets the attribute in its HTML has the background from the first paint:
 
 ```html
 <html lang="en" data-background="dots">
+```
+
+### Custom background
+
+Pass an object instead of a name to draw an image or gradient of the app's own. It is drawn on the canvas, fixed to the window, behind the frame:
+
+```tsx
+<AppShell
+  background={{
+    image: 'url(/images/backdrop.jpg)',
+    darkImage: 'url(/images/backdrop-dark.jpg)',
+    position: 'top',
+  }}
+  {...props}
+>
+  {page}
+</AppShell>
+```
+
+| Field | Default | What it sets |
+|---|---|---|
+| `image` | | The CSS `background-image`: `url(…)`, a gradient, or several layers separated by commas |
+| `darkImage` | `image` | The `background-image` in the dark theme |
+| `size` | `cover` | The CSS `background-size` |
+| `position` | `center` | The CSS `background-position` |
+| `repeat` | `no-repeat` | The CSS `background-repeat` |
+
+The shell sets `data-background="custom"` on `<html>` and the values as `--shell-bg-image`, `--shell-bg-image-dark`, `--shell-bg-size`, `--shell-bg-position` and `--shell-bg-repeat`, and removes them when it unmounts. A page can set the same in its HTML to have the background from the first paint:
+
+```html
+<html lang="en" data-background="custom" style="--shell-bg-image: url(/images/backdrop.jpg)">
+```
+
+The menus, bars and cards stay opaque, so the image shows only in the space around them. Gray text that sits on the background, such as a page title or a scope row, still has to read on it. To soften a busy image, put a layer of the canvas color over it:
+
+```tsx
+background={{ image: 'linear-gradient(rgb(241 241 242 / 0.7), rgb(241 241 242 / 0.7)), url(/images/backdrop.jpg)' }}
 ```
 
 ### When to use
@@ -166,12 +204,13 @@ The glow colors are `--glow-a` and `--glow-b` (see Themes). The option is set as
 ### Do
 
 - Set `data-background` in the page's HTML as well when the option is not `glow`, so the first paint has it.
-- Change the glow through `--glow-a` and `--glow-b` rather than drawing a background of your own.
-- Check gray text on the background in both themes after changing the glow colors.
+- Change the glow through `--glow-a` and `--glow-b` when only its colors need to change.
+- Check gray text on the background in both themes after changing the glow colors or setting a custom background.
+- Give a custom background a `darkImage` when the image is light, so the dark theme does not show a bright window.
 
 ### Don't
 
-- Don't put an image or a strong gradient behind the frame; the background stays faint so the cards and their text win.
+- Don't use a high-contrast image or a strong gradient as a custom background; keep it faint, or soften it, so the cards and their text win.
 - Don't set a different background on each page; the option belongs to the shell and applies to the whole app.
 - Don't use `dots` or `grid` on list and table pages, where the pattern competes with the rows.
 
