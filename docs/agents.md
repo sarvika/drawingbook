@@ -119,7 +119,7 @@ The default catalog has 21 tools, in five groups.
 | Tool | Draws | Result |
 |---|---|---|
 | `ask_options` | `OptionGroup`: two to six answers | `{"values": [...], "note": "..."}` |
-| `ask_form` | `Field`s with `Input`, `Textarea`, `Select` and `DateInput` | `{"values": {"<name>": value}}` |
+| `ask_form` | `Field`s with `Input`, `Textarea`, `Select`, `DateInput` and `TimeInput` | `{"values": {"<name>": value}}` |
 | `confirm_action` | `ConfirmInline` | `{"confirmed": true}` or `{"confirmed": false}` |
 
 - **While arguments arrive,** they are read as far as they go (`parsePartialJson`), so a table gains rows and a list gains items as the model writes them. A tool that asks shows a placeholder until its arguments are complete.

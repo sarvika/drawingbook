@@ -1,6 +1,6 @@
 import { useEffect, useRef, useState, type KeyboardEvent } from 'react'
 import { addDays, addMonths, addYears, differenceInCalendarDays, eachDayOfInterval, endOfMonth, endOfWeek, format, getISODay, isWeekend, parseISO, startOfMonth, startOfWeek } from 'date-fns'
-import { CalendarDays, ChevronDown, ChevronLeft, ChevronRight } from 'lucide-react'
+import { CalendarClock, CalendarDays, ChevronDown, ChevronLeft, ChevronRight } from 'lucide-react'
 import { PRESETS, PRESET_KEYS, PRESET_OPTIONS, type DateRange, type Preset, type PresetKey } from '../lib/dateRange'
 import { isoDate, today } from '../lib/format'
 import { useMediaQuery } from '../lib/useMediaQuery'
@@ -8,6 +8,8 @@ import { PillRow } from './Filters'
 import Popover from './Popover'
 import { Button, cx } from './ui'
 import { MonthGridView, WEEKDAYS, dateTrigger, weekdayRow } from './DatePicker'
+import { TimeGrids, TimeParts, useHourCycle } from './TimeParts'
+import { formatDuration, formatTime, type HourCycle } from '../lib/time'
 
 interface Options {
   /** The preset used until the person chooses one. */
@@ -170,6 +172,79 @@ export function DateRangeField({ from, to, onChange, min, max, endOptional, star
   )
 }
 
+/** A moment as shown in a range: "Thu 1 Jan, 3:00 AM". */
+const momentText = (at: string, cycle: HourCycle) => `${format(parseISO(at), 'EEE d MMM')}, ${formatTime(at.slice(11), cycle)}`
+
+interface DateTimeRangeFieldProps {
+  /** Start, yyyy-MM-ddTHH:mm (with :ss when `seconds`), or ''. */
+  from: string
+  /** End, after the start, or ''. */
+  to: string
+  onChange: (from: string, to: string) => void
+  /** Earliest day, yyyy-MM-dd. */
+  min?: string
+  /** Latest day, yyyy-MM-dd. */
+  max?: string
+  /** Minutes between the minute marks (default 5). Any minute can be typed. */
+  step?: number
+  seconds?: boolean
+  /** 24-hour or 12-hour time; by default the `HourCycleProvider`'s, or 24. */
+  hourCycle?: HourCycle
+  placeholder?: string
+  disabled?: boolean
+  className?: string
+  'aria-label'?: string
+}
+
+/**
+ * A start and an end moment, each a day and a time, as one field, such as 1 Jan 3:00 AM to 4 Jan 12:00 PM. It opens the
+ * range calendar with a time on Start and on End: the days are picked on the months, each time typed in its card or
+ * picked on the hour and minute grids under the months, for the side that is chosen. The end must be after the start.
+ * Nothing changes until Apply.
+ */
+export function DateTimeRangeField({ from, to, onChange, min, max, step = 5, seconds = false, hourCycle, placeholder = 'Pick a start and an end', disabled, className, 'aria-label': ariaLabel }: DateTimeRangeFieldProps) {
+  const cycle = useHourCycle(hourCycle)
+  const [open, setOpen] = useState(false)
+  const button = useRef<HTMLButtonElement>(null)
+  const text = from && to ? `${momentText(from, cycle)} – ${momentText(to, cycle)}` : from ? `From ${momentText(from, cycle)}` : null
+  const length = from && to ? formatDuration(secondsBetween(from, to)) : null
+  const close = () => { setOpen(false); button.current?.focus() }
+  return (
+    <>
+      <button
+        ref={button}
+        type="button"
+        disabled={disabled}
+        aria-haspopup="dialog"
+        aria-expanded={open}
+        aria-label={ariaLabel ? `${ariaLabel}: ${text ?? placeholder}` : undefined}
+        onClick={() => setOpen(!open)}
+        className={cx(dateTrigger, /(^|\s)w-/.test(className || '') ? '' : 'w-full', open && 'border-accent ring-3 ring-accent/15', className)}
+      >
+        <CalendarClock className="size-4 flex-none text-subtle" aria-hidden />
+        <span className={cx('min-w-0 flex-1 truncate text-sm font-normal tabular', text ? 'text-ink' : 'text-subtle')}>{text ?? placeholder}</span>
+        {length && <span className="flex-none text-xs text-subtle">{length}</span>}
+      </button>
+      <Popover open={open} onClose={() => setOpen(false)} anchor={button} label="Choose a start and an end" width={624} padded={false}>
+        {open && (
+          <RangeCalendar
+            from={from.slice(0, 10)}
+            to={to.slice(0, 10)}
+            min={min}
+            max={max}
+            time={{ hourCycle: cycle, seconds, step, from: from.slice(11), to: to.slice(11) }}
+            onApply={(f, t, _preset, times) => {
+              if (times) onChange(`${f}T${times[0]}`, `${t}T${times[1]}`)
+              close()
+            }}
+            onCancel={close}
+          />
+        )}
+      </Popover>
+    </>
+  )
+}
+
 interface RangeCalendarProps {
   /** yyyy-MM-dd, or '' for none. */
   from: string
@@ -182,9 +257,25 @@ interface RangeCalendarProps {
   max?: string
   endOptional?: boolean
   startLocked?: boolean
-  onApply: (from: string, to: string, preset: string | null) => void
+  /** Adds a time to the start and the end day: parts in Start and End, and the hour and minute grids under the months. */
+  time?: RangeTime
+  /** `times` is the start and end time when `time` is set. */
+  onApply: (from: string, to: string, preset: string | null, times?: readonly [string, string]) => void
   onCancel: () => void
 }
+
+interface RangeTime {
+  hourCycle: HourCycle
+  seconds: boolean
+  /** Minutes between the minute marks. */
+  step: number
+  /** The start and end times the calendar opens with, HH:mm (HH:mm:ss with `seconds`), or ''. */
+  from: string
+  to: string
+}
+
+/** Seconds from one yyyy-MM-ddTHH:mm moment to another. */
+const secondsBetween = (a: string, b: string) => Math.round((parseISO(b).getTime() - parseISO(a).getTime()) / 1000)
 
 interface Draft {
   preset: string | null
@@ -236,7 +327,13 @@ function placePanel([left, right]: Panels, i: number, month: string): Panels {
  * A month's name opens a year of months to jump to; the chosen month takes the place of the one clicked. Escape there
  * goes back to the days.
  */
-function RangeCalendar({ from, to, presets, preset = null, min, max, endOptional, startLocked, onApply, onCancel }: RangeCalendarProps) {
+function RangeCalendar({ from, to, presets, preset = null, min, max, endOptional, startLocked, time, onApply, onCancel }: RangeCalendarProps) {
+  // The start and end times, kept apart from the days so a new day keeps its time
+  const [times, setTimes] = useState<[string, string]>(() => [
+    time?.from || (time?.seconds ? '00:00:00' : '00:00'),
+    time?.to || (time?.seconds ? '23:59:59' : '23:59'),
+  ])
+  const setTime = (s: Side, v: string) => v && setTimes((t) => (s === 'from' ? [v, t[1]] : [t[0], v]))
   const two = useMediaQuery('(min-width: 640px)')
   const [draft, setDraft] = useState<Draft>({ preset, from: from || null, to: to || null })
   const [hover, setHover] = useState<string | null>(null)
@@ -333,7 +430,10 @@ function RangeCalendar({ from, to, presets, preset = null, min, max, endOptional
   const start = side === 'from' && preview && (!draft.to || preview <= draft.to) ? preview : draft.from
   const end = side === 'to' && start && preview && preview >= start ? preview : draft.to
   const days = draft.from && draft.to ? differenceInCalendarDays(parseISO(draft.to), parseISO(draft.from)) + 1 : null
-  const canApply = !!draft.from && (draft.to !== null || !!endOptional)
+  const startAt = draft.from && time ? `${draft.from}T${times[0]}` : null
+  const endAt = draft.to && time ? `${draft.to}T${times[1]}` : null
+  const span = startAt && endAt ? secondsBetween(startAt, endAt) : null
+  const canApply = !!draft.from && (draft.to !== null || !!endOptional) && (span === null || span > 0)
   // The day reached with Tab: the cursor, or the first day shown when the arrows turned the months away from it
   const tabDay = shown(cursor) ? cursor : months[0]
 
@@ -354,6 +454,33 @@ function RangeCalendar({ from, to, presets, preset = null, min, max, endOptional
         {(['from', 'to'] as const).map((s) => {
           const locked = s === 'from' && !!startLocked && !!draft.from
           const on = side === s
+          const look = cx(
+            'flex min-w-0 flex-col items-start rounded-control border px-3 py-1.5 text-left transition-[background-color,border-color,box-shadow] duration-150 motion-reduce:transition-none',
+            on ? 'border-accent bg-accent-soft ring-3 ring-accent/15' : 'cursor-pointer border-line-soft hover:bg-line-soft',
+            locked && 'cursor-not-allowed bg-panel',
+          )
+          const heading = <span className={cx('text-xs font-medium', on ? 'text-accent-ink' : 'text-subtle')}>{s === 'from' ? 'Start' : 'End'}</span>
+          const date = <span className={cx('w-full truncate text-sm tabular', (s === 'from' ? draft.from : draft.to) ? 'text-ink' : 'text-subtle', locked && 'text-subtle')}>{sideDate(s)}</span>
+          if (time) {
+            // With a time the card holds the time parts, so the card is not a button itself
+            return (
+              <div key={s} className={look} onClick={() => setSide(s)}>
+                <button type="button" aria-pressed={on} onClick={() => setSide(s)} className="flex w-full cursor-pointer flex-col items-start text-left outline-none focus-visible:underline">
+                  {heading}
+                  {date}
+                </button>
+                <TimeParts
+                  value={times[s === 'from' ? 0 : 1]}
+                  onChange={(v) => setTime(s, v)}
+                  hourCycle={time.hourCycle}
+                  seconds={time.seconds}
+                  label={s === 'from' ? 'Start time' : 'End time'}
+                  invalid={s === 'to' && span !== null && span <= 0}
+                  className="text-sm"
+                />
+              </div>
+            )
+          }
           return (
             <button
               key={s}
@@ -362,14 +489,10 @@ function RangeCalendar({ from, to, presets, preset = null, min, max, endOptional
               disabled={locked}
               title={locked ? 'The start cannot change' : undefined}
               onClick={() => setSide(s)}
-              className={cx(
-                'flex min-w-0 flex-col items-start rounded-control border px-3 py-1.5 text-left transition-[background-color,border-color,box-shadow] duration-150 motion-reduce:transition-none',
-                on ? 'border-accent bg-accent-soft ring-3 ring-accent/15' : 'cursor-pointer border-line-soft hover:bg-line-soft',
-                locked && 'cursor-not-allowed bg-panel',
-              )}
+              className={look}
             >
-              <span className={cx('text-xs font-medium', on ? 'text-accent-ink' : 'text-subtle')}>{s === 'from' ? 'Start' : 'End'}</span>
-              <span className={cx('w-full truncate text-sm tabular', (s === 'from' ? draft.from : draft.to) ? 'text-ink' : 'text-subtle', locked && 'text-subtle')}>{sideDate(s)}</span>
+              {heading}
+              {date}
             </button>
           )
         })}
@@ -407,16 +530,36 @@ function RangeCalendar({ from, to, presets, preset = null, min, max, endOptional
           ))}
         </div>
       )}
+      {time && choosing === null && (
+        <div className="grid grid-cols-2 gap-6 border-t border-line-soft px-4 py-3">
+          {(['from', 'to'] as const).map((s) => (
+            <div key={s} role="group" aria-label={s === 'from' ? 'Start time grids' : 'End time grids'}>
+              <p className="mb-1 text-xs font-medium text-ink-2">{s === 'from' ? 'Start time' : 'End time'}</p>
+              <TimeGrids
+                layout="row"
+                value={times[s === 'from' ? 0 : 1]}
+                onPick={(v) => setTime(s, v)}
+                hourCycle={time.hourCycle}
+                seconds={time.seconds}
+                step={time.step}
+              />
+            </div>
+          ))}
+        </div>
+      )}
       <div className="flex flex-wrap items-center justify-between gap-3 border-t border-line-soft px-4 py-2.5">
         <span className="text-sm text-subtle" aria-live="polite">
-          {draft.from && draft.to ? <><span className="font-medium text-ink tabular">{rangeText(draft.from, draft.to)}</span> · {days} {days === 1 ? 'day' : 'days'}</>
+          {time && startAt && endAt ? (span! > 0
+            ? <><span className="font-medium text-ink tabular">{momentText(startAt, time.hourCycle)} – {momentText(endAt, time.hourCycle)}</span> · {formatDuration(span!)}</>
+            : 'The end is not after the start')
+          : draft.from && draft.to ? <><span className="font-medium text-ink tabular">{rangeText(draft.from, draft.to)}</span> · {days} {days === 1 ? 'day' : 'days'}</>
             : draft.from && endOptional ? <><span className="font-medium text-ink tabular">From {format(parseISO(draft.from), 'd MMM yyyy')}</span> · no end date, or choose the end day</>
               : draft.from ? 'Choose the end day' : 'Choose the start day'}
         </span>
         <div className="flex items-center gap-2">
           {endOptional && draft.from && draft.to && <Button size="sm" variant="ghost" onClick={() => setDraft({ ...draft, preset: null, to: null })}>No end date</Button>}
           <Button size="sm" variant="ghost" onClick={onCancel}>Cancel</Button>
-          <Button size="sm" variant="primary" disabled={!canApply} onClick={() => draft.from && onApply(draft.from, draft.to ?? '', draft.preset)}>Apply</Button>
+          <Button size="sm" variant="primary" disabled={!canApply} onClick={() => draft.from && onApply(draft.from, draft.to ?? '', draft.preset, time ? times : undefined)}>Apply</Button>
         </div>
       </div>
     </div>
