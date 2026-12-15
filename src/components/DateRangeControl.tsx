@@ -536,7 +536,6 @@ function RangeCalendar({ from, to, presets, preset = null, min, max, endOptional
             <div key={s} role="group" aria-label={s === 'from' ? 'Start time grids' : 'End time grids'}>
               <p className="mb-1 text-xs font-medium text-ink-2">{s === 'from' ? 'Start time' : 'End time'}</p>
               <TimeGrids
-                layout="row"
                 value={times[s === 'from' ? 0 : 1]}
                 onPick={(v) => setTime(s, v)}
                 hourCycle={time.hourCycle}

@@ -65,8 +65,8 @@ interface PopoverProps {
  * drawn on the page body, so a card that clips its content does not cut it, and placed under the button: a button in
  * the right half of the screen hangs it from its right edge, one in the left half from its left edge. It follows the
  * button on scroll and resize, grows in from the button and shrinks away, closes on a click outside or on Escape (which
- * returns the focus to the button) and stays open while a list or a date picker opened inside it is used. A panel taller
- * than the screen scrolls.
+ * returns the focus to the button) and stays open while a list or a date picker opened inside it is used. A panel that
+ * does not fit under the button opens above it when there is more room there; a panel taller than that room scrolls.
  *
  * From the keyboard: opening moves the focus to the first control in the panel (unless a control inside took it), Tab and
  * Shift+Tab go round the panel's controls, ↓ and ↑ move to the next and previous control (a row of choices counts as
@@ -75,7 +75,7 @@ interface PopoverProps {
 export default function Popover({ open, onClose, anchor, label, width = 304, padded = true, height, children }: PopoverProps) {
   const panel = useRef<HTMLDivElement>(null)
   const presence = usePresence(open)
-  const [at, setAt] = useState<{ top: number; left?: number; right?: number; origin: string; max: number; h?: number } | null>(null)
+  const [at, setAt] = useState<{ top?: number; bottom?: number; left?: number; right?: number; origin: string; max: number; h?: number } | null>(null)
 
   const place = useCallback(() => {
     const r = anchor.current?.getBoundingClientRect()
@@ -84,12 +84,20 @@ export default function Popover({ open, onClose, anchor, label, width = 304, pad
     // A fixed height depends on the screen only, never on where the button is (it changes while the page scrolls); the panel
     // stays on screen by moving up instead of getting shorter
     const h = height ? Math.min(height, window.innerHeight - 24) : undefined
-    const top = h ? Math.max(8, Math.min(r.bottom + 6, window.innerHeight - h - 12)) : r.bottom + 6
-    const max = Math.max(240, window.innerHeight - top - 12)
+    const below = window.innerHeight - r.bottom - 18
+    const above = r.top - 18
+    // A panel without a fixed height opens above the button when its content does not fit under it and there is more room
+    // above; the content height is known once the panel is drawn
+    const natural = h ? undefined : panel.current?.scrollHeight
+    const up = natural !== undefined && natural > below && above > below
+    const top = h ? Math.max(8, Math.min(r.bottom + 6, window.innerHeight - h - 12)) : up ? undefined : r.bottom + 6
+    const bottom = up ? window.innerHeight - r.top + 6 : undefined
+    const max = Math.max(240, up ? above : below)
     // A button in the right half hangs the panel from its right edge, one in the left half from its left edge
     const leftHalf = r.left + r.width / 2 < window.innerWidth / 2 && r.left + w <= window.innerWidth - 8
-    if (!leftHalf && r.right - w >= 8) setAt({ top, right: Math.max(8, window.innerWidth - r.right), origin: 'top right', max, h })
-    else setAt({ top, left: Math.max(8, Math.min(r.left, window.innerWidth - w - 8)), origin: 'top left', max, h })
+    const edge = up ? 'bottom' : 'top'
+    if (!leftHalf && r.right - w >= 8) setAt({ top, bottom, right: Math.max(8, window.innerWidth - r.right), origin: `${edge} right`, max, h })
+    else setAt({ top, bottom, left: Math.max(8, Math.min(r.left, window.innerWidth - w - 8)), origin: `${edge} left`, max, h })
   }, [anchor, width, height])
   useLayoutEffect(() => {
     if (open) place()
@@ -126,6 +134,10 @@ export default function Popover({ open, onClose, anchor, label, width = 304, pad
 
   // The focus goes into the panel once it is drawn, and back to the button when it closes with the focus inside
   const shown = !!at && presence.mounted
+  // Placed again once drawn, when its content height is known
+  useLayoutEffect(() => {
+    if (open && shown) place()
+  }, [open, shown, place])
   useEffect(() => {
     const el = panel.current
     if (!open || !shown || !el) return
@@ -167,7 +179,7 @@ export default function Popover({ open, onClose, anchor, label, width = 304, pad
       tabIndex={-1}
       data-closing={presence.closing || undefined}
       className={cx('list-in fixed z-50 outline-none max-w-[calc(100vw-1rem)] rounded-float bg-surface shadow-menu ring-1 ring-ink/10', height ? 'flex flex-col overflow-hidden' : 'overflow-y-auto', padded && !height && 'p-3')}
-      style={{ top: at.top, left: at.left, right: at.right, width, ...(at.h ? { height: at.h } : { maxHeight: at.max }), transformOrigin: at.origin } as CSSProperties}
+      style={{ top: at.top, bottom: at.bottom, left: at.left, right: at.right, width, height: at.h, maxHeight: at.h ? undefined : at.max, transformOrigin: at.origin, '--pop-dy': at.bottom !== undefined ? '4px' : '-4px' } as CSSProperties}
       onMouseDown={(e) => e.stopPropagation()}
       onKeyDown={onKeyDown}
     >

@@ -264,7 +264,7 @@ interface TimeGridsProps {
   step?: number
   min?: string
   max?: string
-  /** `stack` (default) puts the grids one under another; `row` puts them side by side, for a wide panel. */
+  /** `row` (default) puts the grids side by side; `stack` puts them one under another, for a narrow panel. */
   layout?: 'stack' | 'row'
 }
 
@@ -277,7 +277,7 @@ const overlaps = (from: number, length: number, min?: string, max?: string) =>
  * keeps the other parts of the time, moved into `min`–`max` when needed. Times outside `min`–`max` cannot be picked.
  * In each grid the arrow keys move and Enter or Space picks.
  */
-export function TimeGrids({ value, onPick, hourCycle, seconds = false, step = 5, min, max, layout = 'stack' }: TimeGridsProps) {
+export function TimeGrids({ value, onPick, hourCycle, seconds = false, step = 5, min, max, layout = 'row' }: TimeGridsProps) {
   const row = layout === 'row'
   const every = Math.max(5, Math.min(30, Math.round(step)))
   const base = value ? toSeconds(value) : Math.floor(toSeconds(nowTime()) / (every * 60)) * every * 60

@@ -50,7 +50,7 @@ type TimeInputProps = TriggerProps & {
 /**
  * Time field with the app's panel instead of the browser's. Same value and onChange as `<input type="time">`. The
  * panel has the time as parts to type in, and every hour, the minute marks and (with `seconds`) the second marks as
- * grids, all in view without scrolling. Each change applies at once; picking a minute (or a second, with `seconds`)
+ * grids side by side, all in view without scrolling. Each change applies at once; picking a minute (or a second, with `seconds`)
  * closes the panel, as does Enter on a part. Times outside `min`–`max` cannot be picked.
  */
 export function TimeInput({ value, onChange, min, max, step = 5, seconds = false, placeholder = 'Pick a time', hourCycle, className, disabled, ...rest }: TimeInputProps) {
@@ -76,7 +76,7 @@ export function TimeInput({ value, onChange, min, max, step = 5, seconds = false
         <Clock className="size-4 flex-none text-subtle" aria-hidden />
         <span className={cx('min-w-0 flex-1 truncate text-sm font-normal tabular', label ? 'text-ink' : 'text-subtle')}>{label ?? placeholder}</span>
       </button>
-      <Popover open={t.open} onClose={() => t.setOpen(false)} anchor={t.button} label="Choose a time" width={seconds ? 300 : 280}>
+      <Popover open={t.open} onClose={() => t.setOpen(false)} anchor={t.button} label="Choose a time" width={seconds ? 460 : 360}>
         {t.open && (
           <>
             <div className={panelParts}>
@@ -453,7 +453,7 @@ export function DateTimeInput({ value, onChange, min, max, step = 5, seconds = f
         <CalendarClock className="size-4 flex-none text-subtle" aria-hidden />
         <span className={cx('min-w-0 flex-1 truncate text-sm font-normal', label ? 'text-ink' : 'text-subtle')}>{label ?? placeholder}</span>
       </button>
-      <Popover open={t.open} onClose={() => t.setOpen(false)} anchor={t.button} label="Choose a date and time" width={seconds ? 600 : 580}>
+      <Popover open={t.open} onClose={() => t.setOpen(false)} anchor={t.button} label="Choose a date and time" width={seconds ? 760 : 660}>
         {t.open && (
           <div
             onKeyDown={(e) => {
