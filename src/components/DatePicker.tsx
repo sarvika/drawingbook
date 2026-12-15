@@ -33,13 +33,14 @@ export function dayCellClass({ selectable, selected, weekend, cursor }: { select
 export const dateTrigger =
   'flex h-8 cursor-pointer items-center gap-2 rounded-control border border-transparent bg-ink/[0.045] px-3 text-left outline-none transition-[background-color,box-shadow,border-color] duration-150 hover:bg-ink/[0.07] focus-visible:border-accent focus-visible:bg-field-bg focus-visible:ring-3 focus-visible:ring-accent/15 disabled:cursor-not-allowed disabled:bg-panel disabled:text-subtle aria-[invalid=true]:border-bad'
 
-const PANEL_WIDTH = 300
+/** Width of a calendar panel. */
+export const PANEL_WIDTH = 300
 const GAP = 6
 
 type PanelPosition = Pick<CSSProperties, 'left' | 'top' | 'bottom'>
 
 /** Open state of a popover rendered on document.body, placed under its button (or above it when there is no room). */
-function useFloating(height: number) {
+export function useFloating(height: number, width = PANEL_WIDTH) {
   const [open, setOpen] = useState(false)
   const [pos, setPos] = useState<PanelPosition | null>(null)
   const button = useRef<HTMLButtonElement>(null)
@@ -50,9 +51,9 @@ function useFloating(height: number) {
     if (!r) return
     const below = window.innerHeight - r.bottom - GAP
     const up = below < height && r.top - GAP > below
-    const left = Math.min(Math.max(8, r.left), window.innerWidth - PANEL_WIDTH - 8)
+    const left = Math.min(Math.max(8, r.left), window.innerWidth - width - 8)
     setPos(up ? { left, bottom: window.innerHeight - r.top + GAP } : { left, top: r.bottom + GAP })
-  }, [height])
+  }, [height, width])
 
   useLayoutEffect(() => {
     if (open) place()
@@ -82,7 +83,8 @@ function useFloating(height: number) {
   return { open, setOpen, close, pos, button, panel }
 }
 
-const changeEvent = (value: string) =>
+/** A stand-in for an input's change event, so a field's onChange reads `e.target.value`. */
+export const changeEvent = (value: string) =>
   ({ target: { value }, currentTarget: { value } }) as unknown as ChangeEvent<HTMLInputElement>
 
 /* ---------- Date field ---------- */
@@ -107,51 +109,18 @@ type DateInputProps = Omit<ButtonHTMLAttributes<HTMLButtonElement>, 'value' | 'o
  */
 export function DateInput({ value, onChange, min, max, placeholder = 'Pick a date', displayFormat = 'EEE, d MMM yyyy', className, disabled, onKeyDown, ...rest }: DateInputProps) {
   const f = useFloating(360)
-  const [cursor, setCursor] = useState(value || today())
-  const [view, setView] = useState<'days' | 'months'>('days')
-  const grid = useRef<HTMLDivElement>(null)
-  const uid = useId()
+  const [view, setView] = useState<CalendarView>('days')
   const now = today()
-  const month = cursor.slice(0, 7)
-
-  useEffect(() => {
-    if (f.open && view === 'days') grid.current?.focus()
-  }, [f.open, view])
-
   const inRange = (k: string) => (!min || k >= min) && (!max || k <= max)
-  const clamp = (k: string) => (min && k < min ? min : max && k > max ? max : k)
+
   const show = () => {
     if (disabled) return
-    setCursor(clamp(value || now))
     setView('days')
     f.setOpen(true)
   }
   const pick = (k: string) => {
     if (k !== value) onChange(changeEvent(k))
     f.close()
-  }
-
-  const days = eachDayOfInterval({ start: startOfMonth(parseISO(`${month}-01`)), end: endOfMonth(parseISO(`${month}-01`)) })
-  const blanks = getISODay(days[0]!) - 1
-  const monthStart = `${month}-01`
-  const monthEnd = iso(endOfMonth(parseISO(monthStart)))
-  const canPrev = !min || min < monthStart
-  const canNext = !max || max > monthEnd
-  const moveMonth = (n: number) => setCursor((c) => clamp(iso(addMonths(parseISO(c), n))))
-
-  function onGridKey(e: KeyboardEvent<HTMLDivElement>) {
-    const step = ({ ArrowLeft: -1, ArrowRight: 1, ArrowUp: -7, ArrowDown: 7 } as Record<string, number>)[e.key]
-    if (step) {
-      e.preventDefault()
-      const next = iso(addDays(parseISO(cursor), step))
-      if (inRange(next)) setCursor(next)
-    } else if (e.key === 'PageUp' || e.key === 'PageDown') {
-      e.preventDefault()
-      moveMonth(e.key === 'PageUp' ? -1 : 1)
-    } else if (e.key === 'Enter' || e.key === ' ') {
-      e.preventDefault()
-      if (inRange(cursor)) pick(cursor)
-    }
   }
 
   function onPanelKey(e: KeyboardEvent<HTMLDivElement>) {
@@ -203,72 +172,133 @@ export function DateInput({ value, onChange, min, max, placeholder = 'Pick a dat
           onMouseDown={(e) => e.stopPropagation()}
           onKeyDown={onPanelKey}
         >
-          {view === 'months' ? (
-            <MonthGridView
-              value={month}
-              min={min?.slice(0, 7)}
-              max={max?.slice(0, 7)}
-              autoFocus
-              onPick={(m) => {
-                // Same day in the chosen month, or its last day when the month is shorter
-                const last = iso(endOfMonth(parseISO(`${m}-01`)))
-                const same = `${m}-${cursor.slice(8)}`
-                setCursor(clamp(same <= last ? same : last))
-                setView('days')
-              }}
-            />
-          ) : (
-            <>
-              <CalendarHeader
-                title={format(parseISO(monthStart), 'MMMM yyyy')}
-                onTitle={() => setView('months')}
-                titleHint="Choose month and year"
-                onPrev={canPrev ? () => moveMonth(-1) : undefined}
-                onNext={canNext ? () => moveMonth(1) : undefined}
-                prevLabel="Previous month"
-                nextLabel="Next month"
-              />
-              <div ref={grid} role="grid" tabIndex={0} onKeyDown={onGridKey} aria-label={format(parseISO(monthStart), 'MMMM yyyy')} aria-activedescendant={`${uid}-${cursor}`} style={{ outline: 'none' }}>
-                <div className={weekdayRow} role="row">
-                  {WEEKDAYS.map((d, i) => <span key={d} role="columnheader" className={cx(i >= 5 && 'text-bad')}>{d}</span>)}
-                </div>
-                <div className="grid grid-cols-7 gap-0.5" role="row">
-                  {Array.from({ length: blanks }, (_, i) => <span key={`b${i}`} />)}
-                  {days.map((d) => {
-                    const k = iso(d)
-                    const can = inRange(k)
-                    const selected = k === value
-                    return (
-                      <button
-                        key={k}
-                        id={`${uid}-${k}`}
-                        type="button"
-                        role="gridcell"
-                        tabIndex={-1}
-                        aria-selected={selected}
-                        aria-label={format(d, 'EEEE d MMMM yyyy')}
-                        disabled={!can}
-                        onClick={() => pick(k)}
-                        onMouseEnter={() => can && setCursor(k)}
-                        className={cx('h-9', dayCellClass({ selectable: can, selected, weekend: isWeekend(d), cursor: k === cursor }))}
-                      >
-                        <span className={cx(k === now && !selected && 'font-semibold text-accent')}>{format(d, 'd')}</span>
-                        {k === now && !selected && <span className="absolute bottom-1 size-1 rounded-full bg-accent" aria-hidden />}
-                      </button>
-                    )
-                  })}
-                  {Array.from({ length: trailingBlanks(blanks, days.length) }, (_, i) => <span key={`t${i}`} className="h-9" aria-hidden />)}
-                </div>
-              </div>
-              <CalendarFooter
-                left={value ? <FooterButton onClick={() => { onChange(changeEvent('')); f.close() }}>Clear</FooterButton> : null}
-                right={inRange(now) && value !== now ? <FooterButton onClick={() => pick(now)}>Today</FooterButton> : null}
-              />
-            </>
-          )}
+          <DayCalendar value={value} min={min} max={max} onPick={pick} view={view} onViewChange={setView} />
+          <CalendarFooter
+            left={value ? <FooterButton onClick={() => { onChange(changeEvent('')); f.close() }}>Clear</FooterButton> : null}
+            right={inRange(now) && value !== now ? <FooterButton onClick={() => pick(now)}>Today</FooterButton> : null}
+          />
         </div>,
         document.body,
       )}
+    </>
+  )
+}
+
+/** What a day calendar shows: a month of days, or a year of months to jump to. */
+export type CalendarView = 'days' | 'months'
+
+interface DayCalendarProps {
+  /** The picked day, yyyy-MM-dd, or ''. */
+  value: string
+  min?: string
+  max?: string
+  onPick: (day: string) => void
+  /** Kept by the panel, so its Escape can go back from the months to the days before it closes. */
+  view: CalendarView
+  onViewChange: (view: CalendarView) => void
+}
+
+/**
+ * A month of days with month arrows, focused when it mounts; the month name switches to a month and year view.
+ * Arrow keys move by day and week, Page Up / Page Down by month, Enter picks.
+ */
+export function DayCalendar({ value, min, max, onPick, view, onViewChange: setView }: DayCalendarProps) {
+  const now = today()
+  const inRange = (k: string) => (!min || k >= min) && (!max || k <= max)
+  const clamp = (k: string) => (min && k < min ? min : max && k > max ? max : k)
+  const [cursor, setCursor] = useState(() => clamp(value || now))
+  const grid = useRef<HTMLDivElement>(null)
+  const uid = useId()
+  const month = cursor.slice(0, 7)
+
+  useEffect(() => {
+    if (view === 'days') grid.current?.focus()
+  }, [view])
+
+  const days = eachDayOfInterval({ start: startOfMonth(parseISO(`${month}-01`)), end: endOfMonth(parseISO(`${month}-01`)) })
+  const blanks = getISODay(days[0]!) - 1
+  const monthStart = `${month}-01`
+  const monthEnd = iso(endOfMonth(parseISO(monthStart)))
+  const canPrev = !min || min < monthStart
+  const canNext = !max || max > monthEnd
+  const moveMonth = (n: number) => setCursor((c) => clamp(iso(addMonths(parseISO(c), n))))
+
+  function onGridKey(e: KeyboardEvent<HTMLDivElement>) {
+    const step = ({ ArrowLeft: -1, ArrowRight: 1, ArrowUp: -7, ArrowDown: 7 } as Record<string, number>)[e.key]
+    if (step) {
+      e.preventDefault()
+      const next = iso(addDays(parseISO(cursor), step))
+      if (inRange(next)) setCursor(next)
+    } else if (e.key === 'PageUp' || e.key === 'PageDown') {
+      e.preventDefault()
+      moveMonth(e.key === 'PageUp' ? -1 : 1)
+    } else if (e.key === 'Enter' || e.key === ' ') {
+      e.preventDefault()
+      if (inRange(cursor)) onPick(cursor)
+    }
+  }
+
+  if (view === 'months') {
+    return (
+      <MonthGridView
+        value={month}
+        min={min?.slice(0, 7)}
+        max={max?.slice(0, 7)}
+        autoFocus
+        onPick={(m) => {
+          // Same day in the chosen month, or its last day when the month is shorter
+          const last = iso(endOfMonth(parseISO(`${m}-01`)))
+          const same = `${m}-${cursor.slice(8)}`
+          setCursor(clamp(same <= last ? same : last))
+          setView('days')
+        }}
+      />
+    )
+  }
+
+  return (
+    <>
+      <CalendarHeader
+        title={format(parseISO(monthStart), 'MMMM yyyy')}
+        onTitle={() => setView('months')}
+        titleHint="Choose month and year"
+        onPrev={canPrev ? () => moveMonth(-1) : undefined}
+        onNext={canNext ? () => moveMonth(1) : undefined}
+        prevLabel="Previous month"
+        nextLabel="Next month"
+      />
+      <div ref={grid} role="grid" tabIndex={0} onKeyDown={onGridKey} aria-label={format(parseISO(monthStart), 'MMMM yyyy')} aria-activedescendant={`${uid}-${cursor}`} style={{ outline: 'none' }}>
+        <div className={weekdayRow} role="row">
+          {WEEKDAYS.map((d, i) => <span key={d} role="columnheader" className={cx(i >= 5 && 'text-bad')}>{d}</span>)}
+        </div>
+        <div className="grid grid-cols-7 gap-0.5" role="row">
+          {Array.from({ length: blanks }, (_, i) => <span key={`b${i}`} />)}
+          {days.map((d) => {
+            const k = iso(d)
+            const can = inRange(k)
+            const selected = k === value
+            return (
+              <button
+                key={k}
+                id={`${uid}-${k}`}
+                type="button"
+                role="gridcell"
+                tabIndex={-1}
+                aria-selected={selected}
+                aria-label={format(d, 'EEEE d MMMM yyyy')}
+                disabled={!can}
+                onClick={() => onPick(k)}
+                onMouseEnter={() => can && setCursor(k)}
+                className={cx('h-9', dayCellClass({ selectable: can, selected, weekend: isWeekend(d), cursor: k === cursor }))}
+              >
+                <span className={cx(k === now && !selected && 'font-semibold text-accent')}>{format(d, 'd')}</span>
+                {k === now && !selected && <span className="absolute bottom-1 size-1 rounded-full bg-accent" aria-hidden />}
+              </button>
+            )
+          })}
+          {Array.from({ length: trailingBlanks(blanks, days.length) }, (_, i) => <span key={`t${i}`} className="h-9" aria-hidden />)}
+        </div>
+      </div>
     </>
   )
 }
@@ -381,7 +411,7 @@ function CalendarHeader({ title, onTitle, titleHint, onPrev, onNext, prevLabel, 
   )
 }
 
-function CalendarFooter({ left, right }: { left: ReactNode; right: ReactNode }) {
+export function CalendarFooter({ left, right }: { left: ReactNode; right: ReactNode }) {
   return (
     <div className="mt-2.5 flex h-8 items-center justify-between border-t border-line-soft pt-2.5 text-xs">
       <span>{left}</span>
@@ -390,7 +420,7 @@ function CalendarFooter({ left, right }: { left: ReactNode; right: ReactNode }) 
   )
 }
 
-function FooterButton({ onClick, children }: { onClick: () => void; children: ReactNode }) {
+export function FooterButton({ onClick, children }: { onClick: () => void; children: ReactNode }) {
   return (
     <button type="button" onClick={onClick} className="cursor-pointer rounded-chip px-1.5 py-0.5 font-medium text-accent hover:bg-accent-soft">
       {children}

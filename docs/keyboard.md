@@ -162,9 +162,13 @@ Editable grids follow spreadsheet keys and list them with `useShortcutGroup`. A 
 - **Row of choices** (filter pills, sort keys, order, group tiles, `Segmented`): ← and → move between the choices, Home and End go to the first and last; Space or Enter picks.
 - **Columns panel:** Tab reaches each column's move arrows and switch. An arrow at the end of the list stays focusable (`aria-disabled`), so the focus does not drop out of the panel after a move.
 - **Menu (`MenuButton`):** opening focuses the first item; ↑, ↓, Home and End move; Esc and Tab close it.
-- **Closed dropdowns** (`Select`, `MultiSelect`, `DatePicker`): Enter or Space opens one; ↓ and ↑ do not, so in a panel they move on to the next control.
+- **Closed dropdowns** (`Select`, `MultiSelect`, `DatePicker`, `TimeInput`, `TimeRangeField`, `DateTimeInput`, `DateTimeRangeField`): Enter or Space opens one; ↓ and ↑ do not, so in a panel they move on to the next control.
 - **Select:** once open, ↑, ↓, Enter, Esc and typing a letter to jump. Long lists have a search box; on those, typing a letter on the closed control opens the list with the letter in the search box.
 - **Multiple choice (`MultiSelect`):** typing a letter on the closed control opens the list with the letter in the search box. Opening it puts the focus in the search box; ↓ and ↑ move between the search box and the options, Home and End go to the first and last option, Space or Enter ticks, a letter goes back to the search box. Esc and Tab close it with the focus on the button. Delete or Backspace on the button clears the choice.
+- **Time field (`TimeInput`, `DateTimeInput`):** `TimeInput` opens with the focus on the hour part, `DateTimeInput` on the calendar. Digits fill the parts, ↑ and ↓ change a part, ← and → move between parts, Enter closes. Tab reaches the hour, minute and second grids, where the arrow keys move and Enter or Space picks.
+- **Time parts (`TimeSegmentInput`, and the parts in each time panel):** digits fill a part and move on; ↑ and ↓ change the part, ← and → move between parts, Backspace empties one, `a` and `p` set AM or PM.
+- **Time range (`TimeRangeField`):** in the timeline, ← and → move by a block, ↑ and ↓ by a row of six hours, Enter or Space picks the start and then the end. Start and End take typed times.
+- **Date and time range (`DateTimeRangeField`):** the range calendar's keys, with time parts in Start and End and the start and end grids under the months.
 - **Search field (`SearchInput`):** `/` focuses it, Enter leaves it with the text kept, Esc clears it, a second Esc leaves it.
 - **Tabs (`Tabs`, `Segmented`):** the arrow keys select (`activation="auto"`), or only move the focus with Enter or Space selecting (`activation="manual"`) when choosing is slow.
 - **Command palette:** ↑ and ↓ move, Enter opens, Esc closes it.

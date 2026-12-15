@@ -6,6 +6,7 @@ import { BarList, Button, ButtonLink, Card, Badge, Empty, Field, Input, Notice, 
 import { ChipGroup, OptionGroup, type OptionGroupAnswer } from '../components/Choices'
 import { ConfirmInline } from '../components/Confirm'
 import { DateInput } from '../components/DatePicker'
+import { TimeInput } from '../components/TimePicker'
 import { Entry } from '../components/Feed'
 import { FieldList, LinkList } from '../components/Details'
 import { StepList, type StepStatus } from '../components/StepList'
@@ -907,7 +908,7 @@ export const suggestReplies = defineTool<RepliesArgs>({
 interface FormField {
   name: string
   label: string
-  type?: 'text' | 'textarea' | 'number' | 'date' | 'select'
+  type?: 'text' | 'textarea' | 'number' | 'date' | 'time' | 'select'
   options?: string[]
   required?: boolean
   value?: string | number
@@ -976,6 +977,8 @@ function AskForm({ title: heading, fields, submitLabel, result, respond }: { tit
                 </Select>
               ) : f.type === 'date' ? (
                 <DateInput value={values[f.name] ?? ''} onChange={(e) => set(f.name, e.target.value)} {...common} />
+              ) : f.type === 'time' ? (
+                <TimeInput value={values[f.name] ?? ''} onChange={(e) => set(f.name, e.target.value)} {...common} />
               ) : (
                 <Input type={f.type === 'number' ? 'number' : 'text'} inputMode={f.type === 'number' ? 'decimal' : undefined} value={values[f.name]} onChange={(e) => set(f.name, e.target.value)} {...common} />
               )}
@@ -992,7 +995,7 @@ function AskForm({ title: heading, fields, submitLabel, result, respond }: { tit
 
 export const askForm = defineTool<FormArgs>({
   name: 'ask_form',
-  description: 'Asks the person to fill in a short form of up to eight fields and waits for it, such as the details of a new record. Fill in the values you already know. The result is {"values": {"<field name>": value}}; numbers are numbers and dates are yyyy-MM-dd.',
+  description: 'Asks the person to fill in a short form of up to eight fields and waits for it, such as the details of a new record. Fill in the values you already know. The result is {"values": {"<field name>": value}}; numbers are numbers, dates are yyyy-MM-dd and times are HH:mm.',
   interactive: true,
   example: {
     title: 'New task',
@@ -1017,7 +1020,7 @@ export const askForm = defineTool<FormArgs>({
           properties: {
             name: str('The key of the value in the result.'),
             label: str('The field\'s label, in sentence case.'),
-            type: { type: 'string', enum: ['text', 'textarea', 'number', 'date', 'select'], description: 'text (default), textarea for a longer text, number, date, or select with options.' },
+            type: { type: 'string', enum: ['text', 'textarea', 'number', 'date', 'time', 'select'], description: 'text (default), textarea for a longer text, number, date, time of day, or select with options.' },
             options: { type: 'array', items: { type: 'string' }, description: 'The choices of a select.' },
             required: { type: 'boolean' },
             value: { type: ['string', 'number'], description: 'A value to start with; a date as yyyy-MM-dd.' },

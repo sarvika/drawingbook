@@ -50,7 +50,7 @@ root.render(
 | Buttons and links | `Button`, `IconButton`, `ButtonLink`, `ButtonAnchor`, `MenuButton`, `TextLink`, `TextAnchor`, `ArrowLink` | [buttons.md](buttons.md) |
 | Containers | `Card`, `PageHeader`, `SectionHeading`, `Breadcrumbs`, `Collapse`, `Modal`, `SidePanel` | [containers.md](containers.md) |
 | Numbers | `Figure`, `Stat`, `StatCells`, `SummaryBar`, `Progress`, `ProgressNote`, the format helpers | [numbers.md](numbers.md) |
-| Controls | `Segmented`, `Tabs`, `MonthTabs`, `DateInput`, `DateRangeControl`, `DateRangeField`, `Select`, `MultiSelect`, `SearchInput`, `SortGroup`, `FiltersMenu`, `Popover`, form fields | [controls.md](controls.md) |
+| Controls | `Segmented`, `Tabs`, `MonthTabs`, `DateInput`, `TimeInput`, `TimeSegmentInput`, `TimeRangeField`, `DateTimeInput`, `DateTimeRangeField`, `DateRangeControl`, `DateRangeField`, `Select`, `MultiSelect`, `SearchInput`, `SortGroup`, `FiltersMenu`, `Popover`, form fields | [controls.md](controls.md) |
 | Stepper | `Stepper`, `Step` | [stepper.md](stepper.md) |
 | Grid | `Grid`, `Column`, `Stack`, `Surface`, `AspectRatio`; columns, gutters, nesting, and rows and columns inside a part | [grid.md](grid.md) |
 | Page layout | Where each control sits; a list with a details pane | [page-layout.md](page-layout.md) |

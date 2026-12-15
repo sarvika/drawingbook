@@ -266,4 +266,3 @@ describe('MonthPicker variant', () => {
     expect(button.className).toContain('h-9')
   })
 })
-

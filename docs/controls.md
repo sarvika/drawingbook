@@ -1,6 +1,6 @@
 # Controls: segmented switch, tabs, month picker, date range, dropdown, search bar, sort and group, filters
 
-The controls that change what a screen shows, and the fields of a form. Defined in `src/components/ui.tsx` (`Segmented`, `Tabs`, `Select`, `SearchInput`, `Input`, `Textarea`, `Field`, `FileInput`, `ColorInput`), `src/components/MonthTabs.tsx`, `src/components/SlideText.tsx`, `src/components/DatePicker.tsx` (`DateInput`, `MonthPicker`), `src/components/DateRangeControl.tsx`, `src/components/MultiSelect.tsx`, `src/components/SortGroup.tsx`, `src/components/Filters.tsx`, `src/components/FiltersMenu.tsx`, `src/components/Popover.tsx` and `src/components/data-table/parts.tsx`, with the motion in `src/styles/base.css`.
+The controls that change what a screen shows, and the fields of a form. Defined in `src/components/ui.tsx` (`Segmented`, `Tabs`, `Select`, `SearchInput`, `Input`, `Textarea`, `Field`, `FileInput`, `ColorInput`), `src/components/MonthTabs.tsx`, `src/components/SlideText.tsx`, `src/components/DatePicker.tsx` (`DateInput`, `MonthPicker`), `src/components/TimePicker.tsx` (`TimeInput`, `TimeSegmentInput`, `TimeRangeField`, `DateTimeInput`), `src/components/TimeParts.tsx` (`TimeParts`, `TimeGrids`, `HourCycleProvider`), `DateTimeRangeField` in `src/components/DateRangeControl.tsx`, `src/lib/time.ts`, `src/components/DateRangeControl.tsx`, `src/components/MultiSelect.tsx`, `src/components/SortGroup.tsx`, `src/components/Filters.tsx`, `src/components/FiltersMenu.tsx`, `src/components/Popover.tsx` and `src/components/data-table/parts.tsx`, with the motion in `src/styles/base.css`.
 
 ## Segmented switch
 
@@ -176,6 +176,7 @@ While the two texts cross, the box is as wide as the wider one. `width` (in pixe
 ### When to use
 
 - Use a date field to pick one day in a form or a filter panel, such as a due date or an invoice date.
+- Put a [time field](#time-field) next to it when the time of day matters too.
 - Use a [date range](#date-range) instead for a start and an end date.
 - Use the [month picker](#month-picker) instead when a screen shows one month.
 
@@ -191,6 +192,72 @@ While the two texts cross, the box is as wide as the wider one. `width` (in pixe
 - Don't use the browser's `<input type="date">`; its calendar and keyboard differ in each browser.
 - Don't use two date fields for a start and an end date.
 - Don't change `displayFormat` for one field only; dates read the same across the app.
+
+## Time field
+
+The time controls share the date field's look and one way of picking a time: **parts** to type in, over **grids** that show every hour and the minute marks at once. Nothing scrolls.
+
+| Control | Value | Panel | Use for |
+|---|---|---|---|
+| `TimeInput` | `value`, `onChange(e)` like `<input type="time">` | Parts over the hour, minute and second grids | One time of day in a form |
+| `TimeSegmentInput` | `value`, `onChange(e)` | None: the parts typed in place | Dense forms and table cells, and people who type |
+| `TimeRangeField` | `from`, `to`, `onChange(from, to)` | The day as a timeline of blocks, with Start and End above it | A start and an end on one day |
+| `DateTimeInput` | `value` (yyyy-MM-ddTHH:mm), `onChange(e)` like `<input type="datetime-local">` | The month calendar beside the parts and grids | One moment, such as a due date and time |
+| `DateTimeRangeField` | `from`, `to` (yyyy-MM-ddTHH:mm), `onChange(from, to)` | The range calendar with a time on Start and on End | A start and an end on different days, such as 1 Jan 3:00 AM to 4 Jan 12:00 PM |
+
+Values are 24-hour times, HH:mm, or HH:mm:ss with `seconds`, or '' for none, whatever the field shows.
+
+### Parts and grids
+
+- **Parts** (`TimeParts`): hour, minute, second with `seconds`, and AM/PM in 12-hour time. Any time can be typed here, to the minute or the second, whatever the grids show. Digits fill a part and move on to the next one; a digit that cannot start a two-digit hour or minute fills the part on its own. ↑ and ↓ change the focused part and wrap round, ← and → move between parts, Backspace empties a part, `a` and `p` set AM or PM. Enter fills empty minutes and seconds with 00 and closes the panel.
+- **Grids** (`TimeGrids`): every hour (24, or 12 with AM and PM), the minute marks every `step` minutes (at least 5; default 5), and with `seconds` the second marks every 5 seconds. The grids sit side by side, or one under another with `layout="stack"` for a narrow panel. A pick keeps the other parts of the time. Times outside `min`–`max` cannot be picked, and a pick that would fall outside them moves to the nearest allowed time. In each grid the arrow keys move and Enter or Space picks; each grid is one Tab stop.
+- **`TimeInput`** applies each change at once. Picking an hour keeps the panel open; picking a minute (or a second, with `seconds`) closes it. Clear empties the field and Now picks the current time when it is allowed.
+
+### 12-hour and 24-hour time
+
+Every time control takes `hourCycle`: `24` shows 14:30, `12` shows 2:30 PM. The default comes from `HourCycleProvider`, set once near the root of the app from the person's settings or locale; without one it is 24. A control's own `hourCycle` overrides the provider. The hour cycle changes only what is shown, never the value.
+
+| | 24-hour | 12-hour |
+|---|---|---|
+| Field | 14:30 | 2:30 PM |
+| Parts | 14 : 30 | 02 : 30 PM |
+| Hour grid | 00–23 | 12, 1–11, with AM and PM |
+| Timeline labels | 09 | 9 AM |
+| Date and time range | Fri 1 Jan, 03:00 – Mon 4 Jan, 12:00 | Fri 1 Jan, 3:00 AM – Mon 4 Jan, 12:00 PM |
+
+### Time range on one day
+
+`TimeRangeField` shows the day as a timeline: four rows of six hours, each hour split into blocks of `step` minutes (15, 30 or 60; default 15). It works like the [date range](#date-range): Start and End above the timeline show both times and which one a click sets. A click on a block sets the start and moves on to End; a second click sets the end at the end of that block. The time between is shaded, also while the pointer moves. Start and End also take a typed time, to the minute or second. An end at midnight is `24:00`. The footer shows the range and its length; Apply is off until the end is after the start, and nothing changes before Apply. In the timeline ←, →, ↑ and ↓ move by a block and by a row of six hours.
+
+### Date and time
+
+`DateTimeInput` puts the month calendar beside the parts and grids. Picking a day keeps the time; a day without a time starts at 00:00, and a time without a day goes with today. On the first and last allowed days the grids keep to the times of `min` and `max`. `dateFormat` sets the date part on the field.
+
+`DateTimeRangeField` opens the range calendar with a time on each side: the days are picked as on the date range, the start and end times are typed in the Start and End cards or picked on the start and end grids under the months. A new day keeps its side's time. The start time defaults to 00:00 and the end time to 23:59. The footer shows both moments and the length between, such as "Fri 1 Jan, 3:00 AM – Mon 4 Jan, 12:00 PM · 3 d 9 h"; Apply is off until the end is after the start.
+
+### When to use
+
+- Use `TimeInput` for the time of day in a form, such as a meeting start or a delivery slot.
+- Use `TimeSegmentInput` where a panel would cover other fields, such as a row of a table, or where people enter many times in a row.
+- Use `TimeRangeField` for a start and an end on one day, such as a shift or opening hours.
+- Use `DateTimeInput` for one moment, and `DateTimeRangeField` for a span that can cross days, such as a maintenance window.
+- Use `seconds` only where seconds matter, such as logs or schedules of automated jobs.
+- Use a number input instead for a duration; these are times of day.
+
+### Do
+
+- Wrap each in `Field` with a label. Give `TimeSegmentInput`, `TimeRangeField` and `DateTimeRangeField` an `aria-label` too.
+- Set `step` to the marks the task needs; the parts still take any minute.
+- Set `min` and `max` when only some times are valid, such as working hours.
+- Set the hour cycle once with `HourCycleProvider`, from the person's setting or locale.
+
+### Don't
+
+- Don't use the browser's `<input type="time">` or `<input type="datetime-local">`; their controls and keyboard differ in each browser.
+- Don't use a `Select` or a scrolling list of times.
+- Don't use two time fields for a start and an end; use a range field.
+- Don't store a 12-hour string; the value is always 24-hour, and `hourCycle` only changes what is shown.
+- Don't mix hour cycles on one screen.
 
 ## Date range
 
@@ -490,7 +557,7 @@ The parts are the Filters button with the count of filters on; the panel with a 
 Code: `Popover` in `Popover.tsx` (`open`, `onClose`, `anchor`, `label`, `width`, `padded`, `height`), used by Sort & group, Filters, the date range and the data table's Columns and Density panels (`PanelButton`).
 
 - One look and one behavior for the buttons of a list's toolbar: each opens a panel under itself (never a dialog in the middle of the page and never a block that pushes the table down).
-- It is drawn on the page body and placed under its button: a button in the right half of the screen hangs it from its right edge, one in the left half from its left edge. It follows the button on scroll and resize, grows in from the button and shrinks away. A panel taller than the screen scrolls; one with a fixed `height` moves up instead of getting shorter.
+- It is drawn on the page body and placed under its button: a button in the right half of the screen hangs it from its right edge, one in the left half from its left edge. It follows the button on scroll and resize, grows in from the button and shrinks away. A panel that does not fit under the button opens above it when there is more room there; a panel taller than that room scrolls. One with a fixed `height` moves up instead of getting shorter.
 - It closes on a click outside and on Escape (the focus returns to the button). A list or date picker opened inside it is used without closing it; Escape then closes that list first, the panel second.
 - From the keyboard: opening moves the focus to the first control in the panel; Tab and Shift+Tab go round its controls; ↓ and ↑ move to the next and previous control (a row of choices counts as one).
 - Widths: Sort & group 304px, Filters 400px, Columns 288px, Density 216px, the date range 624px. Each has a title (or heading rows) at the top and its actions at the bottom: Reset and Done, a summary with Clear all and Done, Cancel and Apply.
